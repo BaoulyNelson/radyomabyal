@@ -1,0 +1,42 @@
+{% load static %}
+<div class="episode-card h-100">
+    <div class="card h-100 border-0 shadow-sm">
+        {% if episode.get_cover_image_url %}
+        <img src="{{ episode.get_cover_image_url }}" class="card-img-top" alt="{{ episode.title }}">
+        {% else %}
+        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 200px;">
+            <i class="bi bi-headphones text-white" style="font-size: 3rem;"></i>
+        </div>
+        {% endif %}
+        
+        <div class="card-body">
+            <div class="text-muted small mb-2">
+                <i class="bi bi-broadcast"></i> {{ episode.show.title }}
+            </div>
+            <h5 class="card-title mb-2">{{ episode.title }}</h5>
+            <div class="d-flex gap-3 text-muted small mb-2">
+                <span><i class="bi bi-calendar"></i> {{ episode.published_date|date:"d/m/Y" }}</span>
+                {% if episode.get_duration_display %}
+                <span><i class="bi bi-clock"></i> {{ episode.get_duration_display }}</span>
+                {% endif %}
+            </div>
+            <p class="card-text text-muted small">
+                {{ episode.description|truncatewords:15 }}
+            </p>
+            
+            {% if episode.tags.all %}
+            <div class="episode-tags mb-2">
+                {% for tag in episode.tags.all %}
+                <span class="badge bg-secondary me-1">{{ tag.name }}</span>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="card-footer bg-transparent border-0 pb-3">
+            <a href="{{ episode.get_absolute_url }}" class="btn btn-primary btn-sm w-100">
+                <i class="bi bi-play-circle"></i> Écouter
+            </a>
+        </div>
+    </div>
+</div>

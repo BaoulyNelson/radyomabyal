@@ -1,0 +1,109 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ episode.title }} | {{ station_settings.name }}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mb-4">
+                <div class="episode-detail">
+                    {% if episode.get_cover_image_url %}
+                    <img src="{{ episode.get_cover_image_url }}" alt="{{ episode.title }}" class="img-fluid rounded shadow mb-4">
+                    {% endif %}
+                    
+                    <div class="mb-3">
+                        <a href="{{ episode.show.get_absolute_url }}" class="text-decoration-none">
+                            <span class="badge bg-secondary">{{ episode.show.title }}</span>
+                        </a>
+                    </div>
+                    
+                    <h1 class="display-5 text-brand mb-3">{{ episode.title }}</h1>
+                    
+                    <div class="episode-meta mb-4">
+                        <span class="me-3">
+                            <i class="bi bi-calendar"></i> {{ episode.published_date|date:"d F Y" }}
+                        </span>
+                        {% if episode.get_duration_display %}
+                        <span class="me-3">
+                            <i class="bi bi-clock"></i> {{ episode.get_duration_display }}
+                        </span>
+                        {% endif %}
+                        {% if episode.get_file_size_display %}
+                        <span>
+                            <i class="bi bi-file-earmark"></i> {{ episode.get_file_size_display }}
+                        </span>
+                        {% endif %}
+                    </div>
+                    
+                    {% if episode.tags.all %}
+                    <div class="episode-tags mb-4">
+                        {% for tag in episode.tags.all %}
+                        <a href="{% url 'podcasts:episode_list' %}?tag={{ tag.slug }}" class="badge bg-secondary me-2">
+                            {{ tag.name }}
+                        </a>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                    
+                    <div class="audio-player mb-4">
+                        {% if episode.get_audio_url %}
+                        <audio controls class="w-100">
+                            <source src="{{ episode.get_audio_url }}" type="audio/mpeg">
+                            Votre navigateur ne supporte pas la lecture audio.
+                        </audio>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="episode-description mt-4">
+                        <p>{{ episode.description|linebreaks }}</p>
+                    </div>
+                    
+                    <div class="share-buttons mt-4">
+                        <h5>Partager</h5>
+                        <div class="d-flex gap-2">
+                            <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-facebook"></i> Facebook
+                            </a>
+                            <a href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}&text={{ episode.title }}" target="_blank" class="btn btn-outline-info btn-sm">
+                                <i class="bi bi-twitter-x"></i> Twitter
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                
+                {% if related_episodes %}
+                <div class="related-episodes mt-5">
+                    <h2 class="h4 mb-4">Autres épisodes de {{ episode.show.title }}</h2>
+                    <div class="row g-4">
+                        {% for rel_episode in related_episodes %}
+                        <div class="col-md-6">
+                            {% include 'components/episode_card.html' with episode=rel_episode %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-body">
+                        <h3 class="h5 mb-3">À propos de l'émission</h3>
+                        <a href="{{ episode.show.get_absolute_url }}">
+                            <h4 class="h6">{{ episode.show.title }}</h4>
+                        </a>
+                        {% if episode.show.host %}
+                        <p class="text-muted small mb-2">
+                            <i class="bi bi-person"></i> {{ episode.show.host }}
+                        </p>
+                        {% endif %}
+                        <p class="small">{{ episode.show.description|truncatewords:30 }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

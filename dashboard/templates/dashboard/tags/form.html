@@ -1,0 +1,196 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}{% if form.instance.pk %}Modifier le tag{% else %}Nouveau tag{% endif %}{% endblock %}
+{% block page_title %}{% if form.instance.pk %}Modifier le tag{% else %}Nouveau tag{% endif %}{% endblock %}
+
+{% block content %}
+<div class="form-wrapper">
+    <div class="form-card">
+
+        <div class="form-card-header">
+            <div class="form-icon">
+                <i class="bi bi-tag-fill"></i>
+            </div>
+            <div>
+                <h2 class="form-title">
+                    {% if form.instance.pk %}Modifier le tag{% else %}Créer un tag{% endif %}
+                </h2>
+                <p class="form-subtitle">
+                    {% if form.instance.pk %}Mettez à jour les informations du tag{% else %}Ajoutez un nouveau tag à votre catalogue{% endif %}
+                </p>
+            </div>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% for field in form %}
+            <div class="form-group">
+                <label class="form-label">{{ field.label }}</label>
+                {{ field }}
+                {% if field.errors %}
+                <div class="field-error">
+                    {% for error in field.errors %}
+                    <span><i class="bi bi-exclamation-circle"></i> {{ error }}</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <div class="form-footer">
+                <a href="{% url 'dashboard:tags_list' %}" class="btn-cancel">
+                    <i class="bi bi-arrow-left"></i> Annuler
+                </a>
+                <button type="submit" class="btn-save">
+                    <i class="bi bi-check-lg"></i>
+                    {% if form.instance.pk %}Mettre à jour{% else %}Enregistrer{% endif %}
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+<style>
+.form-wrapper {
+    display: flex;
+    justify-content: center;
+    padding: 1rem;
+}
+
+.form-card {
+    background: white;
+    border-radius: 1.25rem;
+    padding: 2rem;
+    max-width: 480px;
+    width: 100%;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.07);
+    border-top: 4px solid var(--primary-color, #FF4500);
+}
+
+.form-card-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #f1f3f5;
+}
+
+.form-icon {
+    width: 50px;
+    height: 50px;
+    background: #fff0eb;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-color, #FF4500);
+    font-size: 1.3rem;
+    flex-shrink: 0;
+}
+
+.form-title {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #2d3436;
+    margin: 0 0 .2rem;
+}
+
+.form-subtitle {
+    font-size: .82rem;
+    color: #b2bec3;
+    margin: 0;
+}
+
+.form-group { margin-bottom: 1.25rem; }
+
+.form-label {
+    display: block;
+    font-size: .85rem;
+    font-weight: 600;
+    color: #636e72;
+    margin-bottom: .5rem;
+    text-transform: uppercase;
+    letter-spacing: .03em;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: .65rem 1rem;
+    border: 1.5px solid #e1e8ed;
+    border-radius: .6rem;
+    font-size: .9rem;
+    color: #2d3436;
+    transition: border-color .2s, box-shadow .2s;
+    background: #fafbfc;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: var(--primary-color, #FF4500);
+    box-shadow: 0 0 0 3px rgba(255,69,0,.1);
+    background: white;
+}
+
+.field-error {
+    margin-top: .4rem;
+    font-size: .8rem;
+    color: #ff7675;
+    display: flex;
+    flex-direction: column;
+    gap: .2rem;
+}
+
+.form-footer {
+    display: flex;
+    gap: 1rem;
+    justify-content: flex-end;
+    margin-top: 2rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid #f1f3f5;
+}
+
+.btn-cancel {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .65rem 1.4rem;
+    border-radius: .6rem;
+    background: #f8f9fa;
+    color: #636e72;
+    font-weight: 600;
+    font-size: .9rem;
+    text-decoration: none;
+    border: 1px solid #e1e8ed;
+    transition: all .2s;
+}
+
+.btn-cancel:hover { background: #e1e8ed; color: #2d3436; }
+
+.btn-save {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .65rem 1.4rem;
+    border-radius: .6rem;
+    background: var(--primary-color, #FF4500);
+    color: white;
+    font-weight: 600;
+    font-size: .9rem;
+    border: none;
+    cursor: pointer;
+    transition: all .2s;
+}
+
+.btn-save:hover {
+    opacity: .9;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(255,69,0,.3);
+}
+</style>
+{% endblock %}

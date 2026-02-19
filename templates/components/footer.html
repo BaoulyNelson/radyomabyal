@@ -1,0 +1,141 @@
+{% load static %}
+<footer class="footer bg-dark text-white py-5 mt-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-4 mb-4 mb-lg-0">
+                <div class="footer-brand mb-3">
+                    {% if station_settings %}
+                    <h3 class="text-brand mb-2">{{ station_settings.name }}</h3>
+                    <p class="text-accent">{{ station_settings.frequency }}</p>
+                    {% endif %}
+                </div>
+                {% if station_settings and station_settings.description %}
+                <p class="text-muted">{{ station_settings.description|truncatewords:20 }}</p>
+                {% endif %}
+            </div>
+            
+            <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+                <h5 class="mb-3">Navigation</h5>
+                <ul class="list-unstyled">
+                    <li><a href="{% url 'core:home' %}" class="text-muted text-decoration-none">Accueil</a></li>
+                    <li><a href="{% url 'live:live' %}" class="text-muted text-decoration-none">En Direct</a></li>
+                    <li><a href="{% url 'shows:show_list' %}" class="text-muted text-decoration-none">Émissions</a></li>
+                    <li><a href="{% url 'podcasts:episode_list' %}" class="text-muted text-decoration-none">Podcasts</a></li>
+                    <li><a href="{% url 'core:about' %}" class="text-muted text-decoration-none">À propos</a></li>
+                </ul>
+            </div>
+            
+            <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
+                <h5 class="mb-3">Contact</h5>
+                {% if station_settings %}
+                <ul class="list-unstyled text-muted">
+                    {% if station_settings.phone %}
+                    <li class="mb-2">
+                        <i class="bi bi-telephone"></i> {{ station_settings.phone }}
+                    </li>
+                    {% endif %}
+                    {% if station_settings.email %}
+                    <li class="mb-2">
+                        <i class="bi bi-envelope"></i> {{ station_settings.email }}
+                    </li>
+                    {% endif %}
+                    {% if station_settings.address %}
+                    <li class="mb-2">
+                        <i class="bi bi-geo-alt"></i> {{ station_settings.address|truncatewords:10 }}
+                    </li>
+                    {% endif %}
+                </ul>
+                {% endif %}
+            </div>
+            
+            <div class="col-lg-3">
+                <h5 class="mb-3">Suivez-nous</h5>
+                <div class="social-links d-flex gap-3 mb-3">
+                    {% if station_settings %}
+                    {% if station_settings.facebook_url %}
+                    <a href="{{ station_settings.facebook_url }}" target="_blank" class="text-white fs-4" title="Facebook">
+                        <i class="bi bi-facebook"></i>
+                    </a>
+                    {% endif %}
+                    {% if station_settings.twitter_url %}
+                    <a href="{{ station_settings.twitter_url }}" target="_blank" class="text-white fs-4" title="Twitter/X">
+                        <i class="bi bi-twitter-x"></i>
+                    </a>
+                    {% endif %}
+                    {% if station_settings.instagram_url %}
+                    <a href="{{ station_settings.instagram_url }}" target="_blank" class="text-white fs-4" title="Instagram">
+                        <i class="bi bi-instagram"></i>
+                    </a>
+                    {% endif %}
+                    {% if station_settings.youtube_url %}
+                    <a href="{{ station_settings.youtube_url }}" target="_blank" class="text-white fs-4" title="YouTube">
+                        <i class="bi bi-youtube"></i>
+                    </a>
+                    {% endif %}
+                    {% if station_settings.tiktok_url %}
+                    <a href="{{ station_settings.tiktok_url }}" target="_blank" class="text-white fs-4" title="TikTok">
+                        <i class="bi bi-tiktok"></i>
+                    </a>
+                    {% endif %}
+                    {% endif %}
+                </div>
+                
+                <div class="mt-4">
+                    <a href="{% url 'podcasts:rss_feed' %}" class="btn btn-outline-light btn-sm">
+                        <i class="bi bi-rss"></i> Flux RSS
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <hr class="my-4 border-secondary">
+        
+        <div class="row">
+            <div class="col-md-6 text-center text-md-start">
+            <p class="text-muted mb-0">
+                &copy;
+                {% now "Y" as current_year %}
+                
+                {% if station_settings.start_year and station_settings.start_year|stringformat:"s" != current_year %}
+                    {{ station_settings.start_year }}-{{ current_year }}
+                {% else %}
+                    {{ current_year }}
+                {% endif %}
+                
+                {{ station_settings.name }}. Tous droits réservés.
+            </p>
+
+            </div>
+            <div class="col-md-6 text-center text-md-end">
+                <a href="{% url 'core:privacy' %}" class="text-muted text-decoration-none me-3">Confidentialité</a>
+                <a href="{% url 'core:terms' %}" class="text-muted text-decoration-none">Conditions</a>
+            </div>
+        </div>
+    </div>
+    <!-- Back to top -->
+<button type="button"
+  class="btn btn-secondary btn-sm rounded-circle shadow position-fixed bottom-0 end-0 m-4 d-none"
+  id="btnBackToTop"
+  aria-label="Retour en haut"
+  title="Retour en haut">↑</button>
+
+
+<script>
+  (function () {
+    const btn = document.getElementById("btnBackToTop");
+
+    window.addEventListener("scroll", () => {
+      if (window.scrollY > 300) {
+        btn.classList.remove("d-none");
+      } else {
+        btn.classList.add("d-none");
+      }
+    });
+
+    btn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  })();
+</script>
+
+</footer>

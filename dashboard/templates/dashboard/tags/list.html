@@ -1,0 +1,181 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Tags{% endblock %}
+{% block page_title %}Gestion des tags{% endblock %}
+
+{% block content %}
+<div class="tags-wrapper">
+
+    <!-- Header -->
+    <div class="tags-header">
+        <div>
+            <h2 class="tags-title">Gestion des tags</h2>
+            <p class="tags-subtitle">Organisez vos émissions avec des tags</p>
+        </div>
+        <a href="{% url 'dashboard:tag_create' %}" class="btn btn-primary">
+            <i class="bi bi-plus-lg me-1"></i> Nouveau tag
+        </a>
+    </div>
+
+    <!-- Grid -->
+    {% if tags %}
+    <div class="tags-grid">
+        {% for tag in tags %}
+        <div class="tag-card" style="animation-delay: {{ forloop.counter0 }}50ms">
+            <div class="tag-icon">
+                <i class="bi bi-tag-fill"></i>
+            </div>
+            <div class="tag-info">
+                <span class="tag-name">{{ tag.name }}</span>
+            </div>
+            <div class="tag-actions">
+                <a href="{% url 'dashboard:tag_edit' tag.pk %}" class="btn btn-primary btn-sm" title="Modifier">
+                    <i class="bi bi-pencil"></i>
+                </a>
+                <a href="{% url 'dashboard:tag_delete' tag.pk %}" class="btn btn-danger btn-sm" title="Supprimer">
+                    <i class="bi bi-trash"></i>
+                </a>
+            </div>
+
+        </div>
+        {% endfor %}
+    </div>
+
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-tags"></i>
+        <p>Aucun tag créé pour le moment</p>
+        <a href="{% url 'dashboard:tag_create' %}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg"></i> Créer un tag
+        </a>
+    </div>
+    {% endif %}
+
+</div>
+
+<style>
+.tags-wrapper { max-width: 1000px; }
+
+.tags-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.tags-title {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #2d3436;
+    margin: 0 0 .2rem;
+}
+
+.tags-subtitle {
+    font-size: .88rem;
+    color: #636e72;
+    margin: 0;
+}
+
+/* Grid */
+.tags-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+.tag-card {
+    background: white;
+    border: 1px solid #e1e8ed;
+    border-radius: 0.75rem;
+    padding: 1.1rem 1.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.9rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    transition: transform .2s, box-shadow .2s;
+    animation: fadeUp .3s ease both;
+}
+
+.tag-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+}
+
+@keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+.tag-icon {
+    width: 38px;
+    height: 38px;
+    background: #fff0eb;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--primary-color, #FF4500);
+    font-size: 1rem;
+    flex-shrink: 0;
+}
+
+.tag-info { flex: 1; overflow: hidden; }
+
+.tag-name {
+    font-size: .95rem;
+    font-weight: 600;
+    color: #2d3436;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+}
+
+/* Actions */
+.tag-actions { display: flex; gap: .4rem; }
+
+.action-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: #f8f9fa;
+    color: green;
+    border: 1px solid #e1e8ed;
+    transition: all .2s;
+    text-decoration: none;
+    font-size: .85rem;
+}
+
+.action-btn.edit:hover {
+    background: var(--primary-color, #FF4500);
+    color: green;
+    border-color: var(--primary-color, #FF4500);
+}
+
+.action-btn.delete:hover {
+    background: #ff7675;
+    color: white;
+    border-color: #ff7675;
+}
+
+/* Empty */
+.empty-state {
+    background: white;
+    border: 2px dashed #dfe6e9;
+    border-radius: 1rem;
+    padding: 3rem;
+    text-align: center;
+    color: #b2bec3;
+}
+
+.empty-state i {
+    font-size: 2.5rem;
+    display: block;
+    margin-bottom: 1rem;
+}
+</style>
+{% endblock %}

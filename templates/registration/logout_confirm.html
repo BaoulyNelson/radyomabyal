@@ -1,0 +1,26 @@
+{% extends "registration/auth_base.html" %}
+
+{% block page_title %}Déconnexion{% endblock %}
+{% block header_subtitle %}Confirmer la déconnexion{% endblock %}
+
+{% block card_content %}
+<div class="text-center py-2" style="margin-bottom:1.75rem;">
+    <div class="status-icon warning"><i class="bi bi-box-arrow-right"></i></div>
+    <p style="font-size:.92rem; color:rgba(255,255,255,.5); line-height:1.7;">
+        Êtes-vous sûr de vouloir vous déconnecter,
+        <strong style="color:rgba(255,255,255,.8)">{{ request.user.first_name|default:request.user.username }}</strong> ?
+    </p>
+</div>
+
+<form method="POST" action="{% url 'registration:logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-primary mb-3" style="background:#e74c3c; border-color:#e74c3c;">
+        <i class="bi bi-box-arrow-right me-2"></i>Oui, me déconnecter
+    </button>
+</form>
+
+<div class="divider"><span>ou</span></div>
+<a href="{% url 'registration:profile' %}" class="btn-outline-auth">
+    <i class="bi bi-arrow-left me-1"></i>Rester connecté
+</a>
+{% endblock %}

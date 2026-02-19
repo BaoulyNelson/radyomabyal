@@ -1,0 +1,51 @@
+{% extends "registration/auth_base.html" %}
+
+{% block page_title %}Mon profil{% endblock %}
+{% block header_subtitle %}Profil{% endblock %}
+{% block card_width %}520px{% endblock %}
+
+{% block card_content %}
+
+{# Avatar initiales #}
+<div class="profile-avatar">
+    {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+</div>
+
+{# Infos #}
+<div style="margin-bottom:1.75rem;">
+    <div class="profile-info-item">
+        <div class="profile-info-label">Nom complet</div>
+        <div class="profile-info-value">{{ user.get_full_name|default:"—" }}</div>
+    </div>
+    <div class="profile-info-item">
+        <div class="profile-info-label">Nom d'utilisateur</div>
+        <div class="profile-info-value">@{{ user.username }}</div>
+    </div>
+    <div class="profile-info-item">
+        <div class="profile-info-label">Email</div>
+        <div class="profile-info-value">{{ user.email }}</div>
+    </div>
+    <div class="profile-info-item">
+        <div class="profile-info-label">Membre depuis</div>
+        <div class="profile-info-value">{{ user.date_joined|date:"d F Y" }}</div>
+    </div>
+    <div class="profile-info-item">
+        <div class="profile-info-label">Dernière connexion</div>
+        <div class="profile-info-value">{{ user.last_login|date:"d F Y à H:i"|default:"—" }}</div>
+    </div>
+</div>
+
+{# Actions #}
+<div style="display:flex; flex-direction:column; gap:.75rem;">
+    <a href="{% url 'registration:edit_profile' %}" class="btn btn-primary" style="text-decoration:none; text-align:center;">
+        <i class="bi bi-pencil me-2"></i>Modifier le profil
+    </a>
+    <a href="{% url 'registration:change_password' %}" class="btn-outline-auth">
+        <i class="bi bi-shield-lock me-1"></i>Changer le mot de passe
+    </a>
+    <a href="{% url 'registration:logout_confirm' %}" class="btn-outline-auth" style="color:rgba(231,76,60,.6); border-color:rgba(231,76,60,.2);">
+        <i class="bi bi-box-arrow-right me-1"></i>Se déconnecter
+    </a>
+</div>
+
+{% endblock %}

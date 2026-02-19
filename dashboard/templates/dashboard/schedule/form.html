@@ -1,0 +1,496 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}{{ title }}{% endblock %}
+{% block page_title %}{{ title }}{% endblock %}
+
+{% block content %}
+<div class="form-wrapper">
+
+    <!-- Header -->
+    <div class="form-page-header">
+        <div>
+            <h2 class="form-page-title">{{ title }}</h2>
+            <p class="form-page-subtitle">
+                {% if form.instance.pk %}
+                    Modifier le créneau — {{ form.instance.show.title }}
+                {% else %}
+                    Définir un nouveau créneau de diffusion
+                {% endif %}
+            </p>
+        </div>
+        <a href="{% url 'dashboard:schedule_list' %}" class="btn-back">
+            <i class="bi bi-arrow-left"></i> Retour
+        </a>
+    </div>
+
+    <div class="form-layout">
+
+        <!-- Main form -->
+        <div class="form-main">
+            <form method="post" id="scheduleForm">
+                {% csrf_token %}
+
+                <!-- Erreurs globales -->
+                {% if form.non_field_errors %}
+                <div class="form-global-errors">
+                    {% for error in form.non_field_errors %}
+                    <div class="global-error"><i class="bi bi-exclamation-triangle"></i> {{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Section : Émission -->
+                <div class="form-section">
+                    <div class="form-section-label">
+                        <i class="bi bi-mic"></i> Émission
+                    </div>
+                    <div class="form-section-body">
+                        <div class="field-group">
+                            <label class="field-label" for="{{ form.show.id_for_label }}">
+                                Émission <span class="required">*</span>
+                            </label>
+                            {{ form.show }}
+                            {% if form.show.errors %}
+                            <div class="field-error">{{ form.show.errors|join:", " }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section : Horaire -->
+                <div class="form-section">
+                    <div class="form-section-label">
+                        <i class="bi bi-clock"></i> Horaire
+                    </div>
+                    <div class="form-section-body">
+                        <div class="field-row">
+                            <div class="field-group">
+                                <label class="field-label" for="{{ form.day_of_week.id_for_label }}">
+                                    Jour <span class="required">*</span>
+                                </label>
+                                {{ form.day_of_week }}
+                                {% if form.day_of_week.errors %}
+                                <div class="field-error">{{ form.day_of_week.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="field-row two-col">
+                            <div class="field-group">
+                                <label class="field-label" for="{{ form.start_time.id_for_label }}">
+                                    Heure de début <span class="required">*</span>
+                                </label>
+                                {{ form.start_time }}
+                                {% if form.start_time.errors %}
+                                <div class="field-error">{{ form.start_time.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="field-group">
+                                <label class="field-label" for="{{ form.end_time.id_for_label }}">
+                                    Heure de fin <span class="required">*</span>
+                                </label>
+                                {{ form.end_time }}
+                                {% if form.end_time.errors %}
+                                <div class="field-error">{{ form.end_time.errors|join:", " }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section : Options -->
+                <div class="form-section">
+                    <div class="form-section-label">
+                        <i class="bi bi-toggles"></i> Options
+                    </div>
+                    <div class="form-section-body">
+                        <div class="toggle-group">
+                            <label class="toggle-item">
+                                <div class="toggle-switch">
+                                    {{ form.is_recurring }}
+                                    <span class="toggle-slider"></span>
+                                </div>
+                                <div class="toggle-info">
+                                    <span class="toggle-label">Récurrent</span>
+                                    <span class="toggle-help">Ce créneau se répète chaque semaine</span>
+                                </div>
+                            </label>
+                            <label class="toggle-item">
+                                <div class="toggle-switch">
+                                    {{ form.is_active }}
+                                    <span class="toggle-slider"></span>
+                                </div>
+                                <div class="toggle-info">
+                                    <span class="toggle-label">Actif</span>
+                                    <span class="toggle-help">Afficher ce créneau dans la grille</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="form-actions">
+                    <button type="submit" class="btn-save">
+                        <i class="bi bi-check-lg"></i>
+                        {% if form.instance.pk %}Enregistrer les modifications{% else %}Créer le créneau{% endif %}
+                    </button>
+                    <a href="{% url 'dashboard:schedule_list' %}" class="btn-cancel">
+                        Annuler
+                    </a>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- Sidebar info -->
+        <div class="form-sidebar">
+            <div class="sidebar-card">
+                <div class="sidebar-card-title">
+                    <i class="bi bi-info-circle"></i> Aperçu
+                </div>
+                <div class="preview-block" id="previewBlock">
+                    <div class="preview-day" id="previewDay">—</div>
+                    <div class="preview-time" id="previewTime">__:__ → __:__</div>
+                    <div class="preview-show" id="previewShow">Aucune émission</div>
+                </div>
+            </div>
+
+            {% if form.instance.pk %}
+            <div class="sidebar-card danger-zone">
+                <div class="sidebar-card-title" style="color:#e74c3c;">
+                    <i class="bi bi-exclamation-triangle"></i> Zone de danger
+                </div>
+                <p style="font-size:.78rem; color:rgba(255,255,255,.35); margin-bottom:1rem;">
+                    La suppression est irréversible.
+                </p>
+                <a href="{% url 'dashboard:schedule_delete' form.instance.pk %}"
+                   class="btn-danger-outline"
+                   onclick="return confirm('Supprimer définitivement ce créneau ?')">
+                    <i class="bi bi-trash"></i> Supprimer ce créneau
+                </a>
+            </div>
+            {% endif %}
+        </div>
+
+    </div>
+</div>
+<style>
+:root {
+    --primary-color: #FF4500;
+    --border-color: #e1e8ed;
+    --text-main: #2d3436;
+    --text-muted: #636e72;
+    --bg-card: #ffffff;
+}
+
+.form-wrapper { max-width: 1000px; margin: 0 auto; }
+
+/* Header */
+.form-page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 2rem;
+    gap: 1rem;
+}
+
+.form-page-title {
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin: 0 0 .2rem;
+}
+
+.form-page-subtitle {
+    font-size: .9rem;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+.btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: .5rem;
+    background: white;
+    border: 1px solid var(--border-color);
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: .85rem;
+    font-weight: 600;
+    padding: .6rem 1.2rem;
+    border-radius: 0.5rem;
+    transition: all .2s;
+}
+
+.btn-back:hover {
+    background: #f8f9fa;
+    color: var(--text-main);
+    border-color: #b2bec3;
+}
+
+/* Layout */
+.form-layout {
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 2rem;
+    align-items: start;
+}
+
+@media (max-width: 850px) {
+    .form-layout { grid-template-columns: 1fr; }
+}
+
+/* Form sections */
+.form-section {
+    margin-bottom: 1.5rem;
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+    overflow: hidden;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.form-section-label {
+    font-size: .75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    padding: 1rem 1.5rem;
+    background: #f8f9fa;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    gap: .6rem;
+}
+
+.form-section-label i { color: var(--primary-color); font-size: 1rem; }
+
+.form-section-body { padding: 1.5rem; }
+
+/* Fields */
+.field-group { margin-bottom: 1.25rem; }
+.field-group:last-child { margin-bottom: 0; }
+
+.field-row.two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.field-label {
+    display: block;
+    font-size: .85rem;
+    font-weight: 600;
+    color: var(--text-main);
+    margin-bottom: .5rem;
+}
+
+.required { color: var(--primary-color); }
+
+/* Form controls */
+.form-section select,
+.form-section input[type="time"],
+.form-section input[type="text"] {
+    width: 100%;
+    background: #ffffff;
+    border: 1px solid #d1d8e0;
+    border-radius: 0.5rem;
+    color: var(--text-main);
+    padding: .75rem 1rem;
+    font-size: .95rem;
+    transition: all .2s;
+}
+
+.form-section select:focus,
+.form-section input:focus {
+    outline: none;
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 3px rgba(255,69,0,0.1);
+}
+
+/* Toggle switches */
+.toggle-group { display: flex; flex-direction: column; gap: 0.75rem; }
+
+.toggle-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    cursor: pointer;
+    padding: 1rem;
+    background: #f8f9fa;
+    border: 1px solid var(--border-color);
+    border-radius: 0.5rem;
+    transition: all 0.2s;
+}
+
+.toggle-item:hover { background: #fff; border-color: var(--primary-color); }
+
+.toggle-slider {
+    display: block;
+    width: 44px;
+    height: 24px;
+    background: #d1d8e0;
+    border-radius: 12px;
+    position: relative;
+    transition: background .25s;
+}
+
+.toggle-slider::after {
+    content: "";
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    background: white;
+    border-radius: 50%;
+    top: 3px;
+    left: 3px;
+    transition: all .2s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.toggle-switch input:checked + .toggle-slider { background: #2ecc71; }
+.toggle-switch input:checked + .toggle-slider::after { transform: translateX(20px); }
+
+.toggle-label { display: block; font-size: .9rem; font-weight: 600; color: var(--text-main); }
+.toggle-help { display: block; font-size: .8rem; color: var(--text-muted); }
+
+/* Actions */
+.form-actions {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: 1rem;
+}
+
+.btn-save {
+    background: var(--primary-color);
+    color: white !important;
+    border: none;
+    font-size: 1rem;
+    font-weight: 700;
+    padding: .8rem 2rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all .2s;
+}
+
+.btn-save:hover {
+    background: #e63e00;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(255,69,0,0.2);
+}
+
+.btn-cancel {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: .9rem;
+}
+
+/* Sidebar */
+.sidebar-card {
+    background: white;
+    border: 1px solid var(--border-color);
+    border-radius: 0.75rem;
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+}
+
+.sidebar-card-title {
+    font-size: .75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+}
+
+/* Preview */
+.preview-block {
+    background: #fff5f2;
+    border: 1px solid #ffd8cc;
+    border-left: 4px solid var(--primary-color);
+    padding: 1.25rem;
+    border-radius: 0.5rem;
+}
+
+.preview-day {
+    font-size: .75rem;
+    font-weight: 800;
+    color: var(--primary-color);
+    text-transform: uppercase;
+    margin-bottom: .25rem;
+}
+
+.preview-time {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--text-main);
+    margin-bottom: .25rem;
+}
+
+.preview-show {
+    font-size: .9rem;
+    color: var(--text-muted);
+    font-weight: 500;
+}
+
+/* Danger Zone */
+.danger-zone { border-color: #fab1a0; background: #fffaf9; }
+.btn-danger-outline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem;
+    border: 1px solid #ff7675;
+    color: #ff7675;
+    text-decoration: none;
+    font-size: .8rem;
+    font-weight: 700;
+    padding: .7rem;
+    border-radius: 0.5rem;
+    transition: all 0.2s;
+}
+
+.btn-danger-outline:hover {
+    background: #ff7675;
+    color: white !important;
+}
+
+.field-error { color: #d63031; font-size: .8rem; margin-top: .4rem; font-weight: 500; }
+</style>
+
+<script>
+// Aperçu en temps réel
+const days = ['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+
+function updatePreview() {
+    const daySelect  = document.querySelector('[name="day_of_week"]');
+    const startInput = document.querySelector('[name="start_time"]');
+    const endInput   = document.querySelector('[name="end_time"]');
+    const showSelect = document.querySelector('[name="show"]');
+
+    if (daySelect && daySelect.value !== '') {
+        document.getElementById('previewDay').textContent = days[daySelect.value] || '—';
+    }
+    if (startInput && endInput) {
+        const s = startInput.value || '__:__';
+        const e = endInput.value   || '__:__';
+        document.getElementById('previewTime').textContent = s + ' → ' + e;
+    }
+    if (showSelect) {
+        const opt = showSelect.options[showSelect.selectedIndex];
+        document.getElementById('previewShow').textContent = opt && opt.value ? opt.text : 'Aucune émission';
+    }
+}
+
+document.querySelectorAll('[name="day_of_week"], [name="start_time"], [name="end_time"], [name="show"]')
+    .forEach(el => el.addEventListener('change', updatePreview));
+
+// Init
+updatePreview();
+</script>
+{% endblock %}

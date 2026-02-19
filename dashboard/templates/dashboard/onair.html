@@ -1,0 +1,630 @@
+{% extends 'dashboard/base_dashboard.html' %}
+{% block title %}Statut Antenne{% endblock %}
+{% block page_title %}Statut Antenne{% endblock %}
+
+{% block content %}
+<div class="onair-wrapper">
+
+    <!-- Header -->
+    <div class="onair-header">
+        <div>
+            <h2 class="onair-title">Statut Antenne</h2>
+            <p class="onair-subtitle">Contrôlez ce qui est diffusé en direct</p>
+        </div>
+        <!-- Indicateur live -->
+        <div class="live-indicator {% if form.instance.is_live %}is-live{% endif %}" id="liveIndicator">
+            <span class="live-dot"></span>
+            <span class="live-label" id="liveLabel">
+                {% if form.instance.is_live %}EN DIRECT{% else %}HORS ANTENNE{% endif %}
+            </span>
+        </div>
+    </div>
+
+    <div class="onair-layout">
+
+        <!-- Formulaire -->
+        <div class="onair-main">
+            <form method="post" id="onairForm">
+                {% csrf_token %}
+
+                <!-- Erreurs globales -->
+                {% if form.non_field_errors %}
+                <div class="form-global-errors">
+                    {% for error in form.non_field_errors %}
+                    <div class="global-error"><i class="bi bi-exclamation-triangle"></i> {{ error }}</div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Section : Émission en cours -->
+                <div class="form-section">
+                    <div class="form-section-label">
+                        <i class="bi bi-mic"></i> Émission en cours
+                    </div>
+                    <div class="form-section-body">
+                        <div class="field-group">
+                            <label class="field-label" for="{{ form.current_show.id_for_label }}">
+                                Émission diffusée
+                            </label>
+                            {{ form.current_show }}
+                            {% if form.current_show.errors %}
+                            <div class="field-error">{{ form.current_show.errors|join:", " }}</div>
+                            {% endif %}
+                            <div class="field-hint">Laissez vide si aucune émission spécifique n'est en cours.</div>
+                        </div>
+
+                        <div class="field-group">
+                            <label class="field-label" for="{{ form.custom_message.id_for_label }}">
+                                Message personnalisé
+                            </label>
+                            {{ form.custom_message }}
+                            {% if form.custom_message.errors %}
+                            <div class="field-error">{{ form.custom_message.errors|join:", " }}</div>
+                            {% endif %}
+                            <div class="field-hint">Affiché sur la page d'accueil à la place du nom de l'émission.</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section : Statut -->
+                <div class="form-section">
+                    <div class="form-section-label">
+                        <i class="bi bi-broadcast"></i> Statut de diffusion
+                    </div>
+                    <div class="form-section-body">
+                        <label class="toggle-item" for="{{ form.is_live.id_for_label }}">
+                            <div class="toggle-switch">
+                                {{ form.is_live }}
+                                <span class="toggle-slider"></span>
+                            </div>
+                            <div class="toggle-info">
+                                <span class="toggle-label">Station en direct</span>
+                                <span class="toggle-help">Active le badge "EN DIRECT" sur le site public</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Actions -->
+                <div class="form-actions">
+                    <button type="submit" class="btn-save">
+                        <i class="bi bi-broadcast"></i> Mettre à jour l'antenne
+                    </button>
+                </div>
+
+            </form>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="onair-sidebar">
+
+            <!-- Aperçu widget public -->
+            <div class="sidebar-card">
+                <div class="sidebar-card-title">
+                    <i class="bi bi-eye"></i> Aperçu public
+                </div>
+                <div class="public-preview" id="publicPreview">
+                    <div class="preview-badge {% if form.instance.is_live %}live{% endif %}" id="previewBadge">
+                        <span class="preview-dot"></span>
+                        <span id="previewBadgeText">
+                            {% if form.instance.is_live %}EN DIRECT{% else %}HORS ANTENNE{% endif %}
+                        </span>
+                    </div>
+                    <div class="preview-show-name" id="previewShowName">
+                        {% if form.instance.current_show %}
+                            {{ form.instance.current_show.title }}
+                        {% elif form.instance.custom_message %}
+                            {{ form.instance.custom_message }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </div>
+                    <div class="preview-hint">Tel qu'affiché sur le site</div>
+                </div>
+            </div>
+
+            <!-- Infos rapides -->
+            <div class="sidebar-card">
+                <div class="sidebar-card-title">
+                    <i class="bi bi-info-circle"></i> Informations
+                </div>
+                <div class="info-list">
+                    <div class="info-item">
+                        <span class="info-label">Dernière mise à jour</span>
+                        <span class="info-value">
+                            {% if form.instance.updated_at %}
+                                {{ form.instance.updated_at|date:"d/m/Y à H:i" }}
+                            {% else %}—{% endif %}
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Modifié par</span>
+                        <span class="info-value">{{ request.user.get_full_name|default:request.user.username }}</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<style>
+.onair-wrapper {
+  max-width: 900px;
+}
+
+/* Header */
+.onair-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2rem;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.onair-title {
+  font-family: "Bebas Neue", cursive;
+  font-size: 1.8rem;
+  letter-spacing: 1px;
+  color: var(--primary-color, #ff4500);
+  margin: 0 0 0.2rem;
+}
+
+.onair-subtitle {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.35);
+  margin: 0;
+}
+
+/* Live indicator (header) */
+.live-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.03);
+  transition: all 0.4s;
+}
+
+.live-indicator.is-live {
+  border-color: rgba(231, 76, 60, 0.4);
+  background: rgba(231, 76, 60, 0.08);
+}
+
+.live-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  flex-shrink: 0;
+  transition: background 0.4s;
+}
+
+.live-indicator.is-live .live-dot {
+  background: #e74c3c;
+  box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.3);
+  animation: livePulse 1.2s infinite;
+}
+
+@keyframes livePulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 3px rgba(231, 76, 60, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(231, 76, 60, 0.1);
+  }
+}
+
+.live-label {
+  font-family: "Bebas Neue", cursive;
+  font-size: 0.95rem;
+  letter-spacing: 3px;
+  color: rgba(255, 255, 255, 0.35);
+  transition: color 0.4s;
+}
+
+.live-indicator.is-live .live-label {
+  color: #e74c3c;
+}
+
+/* Layout */
+.onair-layout {
+  display: grid;
+  grid-template-columns: 1fr 240px;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 768px) {
+  .onair-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Form sections */
+.form-section {
+  margin-bottom: 1.25rem;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.form-section-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.35);
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.form-section-label i {
+  color: var(--primary-color, #ff4500);
+}
+.form-section-body {
+  padding: 1.25rem;
+}
+
+.field-group {
+  margin-bottom: 1rem;
+}
+.field-group:last-child {
+  margin-bottom: 0;
+}
+
+.field-label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.4);
+  margin-bottom: 0.5rem;
+}
+
+.field-hint {
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.25);
+  margin-top: 0.4rem;
+  font-style: italic;
+}
+
+.field-error {
+  font-size: 0.75rem;
+  color: #e74c3c;
+  margin-top: 0.35rem;
+}
+
+/* Override inputs */
+.form-section select,
+.form-section input[type="text"],
+.form-section textarea {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 0;
+  color: #fff;
+  padding: 0.7rem 1rem;
+  font-size: 0.9rem;
+  transition: all 0.25s;
+  resize: vertical;
+}
+
+.form-section select:focus,
+.form-section input:focus,
+.form-section textarea:focus {
+  outline: none;
+  border-color: var(--primary-color, #ff4500);
+  box-shadow: 0 0 0 3px rgba(255, 69, 0, 0.12);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.form-section select option {
+  background: #1f1f1f;
+  color: #fff;
+}
+
+/* Toggle */
+.toggle-item {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  cursor: pointer;
+  padding: 0.75rem;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  transition: border-color 0.2s;
+}
+
+.toggle-item:hover {
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.toggle-switch {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.toggle-switch input[type="checkbox"] {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.toggle-slider {
+  display: block;
+  width: 44px;
+  height: 24px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  position: relative;
+  transition: background 0.3s;
+  cursor: pointer;
+}
+
+.toggle-slider::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  background: rgba(255, 255, 255, 0.5);
+  border-radius: 50%;
+  top: 3px;
+  left: 3px;
+  transition: all 0.3s;
+}
+
+.toggle-switch input:checked + .toggle-slider {
+  background: #e74c3c;
+}
+.toggle-switch input:checked + .toggle-slider::after {
+  transform: translateX(20px);
+  background: #fff;
+}
+
+.toggle-info {
+  flex: 1;
+}
+.toggle-label {
+  display: block;
+  font-size: 0.88rem;
+  color: rgba(255, 255, 255, 0.75);
+  font-weight: 500;
+}
+.toggle-help {
+  display: block;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.3);
+  margin-top: 0.15rem;
+}
+
+/* Submit */
+.form-actions {
+  padding-top: 0.25rem;
+}
+
+.btn-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--primary-color, #ff4500);
+  color: #fff;
+  border: none;
+  font-family: "Bebas Neue", cursive;
+  font-size: 1.05rem;
+  letter-spacing: 2px;
+  padding: 0.8rem 2rem;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+
+.btn-save:hover {
+  background: #cc3700;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 15px rgba(255, 69, 0, 0.35);
+}
+
+/* Sidebar */
+.onair-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.sidebar-card {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 1.25rem;
+}
+
+.sidebar-card-title {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.3);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* Public preview */
+.public-preview {
+  background: rgba(26, 26, 26, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 1rem;
+  text-align: center;
+}
+
+.preview-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.8rem;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  font-family: "Bebas Neue", cursive;
+  font-size: 0.8rem;
+  letter-spacing: 2px;
+  color: rgba(255, 255, 255, 0.3);
+  margin-bottom: 0.75rem;
+  transition: all 0.4s;
+}
+
+.preview-badge.live {
+  border-color: rgba(231, 76, 60, 0.4);
+  color: #e74c3c;
+  background: rgba(231, 76, 60, 0.08);
+}
+
+.preview-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  transition: background 0.4s;
+}
+
+.preview-badge.live .preview-dot {
+  background: #e74c3c;
+  animation: livePulse 1.2s infinite;
+}
+
+.preview-show-name {
+  font-family: "Bebas Neue", cursive;
+  font-size: 1.1rem;
+  letter-spacing: 1px;
+  color: #fff;
+  margin-bottom: 0.4rem;
+  min-height: 1.5rem;
+}
+
+.preview-hint {
+  font-size: 0.68rem;
+  color: rgba(255, 255, 255, 0.2);
+  font-style: italic;
+}
+
+/* Info list */
+.info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.info-item:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.info-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: rgba(255, 255, 255, 0.25);
+}
+
+.info-value {
+  font-size: 0.82rem;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* Global errors */
+.form-global-errors {
+  margin-bottom: 1.25rem;
+}
+.global-error {
+  background: rgba(231, 76, 60, 0.12);
+  border: 1px solid rgba(231, 76, 60, 0.25);
+  color: #e74c3c;
+  font-size: 0.82rem;
+  padding: 0.65rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+/* Textes */
+.onair-subtitle      { color: #636e72; }         /* était rgba(255,255,255,0.35) */
+.form-section-label  { color: #636e72; }
+.field-label         { color: #636e72; }
+.field-hint          { color: #b2bec3; }
+.live-label          { color: #636e72; }
+
+/* Fonds */
+.form-section        { background: white; border: 1px solid #e1e8ed; }
+.form-section-body input,
+.form-section-body select,
+.form-section-body textarea {
+    background: #fafbfc;
+    border: 1.5px solid #e1e8ed;
+    color: #2d3436;
+}
+
+/* Sidebar */
+.sidebar-card        { background: white; border: 1px solid #e1e8ed; }
+.sidebar-card-title  { color: #636e72; }
+.info-label          { color: #b2bec3; }
+.info-value          { color: #2d3436; }
+.public-preview      { background: #f8f9fa; border: 1px solid #e1e8ed; }
+.preview-show-name   { color: #2d3436; }
+.toggle-label        { color: #2d3436; }
+.toggle-help         { color: #b2bec3; }
+.toggle-slider       { background: #dee2e6; }
+</style>
+
+<script>
+// Mise à jour live de l'indicateur et de l'aperçu
+const isLiveCheckbox  = document.querySelector('[name="is_live"]');
+const showSelect      = document.querySelector('[name="current_show"]');
+const customMsgInput  = document.querySelector('[name="custom_message"]');
+const liveIndicator   = document.getElementById('liveIndicator');
+const liveLabel       = document.getElementById('liveLabel');
+const previewBadge    = document.getElementById('previewBadge');
+const previewBadgeText = document.getElementById('previewBadgeText');
+const previewShowName = document.getElementById('previewShowName');
+
+function updateLiveUI() {
+    const isLive = isLiveCheckbox && isLiveCheckbox.checked;
+
+    // Header indicator
+    liveIndicator.classList.toggle('is-live', isLive);
+    liveLabel.textContent = isLive ? 'EN DIRECT' : 'HORS ANTENNE';
+
+    // Preview badge
+    previewBadge.classList.toggle('live', isLive);
+    previewBadgeText.textContent = isLive ? 'EN DIRECT' : 'HORS ANTENNE';
+}
+
+function updatePreviewShow() {
+    const customMsg = customMsgInput ? customMsgInput.value.trim() : '';
+    let showName = '—';
+
+    if (showSelect && showSelect.value) {
+        const opt = showSelect.options[showSelect.selectedIndex];
+        showName = opt.text;
+    }
+    if (customMsg) showName = customMsg;
+
+    previewShowName.textContent = showName;
+}
+
+if (isLiveCheckbox) isLiveCheckbox.addEventListener('change', updateLiveUI);
+if (showSelect)     showSelect.addEventListener('change', updatePreviewShow);
+if (customMsgInput) customMsgInput.addEventListener('input', updatePreviewShow);
+</script>
+{% endblock %}

@@ -1,0 +1,143 @@
+{% if is_paginated %}
+<div class="card-footer bg-white border-top py-3">
+  <nav aria-label="Navigation de pagination">
+    <ul class="pagination justify-content-center mb-0">
+      <!-- Première page -->
+      {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?page=1{{ query_string }}" aria-label="Première page" title="Première page">
+            <i class="bi bi-chevron-double-left"></i>
+          </a>
+        </li>
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.previous_page_number }}{{ query_string }}" aria-label="Page précédente" title="Page précédente">
+            <i class="bi bi-chevron-left"></i>
+          </a>
+        </li>
+      {% else %}
+        <li class="page-item disabled">
+          <span class="page-link"><i class="bi bi-chevron-double-left"></i></span>
+        </li>
+        <li class="page-item disabled">
+          <span class="page-link"><i class="bi bi-chevron-left"></i></span>
+        </li>
+      {% endif %}
+
+      <!-- Numéros de pages avec ellipses intelligentes -->
+      {% if page_obj.paginator.num_pages <= 7 %}
+        <!-- Afficher toutes les pages si <= 7 -->
+        {% for num in page_obj.paginator.page_range %}
+          {% if page_obj.number == num %}
+            <li class="page-item active" aria-current="page">
+              <span class="page-link">{{ num }}</span>
+            </li>
+          {% else %}
+            <li class="page-item">
+              <a class="page-link" href="?page={{ num }}{{ query_string }}">{{ num }}</a>
+            </li>
+          {% endif %}
+        {% endfor %}
+      {% else %}
+        <!-- Pagination avec ellipses pour > 7 pages -->
+        {% if page_obj.number <= 4 %}
+          <!-- Début : 1 2 3 4 5 ... last -->
+          {% for num in page_obj.paginator.page_range %}
+            {% if num <= 5 %}
+              {% if page_obj.number == num %}
+                <li class="page-item active" aria-current="page">
+                  <span class="page-link">{{ num }}</span>
+                </li>
+              {% else %}
+                <li class="page-item">
+                  <a class="page-link" href="?page={{ num }}{{ query_string }}">{{ num }}</a>
+                </li>
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          <li class="page-item disabled"><span class="page-link">...</span></li>
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{{ query_string }}">{{ page_obj.paginator.num_pages }}</a>
+          </li>
+        {% elif page_obj.number >= page_obj.paginator.num_pages|add:"-3" %}
+          <!-- Fin : 1 ... last-4 last-3 last-2 last-1 last -->
+          <li class="page-item">
+            <a class="page-link" href="?page=1{{ query_string }}">1</a>
+          </li>
+          <li class="page-item disabled"><span class="page-link">...</span></li>
+          {% for num in page_obj.paginator.page_range %}
+            {% if num >= page_obj.paginator.num_pages|add:"-4" %}
+              {% if page_obj.number == num %}
+                <li class="page-item active" aria-current="page">
+                  <span class="page-link">{{ num }}</span>
+                </li>
+              {% else %}
+                <li class="page-item">
+                  <a class="page-link" href="?page={{ num }}{{ query_string }}">{{ num }}</a>
+                </li>
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+        {% else %}
+          <!-- Milieu : 1 ... current-1 current current+1 ... last -->
+          <li class="page-item">
+            <a class="page-link" href="?page=1{{ query_string }}">1</a>
+          </li>
+          <li class="page-item disabled"><span class="page-link">...</span></li>
+          {% for num in page_obj.paginator.page_range %}
+            {% if num >= page_obj.number|add:"-1" and num <= page_obj.number|add:"1" %}
+              {% if page_obj.number == num %}
+                <li class="page-item active" aria-current="page">
+                  <span class="page-link">{{ num }}</span>
+                </li>
+              {% else %}
+                <li class="page-item">
+                  <a class="page-link" href="?page={{ num }}{{ query_string }}">{{ num }}</a>
+                </li>
+              {% endif %}
+            {% endif %}
+          {% endfor %}
+          <li class="page-item disabled"><span class="page-link">...</span></li>
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{{ query_string }}">{{ page_obj.paginator.num_pages }}</a>
+          </li>
+        {% endif %}
+      {% endif %}
+
+      <!-- Dernière page -->
+      {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.next_page_number }}{{ query_string }}" aria-label="Page suivante" title="Page suivante">
+            <i class="bi bi-chevron-right"></i>
+          </a>
+        </li>
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{{ query_string }}" aria-label="Dernière page" title="Dernière page">
+            <i class="bi bi-chevron-double-right"></i>
+          </a>
+        </li>
+      {% else %}
+        <li class="page-item disabled">
+          <span class="page-link"><i class="bi bi-chevron-right"></i></span>
+        </li>
+        <li class="page-item disabled">
+          <span class="page-link"><i class="bi bi-chevron-double-right"></i></span>
+        </li>
+      {% endif %}
+    </ul>
+    
+    <!-- Information de pagination -->
+    <div class="text-center text-muted small mt-3">
+      <span class="badge bg-light text-dark border">
+        Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+      </span>
+      <span class="mx-2">•</span>
+      <span>
+        Affichage de 
+        <strong>{{ page_obj.start_index }}</strong> à 
+        <strong>{{ page_obj.end_index }}</strong> 
+        sur <strong>{{ page_obj.paginator.count }}</strong> élément{{ page_obj.paginator.count|pluralize }}
+      </span>
+    </div>
+  </nav>
+</div>
+{% endif %}

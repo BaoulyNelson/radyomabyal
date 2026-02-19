@@ -1,0 +1,392 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Épisodes{% endblock %}
+{% block page_title %}Gestion des épisodes & podcasts{% endblock %}
+
+{% block extra_css %}
+<style>
+.episodes-header {
+    background: white;
+    border-left: 5px solid var(--primary-color);
+    padding: 2rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.filter-bar {
+    background: white;
+    padding: 1.5rem;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+    margin-bottom: 2rem;
+}
+
+.filter-group {
+    margin-bottom: 1rem;
+}
+
+.filter-group:last-child {
+    margin-bottom: 0;
+}
+
+.filter-label {
+    font-weight: 600;
+    color: #2d3748;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.episode-table {
+    background: white;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.episode-table table {
+    margin: 0;
+}
+
+.episode-table thead {
+    background: #f7fafc;
+    border-bottom: 2px solid #e2e8f0;
+}
+
+.episode-table th {
+    font-weight: 600;
+    color: #2d3748;
+    padding: 1rem;
+    font-size: 0.875rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.episode-table td {
+    padding: 1rem;
+    vertical-align: middle;
+}
+
+.episode-title {
+    font-weight: 600;
+    color: #2d3748;
+    display: block;
+    margin-bottom: 0.25rem;
+}
+
+.episode-meta {
+    font-size: 0.875rem;
+    color: #718096;
+}
+
+.episode-thumbnail {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.episode-thumbnail-placeholder {
+    width: 60px;
+    height: 60px;
+    background: #e2e8f0;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #a0aec0;
+}
+
+.show-badge {
+    display: inline-block;
+    padding: 0.35rem 0.75rem;
+    background: #edf2f7;
+    color: #2d3748;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.status-published {
+    background: #c6f6d5;
+    color: #22543d;
+}
+
+.status-draft {
+    background: #fed7d7;
+    color: #742a2a;
+}
+
+.action-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    border: 1px solid #e2e8f0;
+}
+
+.stats-row {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 1.5rem;
+}
+
+.stat-box {
+    background: white;
+    padding: 1rem 1.5rem;
+    border-radius: 8px;
+    border: 1px solid #e2e8f0;
+    flex: 1;
+}
+
+.stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #2d3748;
+}
+
+.stat-label {
+    font-size: 0.875rem;
+    color: #718096;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.empty-illustration {
+    text-align: center;
+    padding: 4rem 2rem;
+}
+
+.empty-illustration i {
+    font-size: 4rem;
+    color: #cbd5e0;
+    margin-bottom: 1rem;
+}
+
+.filter-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.filter-tag {
+    padding: 0.5rem 1rem;
+    background: white;
+    border: 2px solid #e2e8f0;
+    border-radius: 6px;
+    font-size: 0.875rem;
+    color: #4a5568;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.filter-tag:hover, .filter-tag.active {
+    border-color: var(--primary-color);
+    background: #fff5f0;
+    color: var(--primary-color);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'dashboard:index' %}"><i class="bi bi-house-door"></i> Dashboard</a></li>
+        <li class="breadcrumb-item active">Épisodes</li>
+    </ol>
+</nav>
+
+<div class="episodes-header">
+    <div class="d-flex justify-content-between align-items-center">
+        <div>
+            <h1 class="mb-2"><i class="bi bi-headphones"></i> Épisodes & Podcasts</h1>
+            <p class="text-muted mb-0">Gérez tous vos contenus audio</p>
+        </div>
+        <a href="{% url 'dashboard:episode_create' %}" class="btn btn-primary btn-lg">
+            <i class="bi bi-plus-circle"></i> Nouvel épisode
+        </a>
+    </div>
+</div>
+
+{% if page_obj.paginator.count > 0 %}
+<div class="stats-row">
+    <div class="stat-box">
+        <div class="stat-value">{{ page_obj.paginator.count }}</div>
+        <div class="stat-label">Total</div>
+    </div>
+    <div class="stat-box">
+        <div class="stat-value">{{ page_obj.paginator.count }}</div>
+        <div class="stat-label">Publiés</div>
+    </div>
+</div>
+{% endif %}
+
+<div class="filter-bar">
+    <form method="get">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="filter-group">
+                    <label class="filter-label">Rechercher</label>
+                    <input type="text" name="q" class="form-control" placeholder="Titre, description..." value="{{ search_query }}">
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="filter-group">
+                    <label class="filter-label">Émission</label>
+                    <select name="show" class="form-select">
+                        <option value="">Toutes</option>
+                        {% for show in all_shows %}
+                        <option value="{{ show.id }}" {% if selected_show == show.id|stringformat:"s" %}selected{% endif %}>{{ show.title }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div class="col-md-3">
+                <div class="filter-group">
+                    <label class="filter-label">&nbsp;</label>
+                    <button type="submit" class="btn btn-dark w-100">
+                        <i class="bi bi-funnel"></i> Filtrer
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        {% if all_tags %}
+        <div class="mt-3">
+            <label class="filter-label">Tags</label>
+            <div class="filter-tags">
+                <a href="?{% if search_query %}q={{ search_query }}{% endif %}{% if selected_show %}&show={{ selected_show }}{% endif %}" 
+                   class="filter-tag {% if not selected_tag %}active{% endif %}">Tous</a>
+                {% for tag in all_tags %}
+                <a href="?tag={{ tag.slug }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_show %}&show={{ selected_show }}{% endif %}" 
+                   class="filter-tag {% if selected_tag == tag.slug %}active{% endif %}">{{ tag.name }}</a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </form>
+</div>
+
+{% if page_obj %}
+<div class="episode-table">
+    <table class="table table-hover mb-0">
+        <thead>
+            <tr>
+                <th style="width: 80px;"></th>
+                <th>Titre</th>
+                <th>Émission</th>
+                <th>Date</th>
+                <th>Durée</th>
+                <th>Statut</th>
+                <th style="width: 120px;">Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for episode in page_obj %}
+            <tr>
+                <td>
+                    {% if episode.get_cover_image_url %}
+                    <img src="{{ episode.get_cover_image_url }}" alt="" class="episode-thumbnail">
+                    {% else %}
+                    <div class="episode-thumbnail-placeholder">
+                        <i class="bi bi-music-note"></i>
+                    </div>
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="episode-title">{{ episode.title }}</span>
+                    {% if episode.get_file_size_display %}
+                    <span class="episode-meta">{{ episode.get_file_size_display }}</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <span class="show-badge">{{ episode.show.title }}</span>
+                </td>
+                <td>
+                    <span class="episode-meta">{{ episode.published_date|date:"d/m/Y" }}</span>
+                </td>
+                <td>
+                    {% if episode.get_duration_display %}
+                    <span class="episode-meta">{{ episode.get_duration_display }}</span>
+                    {% else %}
+                    <span class="episode-meta text-muted">-</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if episode.is_published %}
+                    <span class="status-badge status-published">
+                        <i class="bi bi-check-circle-fill"></i> Publié
+                    </span>
+                    {% else %}
+                    <span class="status-badge status-draft">
+                        <i class="bi bi-circle"></i> Brouillon
+                    </span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'dashboard:episode_edit' episode.pk %}" class="action-btn" title="Modifier">
+                        <i class="bi bi-pencil"></i>
+                    </a>
+                    <a href="{% url 'dashboard:episode_delete' episode.pk %}" class="action-btn text-danger" title="Supprimer">
+                        <i class="bi bi-trash"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% if page_obj.has_other_pages %}
+<nav class="mt-4">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_show %}&show={{ selected_show }}{% endif %}{% if selected_tag %}&tag={{ selected_tag }}{% endif %}">
+                <i class="bi bi-chevron-left"></i> Précédent
+            </a>
+        </li>
+        {% endif %}
+        
+        <li class="page-item active">
+            <span class="page-link">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</span>
+        </li>
+        
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if selected_show %}&show={{ selected_show }}{% endif %}{% if selected_tag %}&tag={{ selected_tag }}{% endif %}">
+                Suivant <i class="bi bi-chevron-right"></i>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="empty-illustration">
+    <i class="bi bi-headphones"></i>
+    <h3>Aucun épisode</h3>
+    <p class="text-muted">Commencez par créer votre premier épisode</p>
+    <a href="{% url 'dashboard:episode_create' %}" class="btn btn-primary btn-lg">
+        <i class="bi bi-plus-circle"></i> Créer un épisode
+    </a>
+</div>
+{% endif %}
+{% endblock %}

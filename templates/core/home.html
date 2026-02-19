@@ -1,0 +1,220 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ station_settings.name }} - {{ station_settings.frequency }} | Votre radio en Haïti{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center min-vh-50 py-5">
+            <div class="col-lg-6 text-center text-lg-start mb-4 mb-lg-0">
+                <div class="hero-content">
+                    {% if station_settings %}
+                    <h1 class="display-1 text-brand fw-bold mb-3">
+                        {{ station_settings.name }}
+                    </h1>
+                    <p class="display-6 text-accent mb-4">
+                        {{ station_settings.frequency }}
+                    </p>
+                    {% if station_settings.slogan %}
+                    <p class="lead text-white mb-4">{{ station_settings.slogan }}</p>
+                    {% endif %}
+                    {% endif %}
+                    
+                    <div class="d-flex gap-3 justify-content-center justify-content-lg-start">
+                        <a href="{% url 'live:live' %}" class="btn btn-primary btn-lg">
+                            <i class="bi bi-play-circle"></i> Écouter en direct
+                        </a>
+                        <a href="{% url 'podcasts:episode_list' %}" class="btn btn-outline-light btn-lg">
+                            <i class="bi bi-headphones"></i> Podcasts
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center">
+                <div class="hero-visual">
+                    {% include 'components/wave_animation.html' %}
+                    {% if on_air_status and on_air_status.is_live %}
+                    <div class="on-air-badge mt-4">
+                        <span class="badge bg-danger pulse-animation fs-5 px-4 py-3">
+                            ● EN DIRECT
+                        </span>
+                        <p class="text-white mt-3">
+                            <strong>{{ on_air_status.get_display_message }}</strong>
+                        </p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Shows Section -->
+{% if featured_shows %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <h2 class="display-5 text-brand mb-3">Émissions à la une</h2>
+            <p class="text-muted">Découvrez nos émissions les plus populaires</p>
+        </div>
+        
+        <div class="row g-4">
+            {% for show in featured_shows %}
+            <div class="col-lg-4 col-md-6">
+                {% include 'components/show_card.html' %}
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-5">
+            <a href="{% url 'shows:show_list' %}" class="btn btn-primary">
+                Voir toutes les émissions <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Latest Episodes Section -->
+{% if latest_episodes %}
+<section class="py-5">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <h2 class="display-5 text-brand mb-3">Derniers épisodes</h2>
+            <p class="text-muted">Rattrapez les émissions que vous avez manquées</p>
+        </div>
+        
+        <div class="row g-4">
+            {% for episode in latest_episodes %}
+            <div class="col-lg-4 col-md-6">
+                {% include 'components/episode_card.html' %}
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="text-center mt-5">
+            <a href="{% url 'podcasts:episode_list' %}" class="btn btn-primary">
+                Tous les podcasts <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Hosts Section -->
+{% with hosts=featured_shows %}
+{% if hosts %}
+<section class="py-5" style="background: rgba(26,26,26,0.5);">
+    <div class="container">
+        <div class="section-header text-center mb-5">
+            <h2 class="display-5 text-brand mb-3">Nos Animateurs</h2>
+            <p class="text-muted">Les voix qui font vivre RadyoMabyalFM</p>
+        </div>
+
+        <div class="row g-4 justify-content-center">
+            {% for show in featured_shows %}
+            {% if show.host %}
+            <div class="col-lg-3 col-md-4 col-sm-6">
+                <div class="host-card text-center">
+                    <!-- Avatar initiales -->
+                    <div class="host-avatar mx-auto mb-3">
+                        {{ show.host|slice:":1"|upper }}
+                    </div>
+                    <h5 class="host-name">{{ show.host }}</h5>
+                    <p class="host-show">
+                        <i class="bi bi-mic-fill me-1"></i>{{ show.title }}
+                    </p>
+                </div>
+            </div>
+            {% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endwith %}
+
+<style>
+.host-card {
+    padding: 2rem 1rem;
+    border: 1px solid rgba(255,69,0,0.1);
+    background: rgba(26,26,26,0.8);
+    transition: all 0.3s ease;
+}
+
+.host-card:hover {
+    border-color: rgba(255,69,0,0.4);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(255,69,0,0.15);
+}
+
+.host-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--primary-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2rem;
+    color: #fff;
+    border: 3px solid rgba(255,69,0,0.3);
+    transition: border-color 0.3s;
+}
+
+.host-card:hover .host-avatar {
+    border-color: var(--accent-color);
+}
+
+.host-name {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.2rem;
+    letter-spacing: 1px;
+    color: #fff;
+    margin-bottom: 0.4rem;
+}
+
+.host-show {
+    font-size: 0.8rem;
+    color: var(--primary-color);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 0;
+}
+</style>
+
+<!-- CTA Section -->
+<section class="cta-section py-5 bg-dark text-white">
+    <div class="container text-center">
+        <h2 class="display-5 text-brand mb-4">Restez connecté</h2>
+        <p class="lead mb-4">Suivez-nous sur les réseaux sociaux pour ne rien manquer</p>
+        <div class="social-links d-flex gap-4 justify-content-center fs-1">
+            {% if station_settings %}
+            {% if station_settings.facebook_url %}
+            <a href="{{ station_settings.facebook_url }}" target="_blank" class="text-white">
+                <i class="bi bi-facebook"></i>
+            </a>
+            {% endif %}
+            {% if station_settings.twitter_url %}
+            <a href="{{ station_settings.twitter_url }}" target="_blank" class="text-white">
+                <i class="bi bi-twitter-x"></i>
+            </a>
+            {% endif %}
+            {% if station_settings.instagram_url %}
+            <a href="{{ station_settings.instagram_url }}" target="_blank" class="text-white">
+                <i class="bi bi-instagram"></i>
+            </a>
+            {% endif %}
+            {% if station_settings.youtube_url %}
+            <a href="{{ station_settings.youtube_url }}" target="_blank" class="text-white">
+                <i class="bi bi-youtube"></i>
+            </a>
+            {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
