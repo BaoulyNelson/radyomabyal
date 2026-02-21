@@ -1,0 +1,270 @@
+{% extends 'dashboard/base_dashboard.html' %} {% load static %} {% block title%}Actualités | Dashboard{% endblock %}
+{% block content %}
+<div class="dashboard-page">
+  <!-- Page Header -->
+  <div class="page-header d-flex align-items-center justify-content-between mb-4">
+    <div>
+      <h1 class="page-title"><i class="bi bi-newspaper me-2"></i>Actualités</h1>
+      <p class="page-subtitle text-muted mb-0">
+        Gérez les actualités de la station
+      </p>
+    </div>
+    <a href="{% url 'dashboard:actualite_create' %}" class="btn btn-primary">
+      <i class="bi bi-plus-lg me-2"></i>Nouvelle actualité
+    </a>
+  </div>
+
+  <!-- Messages -->
+  {% for message in messages %}
+  <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+    {{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+
+  <!-- Filtres & Recherche -->
+  <div class="card border-0 shadow-sm mb-4">
+    <div class="card-body">
+      <form method="get" class="row g-3 align-items-center">
+        <div class="col-md-6">
+          <div class="input-group">
+            <span class="input-group-text bg-transparent border-end-0">
+              <i class="bi bi-search text-muted"></i>
+            </span>
+            <input type="text" name="q" class="form-control border-start-0 ps-0" placeholder="Rechercher par titre ou contenu..." value="{{ search_query }}" />
+          </div>
+        </div>
+        <div class="col-md-3">
+          <select name="statut" class="form-select">
+            <option value="">Tous les statuts</option>
+            <option value="publie" {%
+              if
+              statut_filter=""
+              ="publie"
+              %}selected{%
+              endif
+              %}>
+              Publié
+            </option>
+            <option value="brouillon" {%
+              if
+              statut_filter=""
+              ="brouillon"
+              %}selected{%
+              endif
+              %}>
+              Brouillon
+            </option>
+          </select>
+        </div>
+        <div class="col-md-3 d-flex gap-2">
+          <button type="submit" class="btn btn-outline-primary flex-fill">
+            Filtrer
+          </button>
+          {% if search_query or statut_filter %}
+          <a href="{% url 'dashboard:actualites_list' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-x-lg"></i>
+          </a>
+          {% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Stats rapides -->
+  <div class="row g-3 mb-4">
+    <div class="col-sm-4">
+      <div class="stat-card card border-0 shadow-sm text-center py-3">
+        <div class="stat-number text-primary">
+          {{ page_obj.paginator.count }}
+        </div>
+        <div class="stat-label text-muted small">Total</div>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="stat-card card border-0 shadow-sm text-center py-3">
+        <div class="stat-number text-success">
+          {{ page_obj.paginator.object_list|length }}
+        </div>
+        <div class="stat-label text-muted small">Affichés</div>
+      </div>
+    </div>
+    <div class="col-sm-4">
+      <div class="stat-card card border-0 shadow-sm text-center py-3">
+        <div class="stat-number text-warning">
+          {% if statut_filter %}1{% else %}2{% endif %}
+        </div>
+        <div class="stat-label text-muted small">Statuts</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Table -->
+  {% if page_obj %}
+  <div class="card border-0 shadow-sm">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th class="ps-4">Actualité</th>
+            <th>Statut</th>
+            <th>Auteur</th>
+            <th>Émission liée</th>
+            <th>Date</th>
+            <th class="text-end pe-4">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for actualite in page_obj %}
+          <tr>
+            <td class="ps-4">
+              <div class="d-flex align-items-center gap-3">
+                {% if actualite.image %}
+                <img src="{{ actualite.image.url }}" alt="{{ actualite.titre }}" class="rounded" style="
+                    width: 48px;
+                    height: 48px;
+                    object-fit: cover;
+                    flex-shrink: 0;
+                  " />
+                {% else %}
+                <div class="actu-placeholder">
+                  <i class="bi bi-image"></i>
+                </div>
+                {% endif %}
+                <div>
+                  <div class="fw-semibold">
+                    {{ actualite.titre|truncatechars:50 }}
+                  </div>
+                  <div class="text-muted small">
+                    {{ actualite.contenu|truncatewords:10 }}
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td>
+              {% if actualite.statut == 'publie' %}
+              <span class="badge bg-success">
+                <i class="bi bi-check-circle me-1"></i>Publié
+              </span>
+              {% else %}
+              <span class="badge bg-secondary">
+                <i class="bi bi-pencil me-1"></i>Brouillon
+              </span>
+              {% endif %}
+            </td>
+            <td>
+              {% if actualite.auteur %}
+              <span class="text-muted small">
+                {{ actualite.auteur.get_full_name|default:actualite.auteur.username }}</span>
+              {% else %}
+              <span class="text-muted small">—</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if actualite.emission %}
+              <span class="badge bg-primary bg-opacity-10 text-primary">
+                <i class="bi bi-mic-fill me-1"></i>
+               {{ actualite.emission.title|truncatechars:20 }}
+              </span>
+              {% else %}
+              <span class="text-muted small">—</span>
+              {% endif %}
+            </td>
+            <td>
+              <span class="text-muted small">{{ actualite.date_publication|date:"d/m/Y" }}</span>
+            </td>
+            <td class="text-end pe-4">
+              <div class="d-flex gap-2 justify-content-end">
+                <a href="{{ actualite.get_absolute_url }}" target="_blank" class="btn btn-sm btn-outline-secondary" title="Voir">
+                  <i class="bi bi-eye"></i>
+                </a>
+                <a href="{% url 'dashboard:actualite_edit' actualite.pk %}" class="btn btn-sm btn-outline-primary" title="Modifier">
+                  <i class="bi bi-pencil"></i>
+                </a>
+                <a href="{% url 'dashboard:actualite_delete' actualite.pk %}" class="btn btn-sm btn-outline-danger" title="Supprimer">
+                  <i class="bi bi-trash"></i>
+                </a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Pagination -->
+  {% if page_obj.has_other_pages %}
+  <nav class="mt-4">
+    <ul class="pagination justify-content-center">
+      {% if page_obj.has_previous %}
+      <li class="page-item">
+        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if statut_filter %}&statut={{ statut_filter }}{% endif %}">
+          <i class="bi bi-chevron-left"></i>
+        </a>
+      </li>
+      {% endif %} {% for num in page_obj.paginator.page_range %} 
+      {% if page_obj.number == num %}
+      <li class="page-item active"><span class="page-link">{{ num }}</span></li>
+      {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3'
+      %}
+      <li class="page-item">
+        <a class="page-link" href="?page={{ num }}{% if search_query %}&q={{ search_query }}{% endif %}{% if statut_filter %}&statut={{ statut_filter }}{% endif %}">{{ num }}</a>
+      </li>
+      {% endif %} 
+      {% endfor %} 
+      {% if page_obj.has_next %}
+      <li class="page-item">
+        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if statut_filter %}&statut={{ statut_filter }}{% endif %}">
+          <i class="bi bi-chevron-right"></i>
+        </a>
+      </li>
+      {% endif %}
+    </ul>
+  </nav>
+  {% endif %} 
+  {% else %}
+  <!-- Empty state -->
+  <div class="text-center py-5">
+    <i class="bi bi-newspaper display-1 text-muted opacity-25"></i>
+    {% if search_query or statut_filter %}
+    <h4 class="mt-4">Aucun résultat trouvé</h4>
+    <a href="{% url 'dashboard:actualites_list' %}" class="btn btn-outline-secondary mt-2">Réinitialiser</a>
+    {% else %}
+    <h4 class="mt-4">Aucune actualité pour le moment</h4>
+    <a href="{% url 'dashboard:actualite_create' %}" class="btn btn-primary mt-2">
+      <i class="bi bi-plus-lg me-2"></i>Créer la première
+    </a>
+    {% endif %}
+  </div>
+  {% endif %}
+</div>
+
+<style>
+  .page-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+
+  .stat-number {
+    font-size: 1.8rem;
+    font-weight: 700;
+  }
+
+  .actu-placeholder {
+    width: 48px;
+    height: 48px;
+    border-radius: 8px;
+    background: #f0f2f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #adb5bd;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+  }
+
+  .table>tbody>tr:hover {
+    background: rgba(0, 0, 0, 0.02);
+  }
+</style>
+{% endblock %}

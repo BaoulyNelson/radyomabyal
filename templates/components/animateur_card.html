@@ -1,0 +1,38 @@
+<div class="card h-100 border-0 shadow-sm animateur-card">
+    {% if animateur.logo %}
+    <img src="{{ animateur.logo.url }}" class="card-img-top animateur-avatar" alt="{{ animateur.prenom }} {{ animateur.nom }}">
+    {% else %}
+    <div class="card-img-top animateur-avatar-placeholder">
+        <i class="bi bi-person-circle"></i>
+    </div>
+    {% endif %}
+    <div class="card-body text-center">
+        <h5 class="card-title mb-1">{{ animateur.prenom }} {{ animateur.nom }}</h5>
+        {% if animateur.role %}
+        <p class="text-muted small mb-3">{{ animateur.role }}</p>
+        {% endif %}
+        
+        {% if animateur.bio %}
+        <p class="card-text small text-muted">{{ animateur.bio|truncatewords:15 }}</p>
+        {% endif %}
+        
+        <!-- Social Links -->
+        <div class="animateur-social mt-3">
+            {% if animateur.facebook %}
+            <a href="{{ animateur.facebook }}" target="_blank" rel="noopener" class="text-muted me-2">
+                <i class="bi bi-facebook"></i>
+            </a>
+            {% endif %}
+            {% if animateur.twitter %}
+            <a href="{{ animateur.twitter }}" target="_blank" rel="noopener" class="text-muted me-2">
+                <i class="bi bi-twitter-x"></i>
+            </a>
+            {% endif %}
+            {% if animateur.instagram %}
+            <a href="{{ animateur.instagram }}" target="_blank" rel="noopener" class="text-muted">
+                <i class="bi bi-instagram"></i>
+            </a>
+            {% endif %}
+        </div>
+    </div>
+</div>

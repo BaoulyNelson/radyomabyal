@@ -13,7 +13,7 @@ class ContactForm(forms.ModelForm):
             }),
             'email': forms.EmailInput(attrs={
                 'class': 'form-control',
-                'placeholder': 'votre@email.com'
+                'placeholder': 'radyomabyalfm@gmail.com'
             }),
             'subject': forms.TextInput(attrs={
                 'class': 'form-control',

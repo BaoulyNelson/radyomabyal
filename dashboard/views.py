@@ -5,15 +5,19 @@ from django.contrib import messages
 from django.urls import reverse
 from django.db.models import Q
 from django.core.paginator import Paginator
+import json
+from django.http import JsonResponse
+from django.views.decorators.http import require_POST
+from django.contrib.auth.decorators import login_required
 
 from .decorators import dashboard_required, station_manager_required
 from .forms import (
-    DashboardLoginForm, StationSettingsForm, ShowForm, ScheduleBlockForm,
+    ActualiteForm, AnimateurForm, DashboardLoginForm, ParrainForm, StationSettingsForm, ShowForm, ScheduleBlockForm,
     EpisodeForm, TagForm, OnAirStatusForm
 )
 from .utils import log_dashboard_action, get_dashboard_stats
 
-from core.models import StationSettings
+from core.models import Actualite, Animateur, Parrain, StationSettings
 from shows.models import Show, ScheduleBlock
 from podcasts.models import Episode, Tag
 from live.models import OnAirStatus
@@ -115,9 +119,10 @@ def shows_list(request):
     if search_query:
         shows = shows.filter(
             Q(title__icontains=search_query) |
-            Q(host__icontains=search_query) |
+            Q(host__prenom__icontains=search_query) |
+            Q(host__nom__icontains=search_query) |
             Q(description__icontains=search_query)
-        )
+        ).distinct()
     
     # Pagination
     paginator = Paginator(shows, 20)
@@ -203,6 +208,127 @@ def show_delete(request, pk):
     return render(request, 'dashboard/shows/delete_confirm.html', {'show': show})
 
 
+# ============================================
+# Animateurs Management
+# ============================================
+
+@dashboard_required
+def animateurs_list(request):
+    """List all animateurs"""
+    animateurs = Animateur.objects.all().order_by('nom', 'prenom')
+
+    # Search
+    search_query = request.GET.get('q', '')
+    if search_query:
+        animateurs = animateurs.filter(
+            Q(prenom__icontains=search_query) |
+            Q(nom__icontains=search_query) |
+            Q(role__icontains=search_query) |
+            Q(email__icontains=search_query)
+        )
+
+    # Pagination
+    paginator = Paginator(animateurs, 20)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    return render(request, 'dashboard/animateurs/list.html', {
+        'page_obj': page_obj,
+        'search_query': search_query
+    })
+
+
+@dashboard_required
+def animateur_create(request):
+    """Create a new animateur"""
+    if request.method == 'POST':
+        form = AnimateurForm(request.POST, request.FILES)
+        if form.is_valid():
+            animateur = form.save()
+            log_dashboard_action(
+                request.user,
+                f'Création de l\'animateur "{animateur.prenom} {animateur.nom}"',
+                'Animateur',
+                animateur.id
+            )
+            messages.success(request, f'Animateur "{animateur.prenom} {animateur.nom}" créé avec succès!')
+            return redirect('dashboard:animateurs_list')
+    else:
+        form = AnimateurForm()
+
+    return render(request, 'dashboard/animateurs/form.html', {
+        'form': form,
+        'action': 'Créer',
+        'title': 'Nouvel animateur'
+    })
+
+
+@dashboard_required
+def animateur_edit(request, pk):
+    """Edit an existing animateur"""
+    animateur = get_object_or_404(Animateur, pk=pk)
+
+    if request.method == 'POST':
+        form = AnimateurForm(request.POST, request.FILES, instance=animateur)
+        if form.is_valid():
+            form.save()
+            log_dashboard_action(
+                request.user,
+                f'Modification de l\'animateur "{animateur.prenom} {animateur.nom}"',
+                'Animateur',
+                animateur.id
+            )
+            messages.success(request, f'Animateur "{animateur.prenom} {animateur.nom}" modifié avec succès!')
+            return redirect('dashboard:animateurs_list')
+    else:
+        form = AnimateurForm(instance=animateur)
+
+    return render(request, 'dashboard/animateurs/form.html', {
+        'form': form,
+        'animateur': animateur,
+        'action': 'Modifier',
+        'title': f'Modifier "{animateur.prenom} {animateur.nom}"'
+    })
+
+
+@dashboard_required
+def animateur_delete(request, pk):
+    """Delete an animateur"""
+    animateur = get_object_or_404(Animateur, pk=pk)
+
+    if request.method == 'POST':
+        full_name = f"{animateur.prenom} {animateur.nom}"
+        log_dashboard_action(
+            request.user,
+            f'Suppression de l\'animateur "{full_name}"',
+            'Animateur',
+            animateur.id
+        )
+        animateur.delete()
+        messages.success(request, f'Animateur "{full_name}" supprimé avec succès!')
+        return redirect('dashboard:animateurs_list')
+
+    return render(request, 'dashboard/animateurs/delete_confirm.html', {'animateur': animateur})
+
+
+@login_required
+@require_POST
+def create_animateur_ajax(request):
+    try:
+        data = json.loads(request.body)
+        animateur = Animateur.objects.create(
+            prenom=data.get('prenom', ''),
+            nom=data.get('nom', ''),
+            email=data.get('email', ''),
+            role=data.get('role', ''),
+        )
+        return JsonResponse({
+            'success': True,
+            'id': animateur.id,
+            'label': f"{animateur.prenom} {animateur.nom}",
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)})
 # ============================================
 # Schedule Management
 # ============================================
@@ -587,3 +713,228 @@ def onair_status(request):
         form = OnAirStatusForm(instance=status)
     
     return render(request, 'dashboard/onair.html', {'form': form, 'status': status})
+
+
+
+
+
+
+
+
+
+
+# ============================================
+# Actualités Management
+# ============================================
+
+@dashboard_required
+def actualites_list(request):
+    """List all actualites"""
+    actualites = Actualite.objects.all().select_related('auteur', 'emission')
+
+    # Search
+    search_query = request.GET.get('q', '')
+    if search_query:
+        actualites = actualites.filter(
+            Q(titre__icontains=search_query) |
+            Q(contenu__icontains=search_query)
+        )
+
+    # Filter by statut
+    statut_filter = request.GET.get('statut', '')
+    if statut_filter:
+        actualites = actualites.filter(statut=statut_filter)
+
+    # Pagination
+    paginator = Paginator(actualites, 20)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    return render(request, 'dashboard/actualites/list.html', {
+        'page_obj': page_obj,
+        'search_query': search_query,
+        'statut_filter': statut_filter,
+    })
+
+
+@dashboard_required
+def actualite_create(request):
+    """Create a new actualite"""
+    if request.method == 'POST':
+        form = ActualiteForm(request.POST, request.FILES)
+        if form.is_valid():
+            actualite = form.save(commit=False)
+            actualite.auteur = request.user
+            actualite.save()
+            log_dashboard_action(
+                request.user,
+                f'Création de l\'actualité "{actualite.titre}"',
+                'Actualite',
+                actualite.id
+            )
+            messages.success(request, f'Actualité "{actualite.titre}" créée avec succès!')
+            return redirect('dashboard:actualites_list')
+    else:
+        form = ActualiteForm()
+
+    return render(request, 'dashboard/actualites/form.html', {
+        'form': form,
+        'action': 'Créer',
+        'title': 'Nouvelle actualité'
+    })
+
+
+@dashboard_required
+def actualite_edit(request, pk):
+    """Edit an existing actualite"""
+    actualite = get_object_or_404(Actualite, pk=pk)
+
+    if request.method == 'POST':
+        form = ActualiteForm(request.POST, request.FILES, instance=actualite)
+        if form.is_valid():
+            form.save()
+            log_dashboard_action(
+                request.user,
+                f'Modification de l\'actualité "{actualite.titre}"',
+                'Actualite',
+                actualite.id
+            )
+            messages.success(request, f'Actualité "{actualite.titre}" modifiée avec succès!')
+            return redirect('dashboard:actualites_list')
+    else:
+        form = ActualiteForm(instance=actualite)
+
+    return render(request, 'dashboard/actualites/form.html', {
+        'form': form,
+        'actualite': actualite,
+        'action': 'Modifier',
+        'title': f'Modifier "{actualite.titre}"'
+    })
+
+
+@dashboard_required
+def actualite_delete(request, pk):
+    """Delete an actualite"""
+    actualite = get_object_or_404(Actualite, pk=pk)
+
+    if request.method == 'POST':
+        titre = actualite.titre
+        log_dashboard_action(
+            request.user,
+            f'Suppression de l\'actualité "{titre}"',
+            'Actualite',
+            actualite.id
+        )
+        actualite.delete()
+        messages.success(request, f'Actualité "{titre}" supprimée avec succès!')
+        return redirect('dashboard:actualites_list')
+
+    return render(request, 'dashboard/actualites/delete_confirm.html', {'actualite': actualite})
+
+
+# ============================================
+# Parrains Management
+# ============================================
+
+@dashboard_required
+def parrains_list(request):
+    """List all parrains"""
+    parrains = Parrain.objects.all().order_by('type_parrainage', 'nom')
+
+    # Search
+    search_query = request.GET.get('q', '')
+    if search_query:
+        parrains = parrains.filter(
+            Q(nom__icontains=search_query) |
+            Q(details__icontains=search_query) |
+            Q(contact__icontains=search_query)
+        )
+
+    # Filter by type
+    type_filter = request.GET.get('type', '')
+    if type_filter:
+        parrains = parrains.filter(type_parrainage=type_filter)
+
+    # Pagination
+    paginator = Paginator(parrains, 20)
+    page_number = request.GET.get('page')
+    page_obj = paginator.get_page(page_number)
+
+    return render(request, 'dashboard/parrains/list.html', {
+        'page_obj': page_obj,
+        'search_query': search_query,
+        'type_filter': type_filter,
+    })
+
+
+@dashboard_required
+def parrain_create(request):
+    """Create a new parrain"""
+    if request.method == 'POST':
+        form = ParrainForm(request.POST, request.FILES)
+        if form.is_valid():
+            parrain = form.save()
+            log_dashboard_action(
+                request.user,
+                f'Création du parrain "{parrain.nom}"',
+                'Parrain',
+                parrain.id
+            )
+            messages.success(request, f'Parrain "{parrain.nom}" créé avec succès!')
+            return redirect('dashboard:parrains_list')
+    else:
+        form = ParrainForm()
+
+    return render(request, 'dashboard/parrains/form.html', {
+        'form': form,
+        'action': 'Créer',
+        'title': 'Nouveau parrain'
+    })
+
+
+@dashboard_required
+def parrain_edit(request, pk):
+    """Edit an existing parrain"""
+    parrain = get_object_or_404(Parrain, pk=pk)
+
+    if request.method == 'POST':
+        form = ParrainForm(request.POST, request.FILES, instance=parrain)
+        if form.is_valid():
+            form.save()
+            log_dashboard_action(
+                request.user,
+                f'Modification du parrain "{parrain.nom}"',
+                'Parrain',
+                parrain.id
+            )
+            messages.success(request, f'Parrain "{parrain.nom}" modifié avec succès!')
+            return redirect('dashboard:parrains_list')
+    else:
+        form = ParrainForm(instance=parrain)
+
+    return render(request, 'dashboard/parrains/form.html', {
+        'form': form,
+        'parrain': parrain,
+        'action': 'Modifier',
+        'title': f'Modifier "{parrain.nom}"'
+    })
+
+
+@dashboard_required
+def parrain_delete(request, pk):
+    """Delete a parrain"""
+    parrain = get_object_or_404(Parrain, pk=pk)
+
+    if request.method == 'POST':
+        nom = parrain.nom
+        log_dashboard_action(
+            request.user,
+            f'Suppression du parrain "{nom}"',
+            'Parrain',
+            parrain.id
+        )
+        parrain.delete()
+        messages.success(request, f'Parrain "{nom}" supprimé avec succès!')
+        return redirect('dashboard:parrains_list')
+
+    return render(request, 'dashboard/parrains/delete_confirm.html', {'parrain': parrain})

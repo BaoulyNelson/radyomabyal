@@ -1,0 +1,38 @@
+<div class="card h-100 border-0 shadow-sm actualite-card">
+    {% if actualite.image %}
+    <img src="{{ actualite.image.url }}" class="card-img-top" alt="{{ actualite.titre }}">
+    {% else %}
+    <div class="card-img-top actualite-placeholder">
+        <i class="bi bi-newspaper"></i>
+    </div>
+    {% endif %}
+    <div class="card-body">
+        <div class="mb-2">
+            <span class="badge bg-primary">Actualité</span>
+            {% if actualite.emission %}
+            <span class="badge bg-secondary">{{ actualite.emission.title }}</span>
+            {% endif %}
+        </div>
+        <h5 class="card-title">
+            <a href="{% url 'core:actualite_detail' actualite.slug %}" class="text-decoration-none text-dark">
+                {{ actualite.titre }}
+            </a>
+        </h5>
+        <p class="card-text text-muted">{{ actualite.contenu|truncatewords:20 }}</p>
+        <div class="d-flex justify-content-between align-items-center mt-3">
+            <small class="text-muted">
+                <i class="bi bi-calendar3 me-1"></i>
+                {{ actualite.date_publication|date:"d M Y" }}
+            </small>
+            {% if actualite.auteur %}
+            <small class="text-muted">
+                <i class="bi bi-person me-1"></i>
+                {{ actualite.auteur.get_full_name|default:actualite.auteur.username }}
+            </small>
+            {% endif %}
+        </div>
+        <a href="{% url 'core:actualite_detail' actualite.slug %}" class="btn btn-outline-primary btn-sm mt-3 w-100">
+            Lire plus <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+    </div>
+</div>

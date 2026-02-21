@@ -1,0 +1,108 @@
+{% extends 'dashboard/base_dashboard.html' %} {% load static %} {% block title%}Supprimer "{{ parrain.nom }}" | Dashboard{% endblock %}
+{% block content %}
+<div class="dashboard-page">
+  <nav aria-label="breadcrumb" class="mb-4">
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item">
+        <a
+          href="{% url 'dashboard:parrains_list' %}"
+          class="text-muted text-decoration-none"
+        >
+          <i class="bi bi-award me-1"></i>Parrains
+        </a>
+      </li>
+      <li class="breadcrumb-item active text-danger">Supprimer</li>
+    </ol>
+  </nav>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-6 col-md-8">
+      <div class="card border-0 shadow-sm overflow-hidden">
+        <div class="card-header bg-danger text-white text-center py-4 border-0">
+          <i class="bi bi-exclamation-triangle-fill display-5 mb-2 d-block"></i>
+          <h4 class="mb-0 fw-bold">Confirmer la suppression</h4>
+        </div>
+
+        <div class="card-body p-4 p-lg-5">
+          <!-- Aperçu parrain -->
+          <div
+            class="parrain-preview d-flex align-items-center gap-3 p-3 rounded mb-4"
+          >
+            {% if parrain.logo %}
+            <img
+              src="{{ parrain.logo.url }}"
+              alt="{{ parrain.nom }}"
+              class="rounded flex-shrink-0"
+              style="width: 64px; height: 64px; object-fit: contain"
+            />
+            {% else %}
+            <div class="parrain-icon flex-shrink-0">
+              <i class="bi bi-building"></i>
+            </div>
+            {% endif %}
+            <div>
+              <h5 class="fw-bold mb-1">{{ parrain.nom }}</h5>
+              <div class="d-flex gap-2 align-items-center flex-wrap">
+                <span
+                  class="badge {% if parrain.type_parrainage == 'or' %}bg-warning text-dark {% elif parrain.type_parrainage == 'argent' %}bg-secondary {% else %}bg-danger{% endif %}"
+                >
+                  {% if parrain.type_parrainage == 'or' %}🥇 Or {% elif
+                  parrain.type_parrainage == 'argent' %}🥈 Argent {% else %}🥉
+                  Bronze{% endif %}
+                </span>
+                <span class="text-muted small">
+                  <i class="bi bi-telephone me-1"></i>{{ parrain.contact }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert alert-warning border-0 d-flex gap-2">
+            <i class="bi bi-exclamation-circle-fill flex-shrink-0 mt-1"></i>
+            <div>
+              <strong>Cette action est irréversible.</strong><br />
+              <span class="small"
+                >Le parrain sera définitivement supprimé de la base de
+                données.</span
+              >
+            </div>
+          </div>
+
+          <div class="d-flex gap-3 mt-4">
+            <form method="post" class="flex-fill">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger w-100 btn-lg">
+                <i class="bi bi-trash me-2"></i>Oui, supprimer
+              </button>
+            </form>
+            <a
+              href="{% url 'dashboard:parrains_list' %}"
+              class="btn btn-outline-secondary btn-lg flex-fill"
+            >
+              <i class="bi bi-x-lg me-2"></i>Annuler
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .parrain-preview {
+    background: rgba(0, 0, 0, 0.03);
+    border: 1px solid rgba(0, 0, 0, 0.07);
+  }
+  .parrain-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #1a1a2e, #16213e);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: rgba(255, 255, 255, 0.2);
+  }
+</style>
+{% endblock %}

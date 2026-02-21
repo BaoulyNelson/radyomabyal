@@ -11,13 +11,18 @@ class ScheduleBlockInline(admin.TabularInline):
 
 @admin.register(Show)
 class ShowAdmin(admin.ModelAdmin):
-    list_display = ('title', 'host', 'featured_badge', 'active_badge', 'order', 'updated_at')
+    list_display = ('title', 'get_hosts', 'featured_badge', 'active_badge', 'order', 'updated_at')
     list_filter = ('is_featured', 'is_active', 'created_at')
-    search_fields = ('title', 'host', 'description')
+    search_fields = ('title', 'host__prenom', 'host__nom', 'description')
     prepopulated_fields = {'slug': ('title',)}
     list_editable = ('order',)
+    filter_horizontal = ('host',)
     inlines = [ScheduleBlockInline]
-    
+
+    def get_hosts(self, obj):
+        return ", ".join([str(a) for a in obj.host.all()])
+    get_hosts.short_description = 'Animateur(s)'
+
     fieldsets = (
         ('Informations de base', {
             'fields': ('title', 'slug', 'host', 'description', 'cover_image')

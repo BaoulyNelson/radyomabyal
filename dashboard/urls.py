@@ -19,6 +19,12 @@ urlpatterns = [
     path('shows/<int:pk>/edit/', views.show_edit, name='show_edit'),
     path('shows/<int:pk>/delete/', views.show_delete, name='show_delete'),
     
+    # Animateurs
+    path('animateurs/', views.animateurs_list, name='animateurs_list'),
+    path('animateurs/create/', views.animateur_create, name='animateur_create'),
+    path('animateurs/<int:pk>/edit/', views.animateur_edit, name='animateur_edit'),
+    path('animateurs/<int:pk>/delete/', views.animateur_delete, name='animateur_delete'),
+        
     # Schedule
     path('schedule/', views.schedule_list, name='schedule_list'),
     path('schedule/create/', views.schedule_create, name='schedule_create'),
@@ -44,4 +50,17 @@ urlpatterns = [
     
     # On Air Status
     path('onair/', views.onair_status, name='onair_status'),
+    path('animateurs/create-ajax/', views.create_animateur_ajax, name='create_animateur_ajax'),
+
+    # Actualités
+    path('actualites/', views.actualites_list, name='actualites_list'),
+    path('actualites/create/', views.actualite_create, name='actualite_create'),
+    path('actualites/<int:pk>/edit/', views.actualite_edit, name='actualite_edit'),
+    path('actualites/<int:pk>/delete/', views.actualite_delete, name='actualite_delete'),
+
+    # Parrains
+    path('parrains/', views.parrains_list, name='parrains_list'),
+    path('parrains/create/', views.parrain_create, name='parrain_create'),
+    path('parrains/<int:pk>/edit/', views.parrain_edit, name='parrain_edit'),
+    path('parrains/<int:pk>/delete/', views.parrain_delete, name='parrain_delete'),
 ]

@@ -30,6 +30,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 stopBtn.disabled = false;
                 playBtn.innerHTML = '<i class="bi bi-pause-fill"></i> En écoute...';
                 updateNowPlaying(true);
+                
+                // Animer le vinyle
+                animateVinyl(true);
             })
             .catch(err => {
                 console.error('Erreur lecture:', err);
@@ -44,6 +47,9 @@ document.addEventListener('DOMContentLoaded', function () {
         stopBtn.disabled = true;
         playBtn.innerHTML = '<i class="bi bi-play-fill"></i> Écouter';
         updateNowPlaying(false);
+        
+        // Arrêter l'animation vinyl
+        animateVinyl(false);
     });
 
     audio.addEventListener('error', function () {
@@ -51,6 +57,9 @@ document.addEventListener('DOMContentLoaded', function () {
         stopBtn.disabled = true;
         playBtn.innerHTML = '<i class="bi bi-play-fill"></i> Écouter';
         showPlayerError("Erreur de connexion au flux. Veuillez réessayer.");
+        
+        // Arrêter l'animation vinyl
+        animateVinyl(false);
     });
 
     // Reprise automatique si la connexion est coupée brièvement
@@ -77,9 +86,10 @@ document.addEventListener('DOMContentLoaded', function () {
         if (icon)  icon.className  = isPlaying ? 'bi bi-music-note-beamed' : 'bi bi-music-note';
         if (label) label.textContent = isPlaying ? 'En lecture' : 'Prêt à écouter';
 
+        // Mise à jour du statut EN DIRECT basé sur Django
         const statusElement = document.getElementById('stream-status');
         if (statusElement) {
-            // onAirStatus doit venir du template Django, par exemple injecté via JSON
+            // onAirStatus injecté depuis le template Django
             const isLive = window.onAirStatus?.is_live || false;
 
             if (isLive) {
@@ -88,7 +98,6 @@ document.addEventListener('DOMContentLoaded', function () {
                 statusElement.innerHTML = '<span class="badge badge-offline"><i class="bi bi-x-circle"></i> Hors ligne</span>';
             }
         }
-
     }
 
     // ---------------------------------------------------------------
@@ -107,23 +116,37 @@ document.addEventListener('DOMContentLoaded', function () {
     }
 
     // ---------------------------------------------------------------
-    // Compteur d'écoute local (session uniquement)
-    // Zeno.fm ne donne pas les stats → on affiche ce qu'on peut
+    // Widgets de stats - Adaptés pour Zeno.fm
     // ---------------------------------------------------------------
     const listenersEl = document.getElementById('listeners-count');
     if (listenersEl) {
         listenersEl.innerHTML = `
             <div class="stat-value"><i class="bi bi-broadcast" style="font-size:1.8rem; color:var(--primary-color, #FF4500)"></i></div>
-            <div class="stat-label">Diffusion via Zeno.fm</div>
+            <div class="stat-label"><i class="bi bi-music-note-list"></i> Diffusion via Zeno.fm</div>
         `;
     }
 
+    // Affichage des métadonnées statiques
     const peakEl    = document.getElementById('listener-peak');
     const bitrateEl = document.getElementById('stream-bitrate');
     if (peakEl)    peakEl.textContent    = '—';
     if (bitrateEl) bitrateEl.textContent = '128 kbps';  // valeur standard Zeno.fm
 
+    // Mise à jour initiale du widget "En ce moment"
+    updateNowPlaying(false);
+    
+    // ---------------------------------------------------------------
+    // Animation du Vinyle Player
+    // ---------------------------------------------------------------
+    function animateVinyl(isPlaying) {
+        const vinylPlayer = document.getElementById('vinylPlayer');
+        
+        if (!vinylPlayer) return;
+        
+        if (isPlaying) {
+            vinylPlayer.classList.add('playing');
+        } else {
+            vinylPlayer.classList.remove('playing');
+        }
+    }
 });
-
-
-

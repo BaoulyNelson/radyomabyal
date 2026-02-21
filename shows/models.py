@@ -2,7 +2,7 @@ from django.db import models
 from django.urls import reverse
 from django.utils.text import slugify
 from django.utils import timezone
-
+from core.models import Animateur
 
 class Show(models.Model):
     """Radio show/program"""
@@ -15,11 +15,14 @@ class Show(models.Model):
         unique=True,
         verbose_name='Slug'
     )
-    host = models.CharField(
-        max_length=200,
+
+    # Relation Many-to-Many (une émission peut avoir plusieurs animateurs)
+    host = models.ManyToManyField(
+        Animateur,
         blank=True,
-        verbose_name='Animateur(s)'
-    )
+        verbose_name='Animateur(s)',
+        related_name='shows'
+)
     description = models.TextField(
         blank=True,
         verbose_name='Description'

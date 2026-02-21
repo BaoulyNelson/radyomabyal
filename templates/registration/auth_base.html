@@ -325,33 +325,33 @@ h6 {
   margin-top: 0.3rem;
 }
 
-/* Django messages */
-.django-messages {
-  margin-bottom: 1.25rem;
+@keyframes progress {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
 }
-.django-messages .alert {
-  border-radius: 0;
-  font-size: 0.85rem;
-  padding: 0.65rem 1rem;
-  border: none;
+
+.alert {
+    position: relative;
+    overflow: hidden;
 }
-.alert-success {
-  background: rgba(46, 204, 113, 0.15);
-  color: #2ecc71;
+.messages-container {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 9999;
+    width: 380px;          /* largeur fixe */
+    max-width: calc(100vw - 2rem); /* responsive sur mobile */
 }
-.alert-error,
-.alert-danger {
-  background: rgba(231, 76, 60, 0.15);
-  color: #e74c3c;
+
+.django-messages .alert,
+.messages-container .alert {
+    border-radius: 8px;    /* remettre un border-radius */
+    font-size: 0.85rem;
+    padding: 0.75rem 1rem;
+    border: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
 }
-.alert-info {
-  background: rgba(255, 215, 0, 0.1);
-  color: var(--accent-color);
-}
-.alert-warning {
-  background: rgba(255, 165, 0, 0.15);
-  color: #ffa500;
-}
+
 
 /* Profil */
 .profile-avatar {
@@ -464,6 +464,7 @@ function strengthMeter(inputId) {
         if(label){ label.textContent=labels[score-1]||'Faible'; label.style.color=colors[score-1]||'#e74c3c'; }
     });
 }
+
 {% block extra_js %}{% endblock %}
 </script>
 </body>

@@ -217,7 +217,7 @@ body {
         <div class="sidebar-brand">
             <div>
                 <h4>{{ station_settings.name }}</h4>
-                <small>Panneau de gestion</small>
+                <small>Panneau de gestion 99.5</small>
             </div>
             <button type="button" class="btn-close btn-close-white d-lg-none" id="closeSidebar"></button>
         </div>
@@ -240,6 +240,11 @@ body {
                     <i class="bi bi-mic"></i> <span>Émissions</span>
                 </a>
             </li>
+            <li class="nav-item">
+                <a class="nav-link {% if 'animateurs' in request.path %}active{% endif %}" href="{% url 'dashboard:animateurs_list' %}">
+                    <i class="bi bi-people-fill"></i> <span>Animateurs</span>
+                </a>
+            </li>
             
             <li class="nav-item">
                 <a class="nav-link {% if 'schedule' in request.path %}active{% endif %}" href="{% url 'dashboard:schedule_list' %}">
@@ -258,7 +263,19 @@ body {
                     <i class="bi bi-tags"></i> <span>Tags</span>
                 </a>
             </li>
-            
+            <!-- Actualités -->
+<li class="nav-item">
+    <a class="nav-link {% if 'actualites' in request.path %}active{% endif %}" href="{% url 'dashboard:actualites_list' %}">
+        <i class="bi bi-newspaper"></i> <span>Actualités</span>
+    </a>
+</li>
+
+<!-- Parrains -->
+<li class="nav-item">
+    <a class="nav-link {% if 'parrains' in request.path %}active{% endif %}" href="{% url 'dashboard:parrains_list' %}">
+        <i class="bi bi-award"></i> <span>Parrains</span>
+    </a>
+</li>
             <li class="nav-item">
                 <a class="nav-link {% if 'messages' in request.path %}active{% endif %}" href="{% url 'dashboard:messages_list' %}">
                     <i class="bi bi-envelope"></i> <span>Messages</span>

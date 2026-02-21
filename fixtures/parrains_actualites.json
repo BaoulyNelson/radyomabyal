@@ -1,0 +1,159 @@
+[
+  {
+    "model": "core.parrain",
+    "pk": 1,
+    "fields": {
+      "nom": "Digicel Haïti",
+      "contact": "+50937100000",
+      "logo": "",
+      "type_parrainage": "or",
+      "details": "Partenaire principal et sponsor officiel de la station. Digicel Haïti soutient la diffusion en direct et les émissions phares.",
+      "date_creation": "2024-01-15T08:00:00Z"
+    }
+  },
+  {
+    "model": "core.parrain",
+    "pk": 2,
+    "fields": {
+      "nom": "Sogebank",
+      "contact": "+50922990000",
+      "logo": "",
+      "type_parrainage": "or",
+      "details": "Sponsor financier des émissions matinales et des bulletins d'information.",
+      "date_creation": "2024-02-01T09:00:00Z"
+    }
+  },
+  {
+    "model": "core.parrain",
+    "pk": 3,
+    "fields": {
+      "nom": "Brasserie Nationale d'Haïti",
+      "contact": "+50922460000",
+      "logo": "",
+      "type_parrainage": "argent",
+      "details": "Partenaire des émissions culturelles et des événements spéciaux de la station.",
+      "date_creation": "2024-02-10T10:00:00Z"
+    }
+  },
+  {
+    "model": "core.parrain",
+    "pk": 4,
+    "fields": {
+      "nom": "Unibank",
+      "contact": "+50922990001",
+      "logo": "",
+      "type_parrainage": "argent",
+      "details": "Soutien aux émissions économiques et financières de la grille.",
+      "date_creation": "2024-03-01T08:30:00Z"
+    }
+  },
+  {
+    "model": "core.parrain",
+    "pk": 5,
+    "fields": {
+      "nom": "Rhum Barbancourt",
+      "contact": "+50922800000",
+      "logo": "",
+      "type_parrainage": "bronze",
+      "details": "Partenaire des émissions musicales et des soirées spéciales.",
+      "date_creation": "2024-03-15T11:00:00Z"
+    }
+  },
+  {
+    "model": "core.parrain",
+    "pk": 6,
+    "fields": {
+      "nom": "Clinique Quisqueya",
+      "contact": "+50937500000",
+      "logo": "",
+      "type_parrainage": "bronze",
+      "details": "Sponsor de l'émission santé hebdomadaire et des chroniques médicales.",
+      "date_creation": "2024-04-01T09:00:00Z"
+    }
+  },
+
+  {
+    "model": "core.actualite",
+    "pk": 1,
+    "fields": {
+      "titre": "Lancement officiel de la nouvelle grille de programmation 2025",
+      "slug": "lancement-nouvelle-grille-programmation",
+      "contenu": "Nous sommes fiers d'annoncer le lancement de notre nouvelle grille de programmation pour l'année 2025. Après plusieurs semaines de préparation, notre équipe a conçu une programmation variée et enrichissante pour tous nos auditeurs. De nouvelles émissions font leur apparition, notamment une émission dédiée à la jeunesse haïtienne et un magazine culturel hebdomadaire. Nos animateurs habituels sont également de retour avec des formats renouvelés pour mieux répondre à vos attentes. Restez à l'écoute pour découvrir toutes les nouveautés de cette saison !",
+      "image": "",
+      "date_publication": "2025-01-06T07:00:00Z",
+      "auteur": 1,
+      "statut": "publie",
+      "emission": null
+    }
+  },
+  {
+    "model": "core.actualite",
+    "pk": 2,
+    "fields": {
+      "titre": "Interview exclusive avec le Premier Ministre : économie et développement",
+      "slug": "interview-exclusive-premier-ministre",
+      "contenu": "Notre journaliste a rencontré en exclusivité le Premier Ministre pour aborder les grands dossiers économiques du pays. Au cours de cet entretien d'une heure, plusieurs thèmes ont été abordés : la stabilité monétaire, les projets d'infrastructure en cours, et les perspectives d'emploi pour la jeunesse haïtienne. Le Premier Ministre a également évoqué les partenariats internationaux en cours de négociation et leur impact attendu sur le quotidien des citoyens. Une interview à ne pas manquer, disponible en replay sur notre plateforme podcast.",
+      "image": "",
+      "date_publication": "2025-01-20T10:30:00Z",
+      "auteur": 1,
+      "statut": "publie",
+      "emission": null
+    }
+  },
+  {
+    "model": "core.actualite",
+    "pk": 3,
+    "fields": {
+      "titre": "Concert live en direct : les artistes haïtiens à l'honneur",
+      "slug": "concert-live-direct-artistes",
+      "contenu": "Ce samedi soir, notre station retransmet en direct le grand concert organisé au Champ de Mars. Plus de vingt artistes haïtiens se produiront sur scène pour célébrer la richesse de la musique locale. Du kompa au rasin en passant par la musique traditionnelle, cette soirée promet d'être un moment fort pour tous les amateurs de culture haïtienne. La diffusion débutera à 20h00 heure locale. Vous pouvez également suivre l'événement via notre stream en ligne sur notre site.",
+      "image": "",
+      "date_publication": "2025-02-01T14:00:00Z",
+      "auteur": 1,
+      "statut": "publie",
+      "emission": null
+    }
+  },
+  {
+    "model": "core.actualite",
+    "pk": 4,
+    "fields": {
+      "titre": "Notre équipe remporte le Prix de l'Excellence Médiatique 2025",
+      "slug": "equipe-remporte-prix-excellence",
+      "contenu": "C'est avec une immense fierté que nous annonçons avoir remporté le Prix de l'Excellence Médiatique 2025 décerné par l'Association des Médias Haïtiens. Cette récompense salue la qualité de notre couverture journalistique, l'engagement de notre équipe et notre contribution à l'information citoyenne. Nous remercions chaleureusement tous nos auditeurs pour leur fidélité et leur soutien sans faille. Ce prix appartient à toute notre communauté. Nous redoublerons d'efforts pour continuer à vous offrir une information fiable, équilibrée et de qualité.",
+      "image": "",
+      "date_publication": "2025-02-10T09:00:00Z",
+      "auteur": 1,
+      "statut": "publie",
+      "emission": null
+    }
+  },
+  {
+    "model": "core.actualite",
+    "pk": 5,
+    "fields": {
+      "titre": "Nouvelle émission santé : votre médecin répond en direct",
+      "slug": "nouvelle-emission-sante-medecin",
+      "contenu": "Dès la semaine prochaine, retrouvez notre nouvelle émission santé tous les mercredis de 10h à 11h. Des médecins spécialistes répondront en direct à vos questions sur la santé, l'hygiène de vie et la prévention. Cette émission est réalisée en partenariat avec la Clinique Quisqueya et vise à démocratiser l'accès à l'information médicale fiable pour tous les Haïtiens. Les auditeurs pourront poser leurs questions par téléphone ou via notre page Facebook. Un rendez-vous à ne pas manquer pour prendre soin de votre santé.",
+      "image": "",
+      "date_publication": "2025-02-15T08:00:00Z",
+      "auteur": 1,
+      "statut": "publie",
+      "emission": null
+    }
+  },
+  {
+    "model": "core.actualite",
+    "pk": 6,
+    "fields": {
+      "titre": "Carnaval 2025 : notre couverture spéciale sur toutes les antennes",
+      "slug": "carnaval-2025-couverture-speciale",
+      "contenu": "Pour le Carnaval National 2025, notre station vous propose une couverture complète et festive de l'événement. Du dimanche gras au mardi gras, nos équipes seront sur le terrain pour vous faire vivre les défilés, les groupes à pied et les chars en temps réel. Des émissions spéciales sont programmées chaque soir avec des invités artistes, des chroniqueurs culturels et des reportages exclusifs. Branchez-vous sur notre fréquence ou suivez-nous en ligne pour ne rien manquer de la fête nationale la plus attendue de l'année.",
+      "image": "",
+      "date_publication": "2025-02-18T07:30:00Z",
+      "auteur": 1,
+      "statut": "publie",
+      "emission": null
+    }
+  }
+]

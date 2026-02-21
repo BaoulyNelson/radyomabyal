@@ -23,7 +23,7 @@ class RegisterForm(forms.Form):
     )
     email = forms.EmailField(
         label="Adresse email",
-        widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'votre@email.com'})
+        widget=forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'radyomabyalfm@gmail.com'})
     )
     password1 = forms.CharField(
         label="Mot de passe",
@@ -106,7 +106,7 @@ class PasswordResetRequestForm(forms.Form):
         label="Adresse email",
         widget=forms.EmailInput(attrs={
             'class': 'form-control',
-            'placeholder': 'votre@email.com',
+            'placeholder': 'radyomabyalfm@gmail.com',
             'autofocus': True,
         })
     )
@@ -229,7 +229,7 @@ class EditProfileForm(forms.ModelForm):
         widgets = {
             'first_name': forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Jean'}),
             'last_name':  forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'Remy'}),
-            'email':      forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'votre@email.com'}),
+            'email':      forms.EmailInput(attrs={'class': 'form-control', 'placeholder': 'radyomabyalfm@gmail.com'}),
             'username':   forms.TextInput(attrs={'class': 'form-control', 'placeholder': 'baoulynelson'}),
         }
 

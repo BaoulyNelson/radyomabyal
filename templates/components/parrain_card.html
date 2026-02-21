@@ -1,0 +1,25 @@
+<div class="card h-100 border-0 shadow-sm parrain-card">
+    <div class="card-body text-center d-flex flex-column align-items-center justify-content-between">
+        {% if parrain.logo %}
+        <img src="{{ parrain.logo.url }}" 
+             class="parrain-logo mb-3" 
+             alt="{{ parrain.nom }}"
+             style="width: 100%; height: 120px; object-fit: contain; padding: 0.5rem;">
+        {% else %}
+        <div class="parrain-logo-placeholder mb-3" 
+             style="height: 120px; display: flex; align-items: center; justify-content: center;">
+            <i class="bi bi-building" style="font-size: 3rem; color: #ccc;"></i>
+        </div>
+        {% endif %}
+        
+        <h6 class="card-title">{{ parrain.nom }}</h6>
+        
+        <span class="badge badge-{{ parrain.type_parrainage }} mb-2">
+            {{ parrain.get_type_parrainage_display }}
+        </span>
+        
+        {% if parrain.details %}
+        <p class="card-text small text-muted">{{ parrain.details|truncatewords:10 }}</p>
+        {% endif %}
+    </div>
+</div>

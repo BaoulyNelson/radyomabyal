@@ -1,108 +1,106 @@
-{% extends 'dashboard/base_dashboard.html' %}
-
-{% block title %}Supprimer l'émission{% endblock %}
-{% block page_title %}Confirmation de suppression{% endblock %}
-
-{% block extra_css %}
+{% extends 'dashboard/base_dashboard.html' %} {% block title %}Supprimer
+l'émission{% endblock %} {% block page_title %}Confirmation de suppression{%
+endblock %} {% block extra_css %}
 <style>
-.delete-warning-container {
+  .delete-warning-container {
     max-width: 600px;
     margin: 2rem auto;
-}
+  }
 
-.warning-card {
+  .warning-card {
     background: white;
     border-radius: 12px;
     overflow: hidden;
     box-shadow: 0 8px 24px rgba(220, 53, 69, 0.15);
     border: 3px solid #dc3545;
-}
+  }
 
-.warning-header {
+  .warning-header {
     background: linear-gradient(135deg, #dc3545, #c82333);
     color: white;
     padding: 2rem;
     text-align: center;
-}
+  }
 
-.warning-icon {
+  .warning-icon {
     font-size: 4rem;
     margin-bottom: 1rem;
     animation: pulse 2s infinite;
-}
+  }
 
-@keyframes pulse {
-    0%, 100% {
-        transform: scale(1);
-        opacity: 1;
+  @keyframes pulse {
+    0%,
+    100% {
+      transform: scale(1);
+      opacity: 1;
     }
     50% {
-        transform: scale(1.1);
-        opacity: 0.8;
+      transform: scale(1.1);
+      opacity: 0.8;
     }
-}
+  }
 
-.warning-header h2 {
+  .warning-header h2 {
     color: white;
     margin: 0;
     font-weight: 700;
-}
+  }
 
-.warning-body {
+  .warning-body {
     padding: 2rem;
-}
+  }
 
-.show-preview {
+  .show-preview {
     background: #f8f9fa;
     border-radius: 8px;
     padding: 1.5rem;
     margin: 1.5rem 0;
     border-left: 4px solid #dc3545;
-}
+  }
 
-.show-preview h4 {
+  .show-preview h4 {
     color: #2d3748;
     margin-bottom: 0.5rem;
-}
+  }
 
-.show-preview p {
+  .show-preview p {
     margin: 0;
     color: #718096;
-}
+  }
 
-.show-preview-img {
+  .show-preview-img {
     max-width: 200px;
     border-radius: 8px;
     margin-top: 1rem;
-}
+  }
 
-.consequences-list {
+  .consequences-list {
     background: #fff5f5;
     border: 2px solid #feb2b2;
     border-radius: 8px;
     padding: 1.5rem;
     margin: 1.5rem 0;
-}
+  }
 
-.consequences-list h5 {
+  .consequences-list h5 {
     color: #c53030;
     margin-bottom: 1rem;
     display: flex;
     align-items: center;
     gap: 0.5rem;
-}
+  }
 
-.consequences-list ul {
+  .consequences-list ul {
     margin: 0;
     padding-left: 1.5rem;
-}
+  }
 
-.consequences-list li {
+  .consequences-list li {
     color: #742a2a;
     margin-bottom: 0.5rem;
-}
+  }
 
-.confirmation-checkbox {
+  .confirmation-checkbox {
     background: #fff;
     border: 2px solid #cbd5e0;
     border-radius: 8px;
@@ -110,34 +108,34 @@
     margin: 1.5rem 0;
     cursor: pointer;
     transition: all 0.2s;
-}
+  }
 
-.confirmation-checkbox:has(input:checked) {
+  .confirmation-checkbox:has(input:checked) {
     background: #fff5f5;
     border-color: #dc3545;
-}
+  }
 
-.confirmation-checkbox label {
+  .confirmation-checkbox label {
     display: flex;
     align-items: center;
     gap: 1rem;
     cursor: pointer;
     margin: 0;
-}
+  }
 
-.confirmation-checkbox input[type="checkbox"] {
+  .confirmation-checkbox input[type="checkbox"] {
     width: 1.5rem;
     height: 1.5rem;
     cursor: pointer;
-}
+  }
 
-.action-buttons {
+  .action-buttons {
     display: flex;
     gap: 1rem;
     margin-top: 2rem;
-}
+  }
 
-.btn-delete-confirm {
+  .btn-delete-confirm {
     background: #dc3545;
     border-color: #dc3545;
     color: white;
@@ -146,130 +144,163 @@
     border-radius: 8px;
     flex: 1;
     transition: all 0.3s;
-}
+  }
 
-.btn-delete-confirm:hover:not(:disabled) {
+  .btn-delete-confirm:hover:not(:disabled) {
     background: #c82333;
     border-color: #bd2130;
     transform: translateY(-2px);
     box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
-}
+  }
 
-.btn-delete-confirm:disabled {
+  .btn-delete-confirm:disabled {
     opacity: 0.5;
     cursor: not-allowed;
-}
+  }
 
-.btn-cancel {
+  .btn-cancel {
     padding: 1rem 2rem;
     font-weight: 600;
     border-radius: 8px;
-}
+  }
 </style>
-{% endblock %}
-
-{% block content %}
+{% endblock %} {% block content %}
 <!-- Breadcrumb -->
 <nav aria-label="breadcrumb" class="mb-3">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{% url 'dashboard:index' %}"><i class="bi bi-house-door"></i> Dashboard</a></li>
-        <li class="breadcrumb-item"><a href="{% url 'dashboard:shows_list' %}">Émissions</a></li>
-        <li class="breadcrumb-item active">Supprimer</li>
-    </ol>
+  <ol class="breadcrumb">
+    <li class="breadcrumb-item">
+      <a href="{% url 'dashboard:index' %}"
+        ><i class="bi bi-house-door"></i> Dashboard</a
+      >
+    </li>
+    <li class="breadcrumb-item">
+      <a href="{% url 'dashboard:shows_list' %}">Émissions</a>
+    </li>
+    <li class="breadcrumb-item active">Supprimer</li>
+  </ol>
 </nav>
 
 <div class="delete-warning-container">
-    <div class="warning-card">
-        <div class="warning-header">
-            <div class="warning-icon">
-                <i class="bi bi-exclamation-triangle-fill"></i>
-            </div>
-            <h2>Attention: Suppression définitive</h2>
-            <p class="mb-0 opacity-90">Cette action est irréversible</p>
-        </div>
-        
-        <div class="warning-body">
-            <p class="lead text-center mb-4">
-                Vous êtes sur le point de supprimer l'émission suivante:
-            </p>
-            
-            <div class="show-preview">
-                <h4><i class="bi bi-mic-fill text-danger"></i> {{ show.title }}</h4>
-                {% if show.host %}
-                <p><strong>Animateur:</strong> {{ show.host }}</p>
-                {% endif %}
-                {% if show.description %}
-                <p class="mt-2">{{ show.description|truncatewords:30 }}</p>
-                {% endif %}
-                {% if show.cover_image %}
-                <img src="{{ show.cover_image.url }}" alt="{{ show.title }}" class="show-preview-img">
-                {% endif %}
-            </div>
-            
-            <div class="consequences-list">
-                <h5>
-                    <i class="bi bi-exclamation-circle"></i>
-                    Conséquences de cette action:
-                </h5>
-                <ul>
-                    <li>L'émission sera supprimée de manière <strong>permanente</strong></li>
-                    <li>L'image de couverture sera également supprimée</li>
-                    <li>Les créneaux horaires liés seront supprimés</li>
-                    <li>Les épisodes liés <strong>ne seront PAS supprimés</strong> mais n'auront plus d'émission associée</li>
-                    <li>Cette action <strong>ne peut pas être annulée</strong></li>
-                </ul>
-            </div>
-            
-            <div class="confirmation-checkbox">
-                <label>
-                    <input type="checkbox" id="confirmDelete">
-                    <span>
-                        <strong>Je comprends que cette action est irréversible</strong><br>
-                        <small class="text-muted">Cochez cette case pour activer le bouton de suppression</small>
-                    </span>
-                </label>
-            </div>
-            
-            <form method="post" id="deleteForm">
-                {% csrf_token %}
-                <div class="action-buttons">
-                    <a href="{% url 'dashboard:shows_list' %}" class="btn btn-outline-secondary btn-cancel">
-                        <i class="bi bi-arrow-left"></i> Non, annuler
-                    </a>
-                    <button type="submit" class="btn btn-delete-confirm" id="deleteButton" disabled>
-                        <i class="bi bi-trash"></i> Oui, supprimer définitivement
-                    </button>
-                </div>
-            </form>
-        </div>
+  <div class="warning-card">
+    <div class="warning-header">
+      <div class="warning-icon">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+      </div>
+      <h2>Attention: Suppression définitive</h2>
+      <p class="mb-0 opacity-90">Cette action est irréversible</p>
     </div>
-    
-    <div class="text-center mt-4">
-        <p class="text-muted">
-            <i class="bi bi-info-circle"></i>
-            Vous pouvez aussi <a href="{% url 'dashboard:show_edit' show.pk %}">désactiver l'émission</a> temporairement au lieu de la supprimer
-        </p>
+
+    <div class="warning-body">
+      <p class="lead text-center mb-4">
+        Vous êtes sur le point de supprimer l'émission suivante:
+      </p>
+
+      <div class="show-preview">
+        <h4><i class="bi bi-mic-fill text-danger"></i> {{ show.title }}</h4>
+        {% if show.host.all %}
+        <p><strong>Animateur:</strong> {{ show.host.all }}</p>
+        {% endif %} {% if show.description %}
+        <p class="mt-2">{{ show.description|truncatewords:30 }}</p>
+        {% endif %} {% if show.cover_image %}
+        <img
+          src="{{ show.cover_image.url }}"
+          alt="{{ show.title }}"
+          class="show-preview-img"
+        />
+        {% endif %}
+      </div>
+
+      <div class="consequences-list">
+        <h5>
+          <i class="bi bi-exclamation-circle"></i>
+          Conséquences de cette action:
+        </h5>
+        <ul>
+          <li>
+            L'émission sera supprimée de manière <strong>permanente</strong>
+          </li>
+          <li>L'image de couverture sera également supprimée</li>
+          <li>Les créneaux horaires liés seront supprimés</li>
+          <li>
+            Les épisodes liés <strong>ne seront PAS supprimés</strong> mais
+            n'auront plus d'émission associée
+          </li>
+          <li>Cette action <strong>ne peut pas être annulée</strong></li>
+        </ul>
+      </div>
+
+      <div class="confirmation-checkbox">
+        <label>
+          <input type="checkbox" id="confirmDelete" />
+          <span>
+            <strong>Je comprends que cette action est irréversible</strong
+            ><br />
+            <small class="text-muted"
+              >Cochez cette case pour activer le bouton de suppression</small
+            >
+          </span>
+        </label>
+      </div>
+
+      <form method="post" id="deleteForm">
+        {% csrf_token %}
+        <div class="action-buttons">
+          <a
+            href="{% url 'dashboard:shows_list' %}"
+            class="btn btn-outline-secondary btn-cancel"
+          >
+            <i class="bi bi-arrow-left"></i> Non, annuler
+          </a>
+          <button
+            type="submit"
+            class="btn btn-delete-confirm"
+            id="deleteButton"
+            disabled
+          >
+            <i class="bi bi-trash"></i> Oui, supprimer définitivement
+          </button>
+        </div>
+      </form>
     </div>
+  </div>
+
+  <div class="text-center mt-4">
+    <p class="text-muted">
+      <i class="bi bi-info-circle"></i>
+      Vous pouvez aussi
+      <a href="{% url 'dashboard:show_edit' show.pk %}"
+        >désactiver l'émission</a
+      >
+      temporairement au lieu de la supprimer
+    </p>
+  </div>
 </div>
-{% endblock %}
-
-{% block extra_js %}
+{% endblock %} {% block extra_js %}
 <script>
-// Enable/disable delete button based on checkbox
-document.getElementById('confirmDelete').addEventListener('change', function() {
-    document.getElementById('deleteButton').disabled = !this.checked;
-});
+  // Enable/disable delete button based on checkbox
+  document
+    .getElementById("confirmDelete")
+    .addEventListener("change", function () {
+      document.getElementById("deleteButton").disabled = !this.checked;
+    });
 
-// Confirmation on submit
-document.getElementById('deleteForm').addEventListener('submit', function(e) {
-    if (!confirm('Êtes-vous ABSOLUMENT SÛR de vouloir supprimer cette émission?\n\nCette action est définitive et irréversible.')) {
+  // Confirmation on submit
+  document
+    .getElementById("deleteForm")
+    .addEventListener("submit", function (e) {
+      if (
+        !confirm(
+          "Êtes-vous ABSOLUMENT SÛR de vouloir supprimer cette émission?\n\nCette action est définitive et irréversible.",
+        )
+      ) {
         e.preventDefault();
         return false;
-    }
-    
-    const submitBtn = document.getElementById('deleteButton');
-    submitBtn.disabled = true;
-    submitBtn.innerHTML = '<i class="bi bi-hourglass-split"></i> Suppression en cours...';
-});
+      }
+
+      const submitBtn = document.getElementById("deleteButton");
+      submitBtn.disabled = true;
+      submitBtn.innerHTML =
+        '<i class="bi bi-hourglass-split"></i> Suppression en cours...';
+    });
 </script>
 {% endblock %}

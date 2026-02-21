@@ -1,0 +1,212 @@
+{% extends 'dashboard/base_dashboard.html' %} {% load static %} {% block title%}{{ title }} | Dashboard{% endblock %}
+{% block content %}
+<div class="dashboard-page">
+  <!-- Header -->
+  <div
+    class="page-header d-flex align-items-center justify-content-between mb-4"
+  >
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+          <li class="breadcrumb-item">
+            <a
+              href="{% url 'dashboard:actualites_list' %}"
+              class="text-muted text-decoration-none"
+            >
+              <i class="bi bi-newspaper me-1"></i>Actualités
+            </a>
+          </li>
+          <li class="breadcrumb-item active">{{ action }}</li>
+        </ol>
+      </nav>
+      <h1 class="page-title mb-0">{{ title }}</h1>
+    </div>
+    <a
+      href="{% url 'dashboard:actualites_list' %}"
+      class="btn btn-outline-secondary"
+    >
+      <i class="bi bi-arrow-left me-2"></i>Retour
+    </a>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <div class="row g-4">
+      <!-- Colonne principale -->
+      <div class="col-lg-8">
+        <!-- Contenu -->
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-header bg-transparent border-bottom py-3">
+            <h5 class="mb-0 fw-semibold">
+              <i class="bi bi-file-text me-2 text-primary"></i>Contenu
+            </h5>
+          </div>
+          <div class="card-body p-4">
+            <div class="mb-3">
+              <label class="form-label fw-medium">{{ form.titre.label }}</label>
+              {{ form.titre }} {% if form.titre.errors %}
+              <div class="text-danger small mt-1">
+                {{ form.titre.errors.0 }}
+              </div>
+              {% endif %}
+            </div>
+            <div>
+              <label class="form-label fw-medium"
+                >{{ form.contenu.label }}</label
+              >
+              {{ form.contenu }} {% if form.contenu.errors %}
+              <div class="text-danger small mt-1">
+                {{ form.contenu.errors.0 }}
+              </div>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <!-- Image -->
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-header bg-transparent border-bottom py-3">
+            <h5 class="mb-0 fw-semibold">
+              <i class="bi bi-image me-2 text-primary"></i>Image de couverture
+            </h5>
+          </div>
+          <div class="card-body p-4">
+            {% if actualite and actualite.image %}
+            <div class="mb-3">
+              <img
+                src="{{ actualite.image.url }}"
+                alt="{{ actualite.titre }}"
+                class="img-fluid rounded shadow-sm"
+                style="max-height: 200px; object-fit: cover"
+                id="image-preview"
+              />
+            </div>
+            {% else %}
+            <div
+              class="image-preview-placeholder mb-3 d-none"
+              id="image-preview-wrapper"
+            >
+              <img
+                src="#"
+                alt="Preview"
+                class="img-fluid rounded shadow-sm"
+                style="max-height: 200px; object-fit: cover"
+                id="image-preview"
+              />
+            </div>
+            {% endif %} {{ form.image }} {% if form.image.errors %}
+            <div class="text-danger small mt-1">{{ form.image.errors.0 }}</div>
+            {% endif %}
+            <p class="text-muted small mt-2 mb-0">
+              Formats acceptés : JPG, PNG, WebP.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Colonne latérale -->
+      <div class="col-lg-4">
+        <!-- Publication -->
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-header bg-transparent border-bottom py-3">
+            <h5 class="mb-0 fw-semibold">
+              <i class="bi bi-send me-2 text-primary"></i>Publication
+            </h5>
+          </div>
+          <div class="card-body p-4">
+            <label class="form-label fw-medium">{{ form.statut.label }}</label>
+            {{ form.statut }} {% if form.statut.errors %}
+            <div class="text-danger small mt-1">{{ form.statut.errors.0 }}</div>
+            {% endif %}
+            <div class="mt-3 p-3 rounded status-info">
+              <p class="small text-muted mb-0">
+                <i class="bi bi-info-circle me-1"></i>
+                <strong>Brouillon</strong> : visible uniquement dans le
+                dashboard.<br />
+                <strong>Publié</strong> : visible sur le site public.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Émission liée -->
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-header bg-transparent border-bottom py-3">
+            <h5 class="mb-0 fw-semibold">
+              <i class="bi bi-mic me-2 text-primary"></i>Émission liée
+            </h5>
+          </div>
+          <div class="card-body p-4">
+            <label class="form-label fw-medium"
+              >{{ form.emission.label }}</label
+            >
+            {{ form.emission }} {% if form.emission.errors %}
+            <div class="text-danger small mt-1">
+              {{ form.emission.errors.0 }}
+            </div>
+            {% endif %}
+            <p class="text-muted small mt-2 mb-0">
+              Associez cette actualité à une émission si pertinent.
+            </p>
+          </div>
+        </div>
+
+        <!-- Boutons -->
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-primary btn-lg">
+            <i class="bi bi-check-lg me-2"></i>{{ action }} l'actualité
+          </button>
+          {% if actualite and actualite.statut == 'publie' %}
+          <a
+            href="{{ actualite.get_absolute_url }}"
+            target="_blank"
+            class="btn btn-outline-secondary"
+          >
+            <i class="bi bi-eye me-2"></i>Voir sur le site
+          </a>
+          {% endif %}
+          <a
+            href="{% url 'dashboard:actualites_list' %}"
+            class="btn btn-outline-secondary"
+          >
+            Annuler
+          </a>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+  document
+    .querySelector('input[type="file"]')
+    ?.addEventListener("change", function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const preview = document.getElementById("image-preview");
+        const wrapper = document.getElementById("image-preview-wrapper");
+        if (preview) preview.src = ev.target.result;
+        if (wrapper) wrapper.classList.remove("d-none");
+      };
+      reader.readAsDataURL(file);
+    });
+</script>
+
+<style>
+  .page-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+  .status-info {
+    background: rgba(0, 0, 0, 0.03);
+    border: 1px solid rgba(0, 0, 0, 0.06);
+  }
+  .form-control:focus,
+  .form-select:focus {
+    border-color: var(--bs-primary);
+    box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.15);
+  }
+</style>
+{% endblock %}

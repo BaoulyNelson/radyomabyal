@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ actualite.titre }} - {{ station.name }}{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <div class="container">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Accueil</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'core:actualite_list' %}">Actualités</a></li>
+                <li class="breadcrumb-item active">{{ actualite.titre|truncatewords:5 }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<section class="section-padding">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8 mx-auto">
+                <article class="actualite-detail">
+                    <!-- Header -->
+                    <div class="mb-4">
+                        <div class="mb-3">
+                            <span class="badge bg-primary me-2">Actualité</span>
+                            {% if actualite.emission %}
+                            <span class="badge bg-secondary">{{ actualite.emission.title }}</span>
+                            {% endif %}
+                        </div>
+                        <h1 class="display-5 mb-3">{{ actualite.titre }}</h1>
+                        <div class="d-flex align-items-center text-muted">
+                            <span class="me-3">
+                                <i class="bi bi-calendar3 me-1"></i>
+                                {{ actualite.date_publication|date:"d F Y" }}
+                            </span>
+                            {% if actualite.auteur %}
+                            <span>
+                                <i class="bi bi-person me-1"></i>
+                                {{ actualite.auteur.get_full_name|default:actualite.auteur.username }}
+                            </span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <!-- Image -->
+                    {% if actualite.image %}
+                    <div class="mb-4">
+                        <img src="{{ actualite.image.url }}" class="img-fluid rounded shadow-sm" alt="{{ actualite.titre }}">
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Content -->
+                    <div class="actualite-content">
+                        {{ actualite.contenu|linebreaks }}
+                    </div>
+                    
+                    <!-- Emission Link -->
+                    {% if actualite.emission %}
+                    <div class="alert alert-info mt-4">
+                        <i class="bi bi-link-45deg me-2"></i>
+                        Cette actualité est liée à l'émission 
+                        <a href="{% url 'shows:show_detail' actualite.emission.slug %}" class="alert-link">
+                            {{ actualite.emission.title }}
+                        </a>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Share Buttons -->
+                    <div class="mt-5 pt-4 border-top">
+                        <h5 class="mb-3">Partager cet article</h5>
+                        <div class="social-share">
+                            <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}" 
+                               target="_blank" 
+                               class="btn btn-outline-primary me-2">
+                                <i class="bi bi-facebook me-1"></i> Facebook
+                            </a>
+                            <a href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}&text={{ actualite.titre }}" 
+                               target="_blank" 
+                               class="btn btn-outline-info me-2">
+                                <i class="bi bi-twitter-x me-1"></i> Twitter
+                            </a>
+                            <a href="https://wa.me/?text={{ actualite.titre }} {{ request.build_absolute_uri }}" 
+                               target="_blank" 
+                               class="btn btn-outline-success">
+                                <i class="bi bi-whatsapp me-1"></i> WhatsApp
+                            </a>
+                        </div>
+                    </div>
+                </article>
+                
+                <!-- Related Articles -->
+                {% if related_actualites %}
+                <div class="mt-5 pt-5 border-top">
+                    <h3 class="mb-4">Articles similaires</h3>
+                    <div class="row g-4">
+                        {% for related in related_actualites %}
+                        <div class="col-md-4">
+                            {% include 'components/actualite_card.html' with actualite=related %}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Back Button -->
+                <div class="mt-4 text-center">
+                    <a href="{% url 'core:actualite_list' %}" class="btn btn-outline-secondary">
+                        <i class="bi bi-arrow-left me-1"></i> Retour aux actualités
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

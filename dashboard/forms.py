@@ -58,23 +58,89 @@ class StationSettingsForm(forms.ModelForm):
         }
 
 
+
 class ShowForm(forms.ModelForm):
     """Form for creating/editing shows"""
+    
     class Meta:
         model = Show
         fields = ['title', 'slug', 'host', 'description', 'cover_image', 'is_featured', 'is_active', 'order']
         widgets = {
             'title': forms.TextInput(attrs={'class': 'form-control'}),
             'slug': forms.TextInput(attrs={'class': 'form-control'}),
-            'host': forms.TextInput(attrs={'class': 'form-control'}),
+            'host': forms.SelectMultiple(attrs={'class': 'form-select'}),  # ← changement
             'description': forms.Textarea(attrs={'class': 'form-control', 'rows': 4}),
             'cover_image': forms.FileInput(attrs={'class': 'form-control'}),
             'is_featured': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
             'order': forms.NumberInput(attrs={'class': 'form-control'}),
         }
+        
+from django import forms
+from shows.models import Animateur
 
 
+class AnimateurForm(forms.ModelForm):
+    class Meta:
+        model = Animateur
+        fields = [
+            'prenom', 'nom', 'email', 'role',
+            'bio', 'logo', 'facebook', 'twitter',
+            'instagram', 'is_featured'
+        ]
+        widgets = {
+            'prenom': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Prénom'
+            }),
+            'nom': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Nom de famille'
+            }),
+            'email': forms.EmailInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'email@example.com'
+            }),
+            'role': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Ex: Animateur principal, Chroniqueur...'
+            }),
+            'bio': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 4,
+                'placeholder': 'Courte biographie de l\'animateur...'
+            }),
+            'logo': forms.ClearableFileInput(attrs={
+                'class': 'form-control'
+            }),
+            'facebook': forms.URLInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'https://facebook.com/...'
+            }),
+            'twitter': forms.URLInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'https://twitter.com/...'
+            }),
+            'instagram': forms.URLInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'https://instagram.com/...'
+            }),
+            'is_featured': forms.CheckboxInput(attrs={
+                'class': 'form-check-input'
+            }),
+        }
+        labels = {
+            'prenom': 'Prénom',
+            'nom': 'Nom',
+            'email': 'Email',
+            'role': 'Rôle / Titre',
+            'bio': 'Biographie',
+            'logo': 'Photo',
+            'facebook': 'Facebook',
+            'twitter': 'Twitter / X',
+            'instagram': 'Instagram',
+            'is_featured': 'Mettre en avant sur la page d\'accueil',
+        }    
 class ScheduleBlockForm(forms.ModelForm):
     """Form for creating/editing schedule blocks"""
     class Meta:
@@ -138,4 +204,83 @@ class OnAirStatusForm(forms.ModelForm):
             'current_show': forms.Select(attrs={'class': 'form-select'}),
             'custom_message': forms.TextInput(attrs={'class': 'form-control'}),
             'is_live': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+        
+        
+        
+from django import forms
+from core.models import Actualite, Parrain
+from shows.models import Show
+
+
+class ActualiteForm(forms.ModelForm):
+    class Meta:
+        model = Actualite
+        fields = ['titre', 'contenu', 'image', 'statut', 'emission']
+        widgets = {
+            'titre': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Titre de l\'actualité'
+            }),
+            'contenu': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 10,
+                'placeholder': 'Contenu de l\'actualité...'
+            }),
+            'image': forms.ClearableFileInput(attrs={
+                'class': 'form-control'
+            }),
+            'statut': forms.Select(attrs={
+                'class': 'form-select'
+            }),
+            'emission': forms.Select(attrs={
+                'class': 'form-select'
+            }),
+        }
+        labels = {
+            'titre': 'Titre',
+            'contenu': 'Contenu',
+            'image': 'Image de couverture',
+            'statut': 'Statut',
+            'emission': 'Émission liée (optionnel)',
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['emission'].queryset = Show.objects.filter(is_active=True).order_by('title')
+        self.fields['emission'].empty_label = '— Aucune émission —'
+        self.fields['emission'].required = False
+
+
+class ParrainForm(forms.ModelForm):
+    class Meta:
+        model = Parrain
+        fields = ['nom', 'contact', 'logo', 'type_parrainage', 'details']
+        widgets = {
+            'nom': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'Nom du parrain / sponsor'
+            }),
+            'contact': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': '+50937000000'
+            }),
+            'logo': forms.ClearableFileInput(attrs={
+                'class': 'form-control'
+            }),
+            'type_parrainage': forms.Select(attrs={
+                'class': 'form-select'
+            }),
+            'details': forms.Textarea(attrs={
+                'class': 'form-control',
+                'rows': 4,
+                'placeholder': 'Détails sur le parrainage, les émissions sponsorisées...'
+            }),
+        }
+        labels = {
+            'nom': 'Nom',
+            'contact': 'Téléphone',
+            'logo': 'Logo',
+            'type_parrainage': 'Niveau de parrainage',
+            'details': 'Détails',
         }

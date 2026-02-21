@@ -272,17 +272,20 @@
                             {% endif %}
                         </div>
                         
-                        <div class="form-group-enhanced">
-                            <label for="{{ form.host.id_for_label }}" class="form-label-enhanced">
-                                <i class="bi bi-person-circle"></i>
-                                Animateur(s)
-                            </label>
-                            <input type="text" name="{{ form.host.name }}" id="{{ form.host.id_for_label }}" 
-                                   value="{{ form.host.value|default:'' }}" 
-                                   class="form-control form-control-enhanced"
-                                   placeholder="Ex: Jean-Pierre Louis, Marie-Claire Augustin">
-                            <small class="text-muted">Nom(s) de l'animateur ou des animateurs</small>
+                    <div class="form-group-enhanced">
+                        <label for="{{ form.host.id_for_label }}" class="form-label-enhanced">
+                            <i class="bi bi-person-circle"></i>
+                            Animateur(s)
+                        </label>
+                        <div class="d-flex gap-2 align-items-start">
+                            {{ form.host }}
+                            <button type="button" class="btn btn-outline-primary btn-sm" 
+                                    data-bs-toggle="modal" data-bs-target="#addAnimateurModal">
+                                <i class="bi bi-plus-circle"></i> Nouveau
+                            </button>
                         </div>
+                        <small class="text-muted">Ctrl/Cmd pour sélectionner plusieurs animateurs</small>
+                    </div>
                         
                         <div class="form-group-enhanced">
                             <label for="{{ form.description.id_for_label }}" class="form-label-enhanced">
@@ -399,10 +402,85 @@
         </div>
     </div>
 </div>
+
+<div class="modal fade" id="addAnimateurModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="bi bi-person-plus"></i> Ajouter un animateur
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Prénom *</label>
+                    <input type="text" id="new-prenom" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Nom *</label>
+                    <input type="text" id="new-nom" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email *</label>
+                    <input type="email" id="new-email" class="form-control" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Rôle</label>
+                    <input type="text" id="new-role" class="form-control" placeholder="Ex: Animateur principal">
+                </div>
+                <div id="modal-error" class="alert alert-danger" style="display:none;"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                <button type="button" class="btn btn-primary" id="saveAnimateurBtn">
+                    <i class="bi bi-check-circle"></i> Créer et sélectionner
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
 {% endblock %}
 
 {% block extra_js %}
 <script>
+    document.getElementById('saveAnimateurBtn').addEventListener('click', function () {
+    const data = {
+        prenom: document.getElementById('new-prenom').value.trim(),
+        nom: document.getElementById('new-nom').value.trim(),
+        email: document.getElementById('new-email').value.trim(),
+        role: document.getElementById('new-role').value.trim(),
+    };
+
+    if (!data.prenom || !data.nom || !data.email) {
+        document.getElementById('modal-error').textContent = 'Prénom, nom et email sont requis.';
+        document.getElementById('modal-error').style.display = 'block';
+        return;
+    }
+
+    fetch('/dashboard/animateurs/create-ajax/', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value,
+        },
+        body: JSON.stringify(data),
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            // Ajouter la nouvelle option au select et la sélectionner
+            const select = document.getElementById('{{ form.host.id_for_label }}');
+            const option = new Option(data.label, data.id, true, true);
+            select.appendChild(option);
+
+            bootstrap.Modal.getInstance(document.getElementById('addAnimateurModal')).hide();
+        } else {
+            document.getElementById('modal-error').textContent = data.error;
+            document.getElementById('modal-error').style.display = 'block';
+        }
+    });
+});
 // Character counters
 document.getElementById('{{ form.title.id_for_label }}').addEventListener('input', function() {
     document.getElementById('titleCounter').textContent = this.value.length;

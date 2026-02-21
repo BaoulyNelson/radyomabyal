@@ -1,76 +1,77 @@
-{% extends 'base.html' %}
-{% load static %}
-
-{% block title %}{{ show.title }} | {{ station_settings.name }}{% endblock %}
-
-{% block content %}
+{% extends 'base.html' %} {% load static %} {% block title %}{{ show.title }} |
+{{ station_settings.name }}{% endblock %} {% block content %}
 <section class="py-5">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-8 mb-4">
-                <div class="show-header mb-4">
-                    {% if show.cover_image %}
-                    <img src="{{ show.cover_image.url }}" alt="{{ show.title }}" class="img-fluid rounded shadow mb-4">
-                    {% endif %}
-                    
-                    <h1 class="display-4 text-brand mb-3">{{ show.title }}</h1>
-                    
-                    {% if show.host %}
-                    <p class="lead text-muted">
-                        <i class="bi bi-person"></i> Animé par {{ show.host }}
-                    </p>
-                    {% endif %}
-                    
-                    <div class="show-description mt-4">
-                        <p>{{ show.description }}</p>
-                    </div>
-                </div>
-                
-                {% if latest_episodes %}
-                <div class="latest-episodes mt-5">
-                    <h2 class="h3 mb-4">Derniers épisodes</h2>
-                    <div class="row g-4">
-                        {% for episode in latest_episodes %}
-                        <div class="col-md-6">
-                            {% include 'components/episode_card.html' %}
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-                {% endif %}
-            </div>
-            
-            <div class="col-lg-4">
-                {% if schedule_blocks %}
-                <div class="card border-0 shadow-sm mb-4">
-                    <div class="card-body">
-                        <h3 class="h5 mb-3">
-                            <i class="bi bi-clock"></i> Horaires
-                        </h3>
-                        <ul class="list-unstyled">
-                            {% for block in schedule_blocks %}
-                            <li class="mb-2">
-                                <strong>{{ block.get_day_of_week_display }}</strong><br>
-                                <span class="text-muted">
-                                    {{ block.start_time|time:"H:i" }} - {{ block.end_time|time:"H:i" }}
-                                </span>
-                            </li>
-                            {% endfor %}
-                        </ul>
-                    </div>
-                </div>
-                {% endif %}
-                
-                <div class="card border-0 shadow-sm bg-primary text-white">
-                    <div class="card-body text-center">
-                        <h3 class="h5 mb-3">Écouter en direct</h3>
-                        <a href="{% url 'live:live' %}" class="btn btn-light btn-lg w-100">
-                            <i class="bi bi-play-circle"></i> En direct
-                        </a>
-                    </div>
-                </div>
-            </div>
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-8 mb-4">
+        <div class="show-header mb-4">
+          {% if show.cover_image %}
+          <img
+            src="{{ show.cover_image.url }}"
+            alt="{{ show.title }}"
+            class="img-fluid rounded shadow mb-4"
+          />
+          {% endif %}
+
+          <h1 class="display-4 text-brand mb-3">{{ show.title }}</h1>
+
+          {% if show.host.exists %}
+          <p class="lead text-muted">
+            <i class="bi bi-person"></i> Animé par
+                {% for animateur in show.host.all %}
+            {{ animateur.prenom }} {{ animateur.nom }}{% if not forloop.last %}, {% endif %}
+            {% endfor %}
+          </p>
+          {% endif %}
+
+          <div class="show-description mt-4">
+            <p>{{ show.description }}</p>
+          </div>
         </div>
+
+        {% if latest_episodes %}
+        <div class="latest-episodes mt-5">
+          <h2 class="h3 mb-4">Derniers épisodes</h2>
+          <div class="row g-4">
+            {% for episode in latest_episodes %}
+            <div class="col-md-6">
+              {% include 'components/episode_card.html' %}
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+      </div>
+
+      <div class="col-lg-4">
+        {% if schedule_blocks %}
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-body">
+            <h3 class="h5 mb-3"><i class="bi bi-clock"></i> Horaires</h3>
+            <ul class="list-unstyled">
+              {% for block in schedule_blocks %}
+              <li class="mb-2">
+                <strong>{{ block.get_day_of_week_display }}</strong><br />
+                <span class="text-muted">
+                  {{ block.start_time|time:"H:i" }} - {{block.end_time|time:"H:i" }}
+                </span>
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+        </div>
+        {% endif %}
+
+        <div class="card border-0 shadow-sm bg-primary text-white">
+          <div class="card-body text-center">
+            <h3 class="h5 mb-3">Écouter en direct</h3>
+            <a href="{% url 'live:live' %}" class="btn btn-light btn-lg w-100">
+              <i class="bi bi-play-circle"></i> En direct
+            </a>
+          </div>
+        </div>
+      </div>
     </div>
+  </div>
 </section>
 {% endblock %}

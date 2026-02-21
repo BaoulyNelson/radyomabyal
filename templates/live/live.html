@@ -5,6 +5,95 @@
 
 {% block extra_css %}
 <style>
+/* Vinyl Player Animation - Intégré dans la card */
+.audio-player-visual {
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.player-circle {
+    width: 120px;
+    height: 120px;
+    background: linear-gradient(135deg, var(--primary-color) 0%, #e63900 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    box-shadow: 0 8px 20px rgba(255, 69, 0, 0.3);
+    position: relative;
+    transition: all 0.3s ease;
+    border: 5px solid white;
+}
+
+/* Centre noir du vinyle */
+.player-circle::before {
+    content: '';
+    position: absolute;
+    width: 35px;
+    height: 35px;
+    background: #1a1a1a;
+    border-radius: 50%;
+    border: 2px solid white;
+}
+
+/* Cercle intérieur */
+.player-circle::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.7);
+}
+
+.player-circle i {
+    font-size: 2.5rem;
+    color: white;
+    z-index: 1;
+    position: relative;
+}
+
+/* Animation quand le player joue */
+.player-circle.playing {
+    animation: vinylRotate 3s linear infinite;
+    box-shadow: 0 8px 30px rgba(255, 69, 0, 0.5);
+}
+
+.player-circle.playing::before {
+    animation: vinylCenter 3s linear infinite;
+}
+
+@keyframes vinylRotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes vinylCenter {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+/* Responsive pour mobile */
+@media (max-width: 768px) {
+    .player-circle {
+        width: 100px;
+        height: 100px;
+    }
+    
+    .player-circle i {
+        font-size: 2rem;
+    }
+    
+    .player-circle::before {
+        width: 30px;
+        height: 30px;
+    }
+}
+
 .stats-widget {
     background: white;
     border-radius: 12px;
@@ -107,14 +196,22 @@
             <div class="col-lg-8">
                 <div class="live-player-card card border-0 shadow-lg">
                     <div class="card-body p-5 text-center">
+                        
+                        <!-- Vinyl Player Animation (petit, intégré) -->
+                        <div class="audio-player-visual mb-3">
+                            <div class="player-circle" id="vinylPlayer">
+                                <i class="bi bi-disc" id="playerIcon"></i>
+                            </div>
+                        </div>
+                        
                         <div class="mb-4" id="stream-status">
                             {% if on_air_status and on_air_status.is_live %}
                             <span class="badge badge-live fs-4 px-4 py-3 mb-3">
-                                <i class="bi bi-broadcast"></i>● EN DIRECT
+                                <i class="bi bi-broadcast"></i> EN DIRECT
                             </span>
                             {% else %}
                             <span class="badge badge-offline fs-5 px-4 py-3 mb-3">
-                                <i class="bi bi-x-circle"></i> ○ Hors ligne
+                                <i class="bi bi-x-circle"></i> Hors ligne
                             </span>
                             {% endif %}
                         </div>
@@ -143,6 +240,9 @@
                                     <i class="bi bi-stop-fill"></i> Arrêter
                                 </button>
                             </div>
+                            
+                            <!-- Error display -->
+                            <div id="player-error" class="alert alert-danger mt-3" style="display: none;" role="alert"></div>
                             {% else %}
                             <div class="alert alert-warning">
                                 <i class="bi bi-exclamation-triangle"></i>
@@ -193,7 +293,16 @@
                             <i class="bi bi-music-note"></i>
                         </div>
                         <div class="now-playing-info">
-                            <div class="now-playing-label">Chargement...</div>
+                            <div class="now-playing-label">
+                                {% if on_air_status and on_air_status.is_live %}
+                                À l'antenne
+                                {% else %}
+                                Prêt à écouter
+                                {% endif %}
+                            </div>
+                            {% if on_air_status and on_air_status.is_live %}
+                            <div class="now-playing-title">{{ on_air_status.get_display_message }}</div>
+                            {% endif %}
                         </div>
                     </div>
                     
@@ -220,6 +329,13 @@
 {% endblock %}
 
 {% block extra_js %}
+<script>
+// Injecter le statut ON AIR pour JavaScript
+window.onAirStatus = {
+    is_live: {% if on_air_status and on_air_status.is_live %}true{% else %}false{% endif %},
+    message: "{{ on_air_status.get_display_message|default:'Radio'|escapejs }}"
+};
+</script>
 <script src="{% static 'js/icecast-stats.js' %}"></script>
 <script>
 document.addEventListener('DOMContentLoaded', function() {
@@ -228,27 +344,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const stopBtn = document.getElementById('stop-btn');
     
     if (audio && playBtn && stopBtn) {
-        playBtn.addEventListener('click', function() {
-            audio.play();
-            playBtn.disabled = true;
-            stopBtn.disabled = false;
-            playBtn.innerHTML = '<i class="bi bi-pause-fill"></i> En écoute...';
-        });
-        
-        stopBtn.addEventListener('click', function() {
-            audio.pause();
-            audio.currentTime = 0;
-            playBtn.disabled = false;
-            stopBtn.disabled = true;
-            playBtn.innerHTML = '<i class="bi bi-play-fill"></i> Écouter';
-        });
-        
-        audio.addEventListener('error', function() {
-            alert('Erreur de connexion au flux. Veuillez réessayer.');
-            playBtn.disabled = false;
-            stopBtn.disabled = true;
-            playBtn.innerHTML = '<i class="bi bi-play-fill"></i> Écouter';
-        });
+        // Les événements sont maintenant gérés dans icecast-stats.js
+        // Ce code est conservé pour compatibilité avec d'autres pages
     }
 });
 </script>

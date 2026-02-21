@@ -1,7 +1,7 @@
 from django.views.generic import TemplateView
-from .models import OnAirStatus
 from django.http import JsonResponse
 from django.views.decorators.cache import cache_page
+from .models import OnAirStatus
 from .icecast_service import icecast_service
 
 
@@ -12,13 +12,15 @@ class LiveView(TemplateView):
         context = super().get_context_data(**kwargs)
         
         try:
-            context['on_air_status'] = OnAirStatus.get_current()
+            on_air = OnAirStatus.get_current()
+            # print(f"[LiveView] OnAirStatus trouvé: ID={on_air.id}, is_live={on_air.is_live}")
+            context['on_air_status'] = on_air
         except Exception as e:
-            print(f"[LiveView] Erreur OnAirStatus: {e}")  # tu verras l'erreur dans la console
+            # print(f"[LiveView] ERREUR OnAirStatus: {e}")
             context['on_air_status'] = None
-            
         
-        
+        return context
+
 
 @cache_page(10)  # Cache pendant 10 secondes
 def icecast_stats_api(request):

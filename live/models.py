@@ -27,6 +27,11 @@ class OnAirStatus(models.Model):
         verbose_name='Diffusion en direct'
     )
     updated_at = models.DateTimeField(auto_now=True)
+    use_automatic = models.BooleanField(
+        default=True,
+        help_text="Déterminer automatiquement selon la programmation",
+        verbose_name="Automatique"
+    )
     
     class Meta:
         verbose_name = 'Statut antenne'
@@ -55,6 +60,8 @@ class OnAirStatus(models.Model):
         except cls.DoesNotExist:
             # Crée sans passer par save() pour contourner le clean()
             return cls.objects.create(pk=1, is_live=False)
+        
+
     
     def get_display_message(self):
         """Get the message to display"""

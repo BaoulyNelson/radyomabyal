@@ -1,0 +1,209 @@
+{% extends 'dashboard/base_dashboard.html' %} {% load static %} {% block title%}{{ title }} | Dashboard{% endblock %} 
+{% block content %}
+<div class="dashboard-page">
+  <!-- Header -->
+  <div
+    class="page-header d-flex align-items-center justify-content-between mb-4"
+  >
+    <div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb mb-1">
+          <li class="breadcrumb-item">
+            <a
+              href="{% url 'dashboard:parrains_list' %}"
+              class="text-muted text-decoration-none"
+            >
+              <i class="bi bi-award me-1"></i>Parrains
+            </a>
+          </li>
+          <li class="breadcrumb-item active">{{ action }}</li>
+        </ol>
+      </nav>
+      <h1 class="page-title mb-0">{{ title }}</h1>
+    </div>
+    <a
+      href="{% url 'dashboard:parrains_list' %}"
+      class="btn btn-outline-secondary"
+    >
+      <i class="bi bi-arrow-left me-2"></i>Retour
+    </a>
+  </div>
+
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {% csrf_token %}
+    <div class="row g-4">
+      <!-- Colonne principale -->
+      <div class="col-lg-8">
+        <!-- Informations -->
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-header bg-transparent border-bottom py-3">
+            <h5 class="mb-0 fw-semibold">
+              <i class="bi bi-building me-2 text-primary"></i>Informations du
+              parrain
+            </h5>
+          </div>
+          <div class="card-body p-4">
+            <div class="row g-3">
+              <div class="col-md-6">
+                <label class="form-label fw-medium">{{ form.nom.label }}</label>
+                {{ form.nom }} {% if form.nom.errors %}
+                <div class="text-danger small mt-1">
+                  {{ form.nom.errors.0 }}
+                </div>
+                {% endif %}
+              </div>
+              <div class="col-md-6">
+                <label class="form-label fw-medium"
+                  >{{ form.contact.label }}</label
+                >
+                {{ form.contact }} {% if form.contact.errors %}
+                <div class="text-danger small mt-1">
+                  {{ form.contact.errors.0 }}
+                </div>
+                {% endif %}
+                <p class="text-muted small mt-1 mb-0">Format : +50937000000</p>
+              </div>
+              <div class="col-12">
+                <label class="form-label fw-medium"
+                  >{{ form.details.label }}</label
+                >
+                {{ form.details }} {% if form.details.errors %}
+                <div class="text-danger small mt-1">
+                  {{ form.details.errors.0 }}
+                </div>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Colonne latérale -->
+      <div class="col-lg-4">
+        <!-- Niveau de parrainage -->
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-header bg-transparent border-bottom py-3">
+            <h5 class="mb-0 fw-semibold">
+              <i class="bi bi-trophy me-2 text-primary"></i>Niveau
+            </h5>
+          </div>
+          <div class="card-body p-4">
+            <label class="form-label fw-medium"
+              >{{ form.type_parrainage.label }}</label
+            >
+            {{ form.type_parrainage }} {% if form.type_parrainage.errors %}
+            <div class="text-danger small mt-1">
+              {{ form.type_parrainage.errors.0 }}
+            </div>
+            {% endif %}
+
+            <!-- Légende niveaux -->
+            <div class="mt-3 d-flex flex-column gap-2">
+              <div class="niveau-info niveau-or p-2 rounded small">
+                🥇 <strong>Or</strong> — Partenaire principal
+              </div>
+              <div class="niveau-info niveau-argent p-2 rounded small">
+                🥈 <strong>Argent</strong> — Partenaire secondaire
+              </div>
+              <div class="niveau-info niveau-bronze p-2 rounded small">
+                🥉 <strong>Bronze</strong> — Partenaire associé
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Logo -->
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-header bg-transparent border-bottom py-3">
+            <h5 class="mb-0 fw-semibold">
+              <i class="bi bi-image me-2 text-primary"></i>Logo
+            </h5>
+          </div>
+          <div class="card-body p-4">
+            {% if parrain and parrain.logo %}
+            <div class="text-center mb-3">
+              <img
+                src="{{ parrain.logo.url }}"
+                alt="{{ parrain.nom }}"
+                class="img-fluid rounded shadow-sm"
+                style="max-height: 100px; object-fit: contain"
+                id="logo-preview"
+              />
+            </div>
+            {% else %}
+            <div class="text-center mb-3 d-none" id="logo-preview-wrapper">
+              <img
+                src="#"
+                alt="Preview"
+                class="img-fluid rounded shadow-sm"
+                style="max-height: 100px; object-fit: contain"
+                id="logo-preview"
+              />
+            </div>
+            {% endif %} {{ form.logo }} {% if form.logo.errors %}
+            <div class="text-danger small mt-1">{{ form.logo.errors.0 }}</div>
+            {% endif %}
+            <p class="text-muted small mt-2 mb-0">
+              PNG avec fond transparent recommandé.
+            </p>
+          </div>
+        </div>
+
+        <!-- Boutons -->
+        <div class="d-grid gap-2">
+          <button type="submit" class="btn btn-primary btn-lg">
+            <i class="bi bi-check-lg me-2"></i>{{ action }} le parrain
+          </button>
+          <a
+            href="{% url 'dashboard:parrains_list' %}"
+            class="btn btn-outline-secondary"
+          >
+            Annuler
+          </a>
+        </div>
+      </div>
+    </div>
+  </form>
+</div>
+
+<script>
+  document
+    .querySelector('input[type="file"]')
+    ?.addEventListener("change", function (e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const preview = document.getElementById("logo-preview");
+        const wrapper = document.getElementById("logo-preview-wrapper");
+        if (preview) preview.src = ev.target.result;
+        if (wrapper) wrapper.classList.remove("d-none");
+      };
+      reader.readAsDataURL(file);
+    });
+</script>
+
+<style>
+  .page-title {
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+  .niveau-or {
+    background: rgba(246, 211, 101, 0.15);
+    border: 1px solid rgba(246, 211, 101, 0.3);
+  }
+  .niveau-argent {
+    background: rgba(176, 190, 197, 0.15);
+    border: 1px solid rgba(176, 190, 197, 0.3);
+  }
+  .niveau-bronze {
+    background: rgba(205, 127, 50, 0.15);
+    border: 1px solid rgba(205, 127, 50, 0.3);
+  }
+  .form-control:focus,
+  .form-select:focus {
+    border-color: var(--bs-primary);
+    box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.15);
+  }
+</style>
+{% endblock %}

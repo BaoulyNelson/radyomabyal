@@ -39,9 +39,11 @@ class EpisodeFeed(Feed):
         if audio_url:
             # Convert relative URL to absolute
             if not audio_url.startswith('http'):
-                from django.contrib.sites.models import Site
-                current_site = Site.objects.get_current()
-                audio_url = f"http://{current_site.domain}{audio_url}"
+                # Obtenir le domaine depuis les settings
+                from django.conf import settings
+                domain = getattr(settings, 'SITE_DOMAIN', 'radyomabyal.fm')
+                protocol = 'https' if getattr(settings, 'SECURE_SSL_REDIRECT', False) else 'http'
+                audio_url = f"{protocol}://{domain}{audio_url}"
             return audio_url
         return None
     
