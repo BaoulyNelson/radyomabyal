@@ -237,6 +237,26 @@ audio::-webkit-media-controls-panel {
   color: var(--primary-color) !important;
 }
 
+/* === Footer - Centrage sur petit écran === */
+@media (max-width: 767.98px) {
+  .footer .col-lg-4,
+  .footer .col-lg-2,
+  .footer .col-lg-3 {
+    text-align: center;
+  }
+
+  .footer ul {
+    padding-left: 0;
+  }
+
+  .social-links {
+    justify-content: center;
+  }
+
+  .footer .mt-4 {
+    text-align: center;
+  }
+}
 /* === Section Headers === */
 .section-header h2 {
   position: relative;
