@@ -109,12 +109,15 @@ Haïti{% endblock %} {% block content %}
 <section class="py-5" >
   <div class="container">
     <div class="row mb-4">
-      <div class="col">
-        <h2 class="section-title text-center">Nos Animateurs</h2>
+      <div class="section-header text-center mb-5">
+
+        <h2 class="display-5 text-brand mb-3">Nos Animateurs</h2>
         <p class="text-muted text-center">
           Rencontrez les voix qui font vivre {{ station_settings.name }}
         </p>
       </div>
+
+
     </div>
     <div class="row g-4">
       {% for animateur in featured_animateurs %}
@@ -140,9 +143,10 @@ Haïti{% endblock %} {% block content %}
 <section class="section-padding bg-light">
   <div class="container">
     <div class="row mb-4">
-      <div class="col">
-        <h2 class="section-title">Dernières actualités</h2>
-        <p class="text-muted">Restez informé de nos dernières nouvelles</p>
+           <div class="section-header text-center mb-5">
+
+        <h2 class="display-5 text-brand mb-3">Dernières actualités</h2>
+        <p class="text-muted text-center">Restez informé de nos dernières nouvelles</p>
       </div>
     </div>
     <div class="row g-4">
@@ -168,18 +172,19 @@ Haïti{% endblock %} {% block content %}
 <section class="section-padding bg-light">
   <div class="container">
     <div class="row mb-4">
-      <div class="col">
-        <h2 class="section-title text-center">Nos partenaires</h2>
+           <div class="section-header text-center mb-5">
+
+        <h2 class="display-5 text-brand mb-3">Nos partenaires</h2>
         <p class="text-muted text-center">
           Merci à nos sponsors qui nous soutiennent
         </p>
       </div>
     </div>
-<div class="row g-4 align-items-stretch">
-  {% for parrain in parrains %}
-  <div class="col-lg-3 col-md-4 col-6">  {# ← col-lg-2 → col-lg-3 #}
-    {% include 'components/parrain_card.html' with parrain=parrain %}
-  </div>
+    <div class="row g-4 align-items-stretch">
+      {% for parrain in parrains %}
+      <div class="col-lg-3 col-md-4 col-6">  {# ← col-lg-2 → col-lg-3 #}
+        {% include 'components/parrain_card.html' with parrain=parrain %}
+      </div>
   {% endfor %}
 </div>
   </div>

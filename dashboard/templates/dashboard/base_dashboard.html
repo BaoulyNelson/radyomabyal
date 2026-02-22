@@ -264,18 +264,18 @@ body {
                 </a>
             </li>
             <!-- Actualités -->
-<li class="nav-item">
-    <a class="nav-link {% if 'actualites' in request.path %}active{% endif %}" href="{% url 'dashboard:actualites_list' %}">
-        <i class="bi bi-newspaper"></i> <span>Actualités</span>
-    </a>
-</li>
+                <li class="nav-item">
+                    <a class="nav-link {% if 'actualites' in request.path %}active{% endif %}" href="{% url 'dashboard:actualites_list' %}">
+                        <i class="bi bi-newspaper"></i> <span>Actualités</span>
+                    </a>
+                </li>
 
-<!-- Parrains -->
-<li class="nav-item">
-    <a class="nav-link {% if 'parrains' in request.path %}active{% endif %}" href="{% url 'dashboard:parrains_list' %}">
-        <i class="bi bi-award"></i> <span>Parrains</span>
-    </a>
-</li>
+        <!-- Parrains -->
+        <li class="nav-item">
+            <a class="nav-link {% if 'parrains' in request.path %}active{% endif %}" href="{% url 'dashboard:parrains_list' %}">
+                <i class="bi bi-award"></i> <span>Parrains</span>
+            </a>
+        </li>
             <li class="nav-item">
                 <a class="nav-link {% if 'messages' in request.path %}active{% endif %}" href="{% url 'dashboard:messages_list' %}">
                     <i class="bi bi-envelope"></i> <span>Messages</span>
@@ -315,17 +315,37 @@ body {
             <div class="d-flex justify-content-between align-items-center w-100">
                 <h5 class="mb-0 text-truncate">{% block page_title %}Dashboard{% endblock %}</h5>
                 
-                <div class="dropdown">
-                    <button class="btn btn-link text-dark text-decoration-none dropdown-toggle p-0" type="button" data-bs-toggle="dropdown">
-                        <i class="bi bi-person-circle fs-5"></i>
-                        <span class="d-none d-sm-inline ms-1">{{ user.username }}</span>
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li><a class="dropdown-item" href="{% url 'registration:profile' %}"><i class="bi bi-person me-2"></i>Profil</a></li>
-                        <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="{% url 'registration:logout_confirm' %}"><i class="bi bi-box-arrow-right me-2"></i>Déconnexion</a></li>
-                    </ul>
-                </div>
+<div class="dropdown">
+    <button class="btn btn-link text-dark text-decoration-none dropdown-toggle p-0"
+            type="button" data-bs-toggle="dropdown">
+        <i class="bi bi-person-circle fs-5"></i>
+        <span class="d-none d-sm-inline ms-1">{{ user.username }}</span>
+    </button>
+
+    <ul class="dropdown-menu dropdown-menu-end">
+        <li>
+            <a class="dropdown-item" href="{% url 'core:home' %}" target="_blank">
+                <i class="bi bi-box-arrow-up-right me-2"></i>Voir le site
+            </a>
+        </li>
+
+        <li><hr class="dropdown-divider"></li>
+
+        <li>
+            <a class="dropdown-item" href="{% url 'registration:profile' %}">
+                <i class="bi bi-person me-2"></i>Profil
+            </a>
+        </li>
+
+        <li><hr class="dropdown-divider"></li>
+
+        <li>
+            <a class="dropdown-item text-danger" href="{% url 'registration:logout_confirm' %}">
+                <i class="bi bi-box-arrow-right me-2"></i>Déconnexion
+            </a>
+        </li>
+    </ul>
+</div>
             </div>
         </header>
         

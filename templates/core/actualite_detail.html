@@ -3,115 +3,541 @@
 
 {% block title %}{{ actualite.titre }} - {{ station.name }}{% endblock %}
 
-{% block content %}
-<div class="page-header">
-    <div class="container">
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Accueil</a></li>
-                <li class="breadcrumb-item"><a href="{% url 'core:actualite_list' %}">Actualités</a></li>
-                <li class="breadcrumb-item active">{{ actualite.titre|truncatewords:5 }}</li>
-            </ol>
-        </nav>
-    </div>
-</div>
+{% block extra_css %}
 
-<section class="section-padding">
+<style>
+  /* ─── CSS Variables ─── */
+  :root {
+    --ink:        #111111;
+    --ink-light:  #444444;
+    --ink-muted:  #888888;
+    --rule:       #e0dcd6;
+    --bg:         #faf9f7;
+    --bg-card:    #ffffff;
+    --accent:     #c0392b;
+    --accent-dim: #f5e8e6;
+    --serif:      'Playfair Display', Georgia, serif;
+    --body-serif: 'Source Serif 4', Georgia, serif;
+    --sans:       'DM Sans', sans-serif;
+    --ease:       cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    
+  }
+
+  /* ─── Base Reset ─── */
+  .mag-page {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--body-serif);
+    min-height: 100vh;
+  }
+
+  /* ─── Breadcrumb ─── */
+  .mag-breadcrumb {
+    padding: 20px 0 0;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 0;
+  }
+
+  .mag-breadcrumb .breadcrumb {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 16px;
+  }
+
+  .mag-breadcrumb .breadcrumb-item a {
+    color: var(--ink-muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .mag-breadcrumb .breadcrumb-item a:hover { color: var(--accent); }
+  .mag-breadcrumb .breadcrumb-item.active { color: var(--ink-light); }
+  .mag-breadcrumb .breadcrumb-item + .breadcrumb-item::before { color: var(--rule); }
+
+  /* ─── Layout ─── */
+  .mag-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 0;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 24px 80px;
+    align-items: start;
+  }
+
+  /* ─── Main Article ─── */
+  .mag-main {
+    padding: 52px 60px 52px 0;
+    border-right: 1px solid var(--rule);
+  }
+
+  /* Category tag */
+  .mag-category-tag {
+    display: inline-block;
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border-bottom: 2px solid var(--accent);
+    padding-bottom: 3px;
+    margin-bottom: 22px;
+  }
+
+  /* Title */
+  .mag-title {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 4vw, 3.2rem);
+    font-weight: 900;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin: 0 0 28px;
+  }
+
+  /* Meta */
+  .mag-meta {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--ink-muted);
+    padding-bottom: 28px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+  }
+
+  .mag-meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .mag-meta-divider {
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--rule);
+  }
+
+  /* Hero image */
+  .mag-hero-img {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    display: block;
+    margin-bottom: 40px;
+  }
+
+  /* Body text */
+  .mag-body {
+    font-size: 1.05rem;
+    line-height: 1.82;
+    color: var(--ink-light);
+    font-weight: 300;
+  }
+
+  .mag-body p:first-of-type::first-letter {
+    font-family: var(--serif);
+    font-size: 4.5rem;
+    font-weight: 900;
+    line-height: 0.78;
+    float: left;
+    margin-right: 8px;
+    margin-top: 6px;
+    color: var(--ink);
+  }
+
+  .mag-body p {
+    margin-bottom: 1.5em;
+  }
+
+  /* Related emission alert */
+  .mag-emission-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 24px;
+    background: var(--accent-dim);
+    border-left: 3px solid var(--accent);
+    margin-top: 48px;
+    font-family: var(--sans);
+    font-size: 13.5px;
+    color: var(--ink-light);
+  }
+
+  .mag-emission-link a {
+    color: var(--accent);
+    font-weight: 500;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s;
+  }
+
+  .mag-emission-link a:hover { border-color: var(--accent); }
+
+  /* Share */
+  .mag-share {
+    margin-top: 52px;
+    padding-top: 32px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .mag-share-label {
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin-bottom: 16px;
+  }
+
+  .mag-share-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .mag-share-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 18px;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    border: 1.5px solid var(--rule);
+    border-radius: 2px;
+    text-decoration: none;
+    color: var(--ink-light);
+    background: var(--bg-card);
+    transition: all 0.22s var(--ease);
+  }
+
+  .mag-share-btn:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+
+  .mag-share-btn--fb:hover  { border-color: #1877f2; color: #1877f2; }
+  .mag-share-btn--tw:hover  { border-color: #000; color: #000; }
+  .mag-share-btn--wa:hover  { border-color: #25d366; color: #25d366; }
+
+  /* Back button */
+  .mag-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 40px;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    text-decoration: none;
+    transition: color 0.2s, gap 0.2s;
+  }
+
+  .mag-back:hover { color: var(--ink); gap: 12px; }
+
+  /* ─── Sidebar ─── */
+  .mag-sidebar {
+    padding: 52px 0 52px 44px;
+    position: sticky;
+    top: 24px;
+  }
+
+  .mag-sidebar-heading {
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    padding-bottom: 14px;
+    border-bottom: 2px solid var(--ink);
+    margin-bottom: 0;
+  }
+
+  /* Related article cards */
+  .mag-related-item {
+    display: grid;
+    grid-template-columns: 80px 1fr;
+    gap: 14px;
+    padding: 22px 0;
+    border-bottom: 1px solid var(--rule);
+    text-decoration: none;
+    color: inherit;
+    transition: opacity 0.2s var(--ease);
+    position: relative;
+  }
+
+  .mag-related-item:hover { opacity: 0.7; }
+
+  .mag-related-item:hover .mag-related-thumb { transform: scale(1.04); }
+
+  .mag-related-thumb-wrap {
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+
+  .mag-related-thumb {
+    width: 80px;
+    height: 64px;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s var(--ease);
+  }
+
+  .mag-related-thumb-placeholder {
+    width: 80px;
+    height: 64px;
+    background: var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-muted);
+    font-size: 20px;
+  }
+
+  .mag-related-info {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .mag-related-cat {
+    font-family: var(--sans);
+    font-size: 9px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .mag-related-title {
+    font-family: var(--serif);
+    font-size: 0.88rem;
+    font-weight: 700;
+    line-height: 1.28;
+    color: var(--ink);
+  }
+
+  .mag-related-date {
+    font-family: var(--sans);
+    font-size: 10px;
+    color: var(--ink-muted);
+  }
+
+  /* ─── Fade-in animation ─── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .mag-main > * {
+    animation: fadeUp 0.6s var(--ease) both;
+  }
+
+  .mag-category-tag  { animation-delay: 0.05s; }
+  .mag-title         { animation-delay: 0.12s; }
+  .mag-meta          { animation-delay: 0.18s; }
+  .mag-hero-img      { animation-delay: 0.24s; }
+  .mag-body          { animation-delay: 0.32s; }
+
+  /* ─── Responsive ─── */
+  @media (max-width: 900px) {
+    .mag-layout {
+      grid-template-columns: 1fr;
+      padding: 0 16px 60px;
+    }
+
+    .mag-main {
+      padding: 36px 0 36px 0;
+      border-right: none;
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .mag-sidebar {
+      padding: 36px 0;
+      position: static;
+    }
+
+    .mag-related-item {
+      grid-template-columns: 72px 1fr;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .mag-title { font-size: 1.75rem; }
+
+    .mag-body { font-size: 0.97rem; }
+
+    .mag-body p:first-of-type::first-letter {
+      font-size: 3.5rem;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="mag-page">
+
+  <!-- Breadcrumb -->
+  <div class="mag-breadcrumb">
     <div class="container">
-        <div class="row">
-            <div class="col-lg-8 mx-auto">
-                <article class="actualite-detail">
-                    <!-- Header -->
-                    <div class="mb-4">
-                        <div class="mb-3">
-                            <span class="badge bg-primary me-2">Actualité</span>
-                            {% if actualite.emission %}
-                            <span class="badge bg-secondary">{{ actualite.emission.title }}</span>
-                            {% endif %}
-                        </div>
-                        <h1 class="display-5 mb-3">{{ actualite.titre }}</h1>
-                        <div class="d-flex align-items-center text-muted">
-                            <span class="me-3">
-                                <i class="bi bi-calendar3 me-1"></i>
-                                {{ actualite.date_publication|date:"d F Y" }}
-                            </span>
-                            {% if actualite.auteur %}
-                            <span>
-                                <i class="bi bi-person me-1"></i>
-                                {{ actualite.auteur.get_full_name|default:actualite.auteur.username }}
-                            </span>
-                            {% endif %}
-                        </div>
-                    </div>
-                    
-                    <!-- Image -->
-                    {% if actualite.image %}
-                    <div class="mb-4">
-                        <img src="{{ actualite.image.url }}" class="img-fluid rounded shadow-sm" alt="{{ actualite.titre }}">
-                    </div>
-                    {% endif %}
-                    
-                    <!-- Content -->
-                    <div class="actualite-content">
-                        {{ actualite.contenu|linebreaks }}
-                    </div>
-                    
-                    <!-- Emission Link -->
-                    {% if actualite.emission %}
-                    <div class="alert alert-info mt-4">
-                        <i class="bi bi-link-45deg me-2"></i>
-                        Cette actualité est liée à l'émission 
-                        <a href="{% url 'shows:show_detail' actualite.emission.slug %}" class="alert-link">
-                            {{ actualite.emission.title }}
-                        </a>
-                    </div>
-                    {% endif %}
-                    
-                    <!-- Share Buttons -->
-                    <div class="mt-5 pt-4 border-top">
-                        <h5 class="mb-3">Partager cet article</h5>
-                        <div class="social-share">
-                            <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}" 
-                               target="_blank" 
-                               class="btn btn-outline-primary me-2">
-                                <i class="bi bi-facebook me-1"></i> Facebook
-                            </a>
-                            <a href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}&text={{ actualite.titre }}" 
-                               target="_blank" 
-                               class="btn btn-outline-info me-2">
-                                <i class="bi bi-twitter-x me-1"></i> Twitter
-                            </a>
-                            <a href="https://wa.me/?text={{ actualite.titre }} {{ request.build_absolute_uri }}" 
-                               target="_blank" 
-                               class="btn btn-outline-success">
-                                <i class="bi bi-whatsapp me-1"></i> WhatsApp
-                            </a>
-                        </div>
-                    </div>
-                </article>
-                
-                <!-- Related Articles -->
-                {% if related_actualites %}
-                <div class="mt-5 pt-5 border-top">
-                    <h3 class="mb-4">Articles similaires</h3>
-                    <div class="row g-4">
-                        {% for related in related_actualites %}
-                        <div class="col-md-4">
-                            {% include 'components/actualite_card.html' with actualite=related %}
-                        </div>
-                        {% endfor %}
-                    </div>
-                </div>
-                {% endif %}
-                
-                <!-- Back Button -->
-                <div class="mt-4 text-center">
-                    <a href="{% url 'core:actualite_list' %}" class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-left me-1"></i> Retour aux actualités
-                    </a>
-                </div>
-            </div>
-        </div>
+      <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+          <li class="breadcrumb-item"><a href="{% url 'core:home' %}">Accueil</a></li>
+          <li class="breadcrumb-item"><a href="{% url 'core:actualite_list' %}">Actualités</a></li>
+          <li class="breadcrumb-item active">{{ actualite.titre|truncatewords:6 }}</li>
+        </ol>
+      </nav>
     </div>
-</section>
+  </div>
+
+  <!-- Magazine Layout -->
+  <div class="mag-layout">
+
+    <!-- ══ Main Article ══ -->
+    <main class="mag-main">
+
+      <!-- Category -->
+      <span class="mag-category-tag">
+        {% if actualite.emission %}{{ actualite.emission.title }}{% else %}Actualité{% endif %}
+      </span>
+
+      <!-- Title -->
+      <h1 class="mag-title">{{ actualite.titre }}</h1>
+
+      <!-- Meta -->
+      <div class="mag-meta">
+        <span class="mag-meta-item">
+          <i class="bi bi-calendar3"></i>
+          {{ actualite.date_publication|date:"d F Y" }}
+        </span>
+        {% if actualite.auteur %}
+        <span class="mag-meta-divider"></span>
+        <span class="mag-meta-item">
+          <i class="bi bi-person"></i>
+          {{ actualite.auteur.get_full_name|default:actualite.auteur.username }}
+        </span>
+        {% endif %}
+      </div>
+
+      <!-- Hero Image -->
+      {% if actualite.image %}
+      <img src="{{ actualite.image.url }}"
+           class="mag-hero-img"
+           alt="{{ actualite.titre }}">
+      {% endif %}
+
+      <!-- Body -->
+      <div class="mag-body">
+        {{ actualite.contenu|linebreaks }}
+      </div>
+
+      <!-- Related emission -->
+      {% if actualite.emission %}
+      <div class="mag-emission-link">
+        <i class="bi bi-collection-play" style="font-size:18px; color: var(--accent);"></i>
+        <span>
+          Lié à l'émission&nbsp;
+          <a href="{% url 'shows:show_detail' actualite.emission.slug %}">
+            {{ actualite.emission.title }}
+          </a>
+        </span>
+      </div>
+      {% endif %}
+
+      <!-- Share -->
+      <div class="mag-share">
+        <p class="mag-share-label">Partager cet article</p>
+        <div class="mag-share-buttons">
+          <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}"
+             target="_blank" rel="noopener"
+             class="mag-share-btn mag-share-btn--fb">
+            <i class="bi bi-facebook"></i> Facebook
+          </a>
+          <a href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}&text={{ actualite.titre }}"
+             target="_blank" rel="noopener"
+             class="mag-share-btn mag-share-btn--tw">
+            <i class="bi bi-twitter-x"></i> Twitter
+          </a>
+          <a href="https://wa.me/?text={{ actualite.titre }}%20{{ request.build_absolute_uri }}"
+             target="_blank" rel="noopener"
+             class="mag-share-btn mag-share-btn--wa">
+            <i class="bi bi-whatsapp"></i> WhatsApp
+          </a>
+        </div>
+      </div>
+
+      <!-- Back -->
+      <a href="{% url 'core:actualite_list' %}" class="mag-back">
+        <i class="bi bi-arrow-left"></i> Retour aux actualités
+      </a>
+
+    </main>
+
+    <!-- ══ Sidebar — Articles similaires ══ -->
+    <aside class="mag-sidebar">
+
+      <p class="mag-sidebar-heading">Articles similaires</p>
+
+      {% if related_actualites %}
+        {% for related in related_actualites %}
+        <a href="{% url 'core:actualite_detail' related.slug %}" class="mag-related-item">
+
+          <!-- Thumbnail -->
+          <div class="mag-related-thumb-wrap">
+            {% if related.image %}
+            <img src="{{ related.image.url }}"
+                 class="mag-related-thumb"
+                 alt="{{ related.titre }}">
+            {% else %}
+            <div class="mag-related-thumb-placeholder">
+              <i class="bi bi-newspaper"></i>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Info -->
+          <div class="mag-related-info">
+            {% if related.emission %}
+            <span class="mag-related-cat">{{ related.emission.title }}</span>
+            {% else %}
+            <span class="mag-related-cat">Actualité</span>
+            {% endif %}
+            <span class="mag-related-title">{{ related.titre }}</span>
+            <span class="mag-related-date">{{ related.date_publication|date:"d F Y" }}</span>
+          </div>
+
+        </a>
+        {% endfor %}
+
+      {% else %}
+        <p style="font-family: var(--sans); font-size: 13px; color: var(--ink-muted); padding-top: 20px;">
+          Aucun article similaire pour le moment.
+        </p>
+      {% endif %}
+
+    </aside>
+
+  </div><!-- /.mag-layout -->
+
+</div><!-- /.mag-page -->
 {% endblock %}

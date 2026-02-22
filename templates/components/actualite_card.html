@@ -1,38 +1,241 @@
-<div class="card h-100 border-0 shadow-sm actualite-card">
+{% load static %}
+
+{# ── Variables attendues par le contexte parent ── #}
+{# actualite.image, .titre, .slug, .emission, .contenu, .date_publication, .auteur #}
+
+<style>
+  /* ── Card magazine (scopé via .mag-card) ── */
+  .mag-card {
+    background: var(--bg-card, #fff);
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    position: relative;
+    transition: transform 0.28s var(--ease, ease), box-shadow 0.28s var(--ease, ease);
+    border-bottom: 1px solid var(--rule, #e0dcd6);
+    overflow: hidden;
+  }
+
+  .mag-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.09);
+  }
+
+  /* Image wrapper */
+  .mag-card__img-wrap {
+    position: relative;
+    aspect-ratio: 3 / 2;
+    overflow: hidden;
+    background: #eae8e5;
+    flex-shrink: 0;
+  }
+
+  .mag-card__img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.55s var(--ease, ease);
+  }
+
+  .mag-card:hover .mag-card__img {
+    transform: scale(1.05);
+  }
+
+  /* Placeholder sans image */
+  .mag-card__placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eae8e5;
+    color: #c8c4be;
+    font-size: 36px;
+  }
+
+  /* Badge émission flottant sur l'image */
+  .mag-card__badge {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    font-family: var(--sans, sans-serif);
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #fff;
+    background: var(--accent, #c0392b);
+    border-radius: 2px;
+    line-height: 1;
+  }
+
+  /* Corps */
+  .mag-card__body {
+    padding: 22px 22px 20px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  /* Ligne méta (date + auteur) */
+  .mag-card__meta {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-family: var(--sans, sans-serif);
+    font-size: 10.5px;
+    font-weight: 500;
+    color: var(--ink-muted, #888);
+    letter-spacing: 0.03em;
+    margin-bottom: 12px;
+  }
+
+  .mag-card__meta i { font-size: 11px; margin-right: 4px; }
+
+  /* Titre */
+  .mag-card__title {
+    font-family: var(--serif, Georgia, serif);
+    font-size: 1.08rem;
+    font-weight: 700;
+    line-height: 1.28;
+    letter-spacing: -0.01em;
+    color: var(--ink, #111);
+    margin: 0 0 10px;
+  }
+
+  .mag-card__title a {
+    color: inherit;
+    text-decoration: none;
+    background-image: linear-gradient(var(--accent, #c0392b), var(--accent, #c0392b));
+    background-size: 0 1.5px;
+    background-position: left bottom;
+    background-repeat: no-repeat;
+    transition: background-size 0.3s var(--ease, ease);
+  }
+
+  .mag-card:hover .mag-card__title a {
+    background-size: 100% 1.5px;
+  }
+
+  /* Extrait */
+  .mag-card__excerpt {
+    font-family: var(--body-serif, Georgia, serif);
+    font-size: 0.875rem;
+    line-height: 1.7;
+    color: var(--ink-light, #444);
+    font-weight: 300;
+    flex: 1;
+    /* Limite à 3 lignes */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  /* Lien lire plus */
+  .mag-card__readmore {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 18px;
+    font-family: var(--sans, sans-serif);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent, #c0392b);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    padding-bottom: 2px;
+    transition: gap 0.22s var(--ease, ease), border-color 0.22s;
+  }
+
+  .mag-card__readmore:hover {
+    gap: 12px;
+    border-color: var(--accent, #c0392b);
+  }
+
+  /* Séparateur discret entre méta et titre */
+  .mag-card__rule {
+    width: 28px;
+    height: 2px;
+    background: var(--accent, #c0392b);
+    margin-bottom: 14px;
+    flex-shrink: 0;
+  }
+</style>
+
+<article class="mag-card">
+
+  <!-- Image / Placeholder -->
+  <div class="mag-card__img-wrap">
     {% if actualite.image %}
-    <img src="{{ actualite.image.url }}" class="card-img-top" alt="{{ actualite.titre }}">
+    <img src="{{ actualite.image.url }}"
+         alt="{{ actualite.titre }}"
+         class="mag-card__img"
+         loading="lazy">
     {% else %}
-    <div class="card-img-top actualite-placeholder">
-        <i class="bi bi-newspaper"></i>
+    <div class="mag-card__placeholder">
+      <i class="bi bi-newspaper"></i>
     </div>
     {% endif %}
-    <div class="card-body">
-        <div class="mb-2">
-            <span class="badge bg-primary">Actualité</span>
-            {% if actualite.emission %}
-            <span class="badge bg-secondary">{{ actualite.emission.title }}</span>
-            {% endif %}
-        </div>
-        <h5 class="card-title">
-            <a href="{% url 'core:actualite_detail' actualite.slug %}" class="text-decoration-none text-dark">
-                {{ actualite.titre }}
-            </a>
-        </h5>
-        <p class="card-text text-muted">{{ actualite.contenu|truncatewords:20 }}</p>
-        <div class="d-flex justify-content-between align-items-center mt-3">
-            <small class="text-muted">
-                <i class="bi bi-calendar3 me-1"></i>
-                {{ actualite.date_publication|date:"d M Y" }}
-            </small>
-            {% if actualite.auteur %}
-            <small class="text-muted">
-                <i class="bi bi-person me-1"></i>
-                {{ actualite.auteur.get_full_name|default:actualite.auteur.username }}
-            </small>
-            {% endif %}
-        </div>
-        <a href="{% url 'core:actualite_detail' actualite.slug %}" class="btn btn-outline-primary btn-sm mt-3 w-100">
-            Lire plus <i class="bi bi-arrow-right ms-1"></i>
-        </a>
+
+    <!-- Badge émission flottant -->
+    {% if actualite.emission %}
+    <span class="mag-card__badge">
+      <i class="bi bi-collection-play"></i>
+      {{ actualite.emission.title|truncatewords:3 }}
+    </span>
+    {% else %}
+    <span class="mag-card__badge">
+      <i class="bi bi-star"></i>
+      Actualité
+    </span>
+    {% endif %}
+  </div>
+
+  <!-- Corps -->
+  <div class="mag-card__body">
+
+    <!-- Méta -->
+    <div class="mag-card__meta">
+      <span>
+        <i class="bi bi-calendar3"></i>
+        {{ actualite.date_publication|date:"d M Y" }}
+      </span>
+      {% if actualite.auteur %}
+      <span>
+        <i class="bi bi-person"></i>
+        {{ actualite.auteur.get_full_name|default:actualite.auteur.username }}
+      </span>
+      {% endif %}
     </div>
-</div>
+
+    <!-- Trait accent -->
+    <div class="mag-card__rule"></div>
+
+    <!-- Titre -->
+    <h2 class="mag-card__title">
+      <a href="{% url 'core:actualite_detail' actualite.slug %}">
+        {{ actualite.titre }}
+      </a>
+    </h2>
+
+    <!-- Extrait -->
+    <p class="mag-card__excerpt">
+      {{ actualite.contenu|truncatewords:22 }}
+    </p>
+
+    <!-- CTA -->
+    <a href="{% url 'core:actualite_detail' actualite.slug %}" class="mag-card__readmore">
+      Lire l'article <i class="bi bi-arrow-right"></i>
+    </a>
+
+  </div>
+
+</article>

@@ -3,75 +3,295 @@
 
 {% block title %}Actualités - {{ station.name }}{% endblock %}
 
-{% block content %}
-<div class="page-header">
-    <div class="container">
-        <h1>Actualités</h1>
-        <p class="lead">Toutes les dernières nouvelles de {{ station.name }}</p>
-    </div>
-</div>
+{% block extra_css %}
 
-<section class="section-padding">
-    <div class="container">
-        {% if actualites %}
-        <div class="row g-4">
-            {% for actualite in actualites %}
-            <div class="col-lg-4 col-md-6">
-                {% include 'components/actualite_card.html' with actualite=actualite %}
-            </div>
-            {% endfor %}
-        </div>
-        
-        <!-- Pagination -->
-        {% if is_paginated %}
-        <nav aria-label="Page navigation" class="mt-5">
-            <ul class="pagination justify-content-center">
-                {% if page_obj.has_previous %}
-                <li class="page-item">
-                    <a class="page-link" href="?page=1">
-                        <i class="bi bi-chevron-double-left"></i>
-                    </a>
-                </li>
-                <li class="page-item">
-                    <a class="page-link" href="?page={{ page_obj.previous_page_number }}">
-                        <i class="bi bi-chevron-left"></i>
-                    </a>
-                </li>
-                {% endif %}
-                
-                {% for num in page_obj.paginator.page_range %}
-                    {% if page_obj.number == num %}
-                    <li class="page-item active">
-                        <span class="page-link">{{ num }}</span>
-                    </li>
-                    {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
-                    <li class="page-item">
-                        <a class="page-link" href="?page={{ num }}">{{ num }}</a>
-                    </li>
-                    {% endif %}
-                {% endfor %}
-                
-                {% if page_obj.has_next %}
-                <li class="page-item">
-                    <a class="page-link" href="?page={{ page_obj.next_page_number }}">
-                        <i class="bi bi-chevron-right"></i>
-                    </a>
-                </li>
-                <li class="page-item">
-                    <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">
-                        <i class="bi bi-chevron-double-right"></i>
-                    </a>
-                </li>
-                {% endif %}
-            </ul>
-        </nav>
-        {% endif %}
-        {% else %}
-        <div class="text-center py-5">
-            <i class="bi bi-newspaper display-1 text-muted"></i>
-            <p class="lead text-muted mt-3">Aucune actualité pour le moment</p>
-        </div>
-        {% endif %}
+<style>
+  /* ── Variables (cohérence avec actualite_detail) ── */
+  :root {
+    --ink:        #111111;
+    --ink-light:  #444444;
+    --ink-muted:  #888888;
+    --rule:       #e0dcd6;
+    --bg:         #faf9f7;
+    --bg-card:    #ffffff;
+    --accent:     #c0392b;
+    --accent-dim: #f5e8e6;
+    --serif:      'Playfair Display', Georgia, serif;
+    --body-serif: 'Source Serif 4', Georgia, serif;
+    --sans:       'DM Sans', sans-serif;
+    --ease:       cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+
+  body { background: var(--bg); }
+
+  /* ══ MASTHEAD ══ */
+  .actu-masthead {
+    background: var(--ink);
+    padding: 64px 0 52px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Texture grain subtile */
+  .actu-masthead::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    opacity: 0.4;
+  }
+
+  /* Ligne décorative accent */
+  .actu-masthead::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent) 0%, transparent 60%);
+  }
+
+  .actu-masthead__inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 20px;
+  }
+
+  .actu-masthead__label {
+    font-family: var(--sans);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .actu-masthead__label::before {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  .actu-masthead__title {
+    font-family: var(--serif);
+    font-size: clamp(2.4rem, 5vw, 4rem);
+    font-weight: 900;
+    color: #ffffff;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    margin: 0;
+  }
+
+  .actu-masthead__sub {
+    font-family: var(--body-serif);
+    font-size: 1rem;
+    font-weight: 300;
+    font-style: italic;
+    color: rgba(255,255,255,0.45);
+    margin-top: 12px;
+  }
+
+  .actu-masthead__count {
+    font-family: var(--sans);
+    font-size: 11px;
+    font-weight: 500;
+    color: rgba(255,255,255,0.3);
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    align-self: flex-end;
+    padding-bottom: 6px;
+  }
+
+  /* ══ LAYOUT GRILLE ══ */
+  .actu-section {
+    padding: 60px 0 80px;
+  }
+
+  /* Article vedette (1er article) — occupe 2 colonnes */
+  .actu-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    gap: 2px;
+    margin-bottom: 2px;
+  }
+
+  /* ══ PAGINATION ══ */
+  .mag-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 60px;
+    padding-top: 40px;
+    border-top: 1px solid var(--rule);
+  }
+
+  .mag-page-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    font-family: var(--sans);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-muted);
+    border: 1.5px solid var(--rule);
+    border-radius: 2px;
+    text-decoration: none;
+    background: var(--bg-card);
+    transition: all 0.2s var(--ease);
+  }
+
+  .mag-page-btn:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+    transform: translateY(-1px);
+  }
+
+  .mag-page-btn.active {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: #fff;
+    font-weight: 600;
+  }
+
+  .mag-page-btn.arrow {
+    font-size: 15px;
+  }
+
+  /* ══ EMPTY STATE ══ */
+  .actu-empty {
+    text-align: center;
+    padding: 100px 0;
+  }
+
+  .actu-empty__icon {
+    font-size: 52px;
+    color: var(--rule);
+    display: block;
+    margin-bottom: 20px;
+  }
+
+  .actu-empty__text {
+    font-family: var(--body-serif);
+    font-size: 1.1rem;
+    font-style: italic;
+    color: var(--ink-muted);
+  }
+
+  /* ══ FADE IN ══ */
+  @keyframes listFade {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .actu-card-wrap {
+    animation: listFade 0.55s var(--ease) both;
+  }
+
+  /* Délai échelonné */
+  .actu-card-wrap:nth-child(1)  { animation-delay: 0.05s; }
+  .actu-card-wrap:nth-child(2)  { animation-delay: 0.10s; }
+  .actu-card-wrap:nth-child(3)  { animation-delay: 0.15s; }
+  .actu-card-wrap:nth-child(4)  { animation-delay: 0.20s; }
+  .actu-card-wrap:nth-child(5)  { animation-delay: 0.25s; }
+  .actu-card-wrap:nth-child(6)  { animation-delay: 0.30s; }
+  .actu-card-wrap:nth-child(n+7){ animation-delay: 0.35s; }
+
+  /* ══ RESPONSIVE ══ */
+  @media (max-width: 768px) {
+    .actu-masthead { padding: 44px 0 36px; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- ══ MASTHEAD ══ -->
+<header class="actu-masthead">
+  <div class="container">
+    <div class="actu-masthead__inner">
+      <div>
+        <p class="actu-masthead__label">{{ station.name }}</p>
+        <h1 class="actu-masthead__title">Actualités</h1>
+        <p class="actu-masthead__sub">Toutes les dernières nouvelles</p>
+      </div>
+      {% if is_paginated %}
+      <p class="actu-masthead__count">
+        Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+      </p>
+      {% endif %}
     </div>
+  </div>
+</header>
+
+<!-- ══ CONTENU ══ -->
+<section class="actu-section">
+  <div class="container">
+
+    {% if actualites %}
+    <div class="row g-4">
+      {% for actualite in actualites %}
+      <div class="col-lg-4 col-md-6 actu-card-wrap">
+        {% include 'components/actualite_card.html' with actualite=actualite %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if is_paginated %}
+    <nav aria-label="Pagination" class="mag-pagination">
+
+      {% if page_obj.has_previous %}
+      <a href="?page=1" class="mag-page-btn arrow" title="Première page">
+        <i class="bi bi-chevron-double-left"></i>
+      </a>
+      <a href="?page={{ page_obj.previous_page_number }}" class="mag-page-btn arrow" title="Page précédente">
+        <i class="bi bi-chevron-left"></i>
+      </a>
+      {% endif %}
+
+      {% for num in page_obj.paginator.page_range %}
+        {% if page_obj.number == num %}
+        <span class="mag-page-btn active">{{ num }}</span>
+        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+        <a href="?page={{ num }}" class="mag-page-btn">{{ num }}</a>
+        {% endif %}
+      {% endfor %}
+
+      {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}" class="mag-page-btn arrow" title="Page suivante">
+        <i class="bi bi-chevron-right"></i>
+      </a>
+      <a href="?page={{ page_obj.paginator.num_pages }}" class="mag-page-btn arrow" title="Dernière page">
+        <i class="bi bi-chevron-double-right"></i>
+      </a>
+      {% endif %}
+
+    </nav>
+    {% endif %}
+
+    {% else %}
+
+    <div class="actu-empty">
+      <i class="bi bi-newspaper actu-empty__icon"></i>
+      <p class="actu-empty__text">Aucune actualité pour le moment.</p>
+    </div>
+
+    {% endif %}
+
+  </div>
 </section>
+
 {% endblock %}
