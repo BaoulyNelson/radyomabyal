@@ -1,209 +1,201 @@
 /**
- * RadyoMabyalFM - Player JavaScript
- * Handles audio player functionality and mini player
+ * Radio Player Widget — RadyoMabyalFM
+ * Gestion flux live avec reconnexion automatique anti-stall
  */
 
-document.addEventListener('DOMContentLoaded', function() {
-    // Mini player functionality
-    const miniPlayer = document.getElementById('mini-player');
-    const miniPlayBtn = document.getElementById('mini-play-btn');
-    const miniCloseBtn = document.getElementById('mini-close-btn');
-    
-    // Initialize mini player if it exists
-    if (miniPlayer && miniPlayBtn && miniCloseBtn) {
-        let miniAudio = null;
-        
-        // Show mini player
-        function showMiniPlayer() {
-            miniPlayer.classList.remove('d-none');
-        }
-        
-        // Hide mini player
-        function hideMiniPlayer() {
-            miniPlayer.classList.add('d-none');
-            if (miniAudio) {
-                miniAudio.pause();
-                miniAudio = null;
-            }
-        }
-        
-        // Toggle play/pause
-        miniPlayBtn.addEventListener('click', function() {
-            if (!miniAudio) {
-                // Get stream URL from data attribute or settings
-                const streamUrl = miniPlayer.dataset.streamUrl || '';
-                if (streamUrl) {
-                    miniAudio = new Audio(streamUrl);
-                    miniAudio.play();
-                    miniPlayBtn.innerHTML = '<i class="bi bi-pause-fill"></i>';
-                }
-            } else {
-                if (miniAudio.paused) {
-                    miniAudio.play();
-                    miniPlayBtn.innerHTML = '<i class="bi bi-pause-fill"></i>';
-                } else {
-                    miniAudio.pause();
-                    miniPlayBtn.innerHTML = '<i class="bi bi-play-fill"></i>';
-                }
-            }
-        });
-        
-        // Close mini player
-        miniCloseBtn.addEventListener('click', function() {
-            hideMiniPlayer();
-        });
+document.addEventListener('DOMContentLoaded', function () {
+
+    const audio   = document.getElementById('live-audio');
+    const playBtn = document.getElementById('play-btn');
+    const stopBtn = document.getElementById('stop-btn');
+
+    if (!audio || !playBtn || !stopBtn) return;
+
+    // ─── État interne ────────────────────────────────────────────────
+    let isUserStopped   = false;   // true si l'utilisateur a cliqué Stop
+    let stallTimer      = null;
+    let reconnectAttempts = 0;
+    const MAX_RECONNECT   = 10;
+
+    // ─── Récupération de l'URL du flux ───────────────────────────────
+    function getStreamUrl() {
+        const src = audio.querySelector('source')?.src || audio.dataset.streamUrl || '';
+        // Ajoute timestamp pour contourner le cache navigateur
+        return src.split('?')[0] + '?t=' + Date.now();
     }
-    
-    // Smooth scroll for anchor links
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            e.preventDefault();
-            const target = document.querySelector(this.getAttribute('href'));
-            if (target) {
-                target.scrollIntoView({
-                    behavior: 'smooth',
-                    block: 'start'
-                });
-            }
-        });
-    });
-    
-    // Add fade-in animation to cards on scroll
-    const observerOptions = {
-        threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
-    };
-    
-    const observer = new IntersectionObserver(function(entries) {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('fade-in');
-                observer.unobserve(entry.target);
-            }
-        });
-    }, observerOptions);
-    
-    // Observe all cards
-    document.querySelectorAll('.card').forEach(card => {
-        observer.observe(card);
-    });
-    
-    // Bootstrap tooltip initialization
-    const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
-    tooltipTriggerList.map(function (tooltipTriggerEl) {
-        return new bootstrap.Tooltip(tooltipTriggerEl);
-    });
-    
-    // Audio player enhancements
-    const audioPlayers = document.querySelectorAll('audio');
-    audioPlayers.forEach(audio => {
-        // Add loading indicator
-        audio.addEventListener('loadstart', function() {
-            console.log('Loading audio...');
-        });
-        
-        // Handle errors
-        audio.addEventListener('error', function() {
-            console.error('Error loading audio');
-            const errorMsg = document.createElement('div');
-            errorMsg.className = 'alert alert-danger mt-2';
-            errorMsg.textContent = 'Erreur lors du chargement de l\'audio. Veuillez réessayer.';
-            audio.parentNode.appendChild(errorMsg);
-        });
-        
-        // Log when audio is ready
-        audio.addEventListener('canplay', function() {
-            console.log('Audio ready to play');
-        });
-    });
-    
-    // Form validation enhancement
-    const forms = document.querySelectorAll('form');
-    forms.forEach(form => {
-        form.addEventListener('submit', function(e) {
-            if (!form.checkValidity()) {
-                e.preventDefault();
-                e.stopPropagation();
-            }
-            form.classList.add('was-validated');
-        });
-    });
-    
-    // Auto-hide alerts after 5 seconds
-    const alerts = document.querySelectorAll('.alert:not(.alert-permanent)');
-    alerts.forEach(alert => {
-        setTimeout(() => {
-            const bsAlert = new bootstrap.Alert(alert);
-            bsAlert.close();
-        }, 5000);
-    });
-    
-    // Lazy loading for images
-    if ('loading' in HTMLImageElement.prototype) {
-        const images = document.querySelectorAll('img[loading="lazy"]');
-        images.forEach(img => {
-            img.src = img.dataset.src || img.src;
-        });
-    } else {
-        // Fallback for browsers that don't support lazy loading
-        const script = document.createElement('script');
-        script.src = 'https://cdnjs.cloudflare.com/ajax/libs/lazysizes/5.3.2/lazysizes.min.js';
-        document.body.appendChild(script);
+
+    // ─── Lancement du flux ───────────────────────────────────────────
+    function startStream() {
+        isUserStopped = false;
+        audio.src = getStreamUrl();
+        audio.preload = 'none';
+        audio.load();
+
+        audio.play()
+            .then(() => {
+                setUIPlaying(true);
+                animateVinyl(true);
+                reconnectAttempts = 0;
+            })
+            .catch(err => {
+                console.error('Erreur lecture:', err);
+                showPlayerError("Impossible de lire le flux. Vérifiez votre connexion.");
+                setUIPlaying(false);
+            });
     }
-    
-    // Track audio play events (for analytics)
-    document.querySelectorAll('audio').forEach(audio => {
-        audio.addEventListener('play', function() {
-            console.log('Audio playback started:', audio.src);
-            // Add your analytics tracking here
-        });
-    });
-    
-    // Keyboard navigation enhancement
-    document.addEventListener('keydown', function(e) {
-        // Escape key closes modals and mini player
-        if (e.key === 'Escape') {
-            if (miniPlayer && !miniPlayer.classList.contains('d-none')) {
-                hideMiniPlayer();
+
+    // ─── Arrêt propre du flux ────────────────────────────────────────
+    function stopStream() {
+        isUserStopped = true;
+        clearStallTimer();
+        audio.pause();
+        audio.src = '';   // Libère la connexion réseau
+        setUIPlaying(false);
+        animateVinyl(false);
+    }
+
+    // ─── Reconnexion automatique (avec backoff exponentiel) ──────────
+    function reconnect() {
+        if (isUserStopped) return;
+        if (reconnectAttempts >= MAX_RECONNECT) {
+            showPlayerError("Connexion perdue après plusieurs tentatives. Cliquez sur Écouter pour réessayer.");
+            setUIPlaying(false);
+            animateVinyl(false);
+            return;
+        }
+        reconnectAttempts++;
+        const delay = Math.min(1000 * reconnectAttempts, 10000); // max 10s entre tentatives
+        console.warn(`Reconnexion dans ${delay}ms (tentative ${reconnectAttempts}/${MAX_RECONNECT})`);
+        setTimeout(startStream, delay);
+    }
+
+    // ─── Timer anti-stall ────────────────────────────────────────────
+    // Si l'audio ne progresse pas en 8s alors qu'il devrait jouer → reconnexion
+    function startStallTimer() {
+        clearStallTimer();
+        stallTimer = setTimeout(() => {
+            if (!audio.paused && !isUserStopped) {
+                console.warn('Stall détecté — tentative de reconnexion...');
+                reconnect();
             }
+        }, 8000);
+    }
+
+    function clearStallTimer() {
+        if (stallTimer) clearTimeout(stallTimer);
+        stallTimer = null;
+    }
+
+    // ─── Événements audio natifs ─────────────────────────────────────
+    audio.addEventListener('playing', () => {
+        reconnectAttempts = 0;
+        clearStallTimer();
+        setUIPlaying(true);
+    });
+
+    // "waiting" = navigateur attend des données réseau
+    audio.addEventListener('waiting', () => {
+        if (!isUserStopped) startStallTimer();
+    });
+
+    // "stalled" = navigateur n'arrive plus à récupérer les données
+    audio.addEventListener('stalled', () => {
+        if (!isUserStopped) {
+            console.warn('Événement stalled détecté');
+            setTimeout(() => {
+                if (!audio.paused && !isUserStopped) reconnect();
+            }, 3000);
         }
     });
-    
-    // Add active class to current nav item based on URL
-    const currentLocation = window.location.pathname;
-    const navLinks = document.querySelectorAll('.nav-link');
-    navLinks.forEach(link => {
-        if (link.getAttribute('href') === currentLocation) {
-            link.classList.add('active');
+
+    // "error" = erreur réseau ou format
+    audio.addEventListener('error', () => {
+        if (!isUserStopped) {
+            showPlayerError("Erreur de connexion au flux. Reconnexion en cours...");
+            reconnect();
         }
     });
-    
-    // Performance: Preload audio on hover for better UX
-    const playButtons = document.querySelectorAll('a[href*="live"], a[href*="episode"]');
-    playButtons.forEach(button => {
-        button.addEventListener('mouseenter', function() {
-            // Preconnect to audio sources
-            const link = document.createElement('link');
-            link.rel = 'preconnect';
-            link.href = this.href;
-            document.head.appendChild(link);
-        }, { once: true });
+
+    // "ended" = ne devrait jamais arriver sur un flux live → reconnexion
+    audio.addEventListener('ended', () => {
+        if (!isUserStopped) reconnect();
     });
+
+    // Progrès normal → réinitialiser le timer de stall
+    audio.addEventListener('timeupdate', () => {
+        if (!audio.paused && !isUserStopped) clearStallTimer();
+    });
+
+    // ─── Boutons Play / Stop ─────────────────────────────────────────
+    playBtn.addEventListener('click', startStream);
+
+    stopBtn.addEventListener('click', stopStream);
+
+    // ─── UI ───────────────────────────────────────────────────────────
+    function setUIPlaying(isPlaying) {
+        if (isPlaying) {
+            playBtn.disabled = true;
+            stopBtn.disabled = false;
+            playBtn.innerHTML = '<i class="bi bi-pause-fill"></i> En écoute...';
+        } else {
+            playBtn.disabled = false;
+            stopBtn.disabled = true;
+            playBtn.innerHTML = '<i class="bi bi-play-fill"></i> Écouter';
+        }
+        updateNowPlaying(isPlaying);
+    }
+
+    function updateNowPlaying(isPlaying) {
+        const nowPlaying = document.getElementById('now-playing');
+        if (!nowPlaying) return;
+
+        const icon  = nowPlaying.querySelector('.now-playing-icon i');
+        const label = nowPlaying.querySelector('.now-playing-label');
+        if (icon)  icon.className   = isPlaying ? 'bi bi-music-note-beamed' : 'bi bi-music-note';
+        if (label) label.textContent = isPlaying ? 'En lecture' : 'Prêt à écouter';
+
+        const statusEl = document.getElementById('stream-status');
+        if (statusEl) {
+            const isLive = window.onAirStatus?.is_live || false;
+            statusEl.innerHTML = isLive
+                ? '<span class="badge badge-live pulse"><i class="bi bi-broadcast"></i> EN DIRECT</span>'
+                : '<span class="badge badge-offline"><i class="bi bi-x-circle"></i> Hors ligne</span>';
+        }
+    }
+
+    function showPlayerError(message) {
+        const container = document.getElementById('player-error');
+        if (container) {
+            container.textContent = message;
+            container.style.display = 'block';
+            setTimeout(() => { container.style.display = 'none'; }, 6000);
+        } else {
+            console.warn('Player error:', message);
+        }
+    }
+
+    function animateVinyl(isPlaying) {
+        const vinyl = document.getElementById('vinylPlayer');
+        if (!vinyl) return;
+        vinyl.classList.toggle('playing', isPlaying);
+    }
+
+    // ─── Stats & init ─────────────────────────────────────────────────
+    const listenersEl = document.getElementById('listeners-count');
+    if (listenersEl) {
+        listenersEl.innerHTML = `
+            <div class="stat-value">
+                <i class="bi bi-broadcast" style="font-size:1.8rem;color:var(--primary-color,#FF4500)"></i>
+            </div>
+            <div class="stat-label">
+                <i class="bi bi-music-note-list"></i> Diffusion via Zeno.fm
+            </div>`;
+    }
+
+    const peakEl    = document.getElementById('listener-peak');
+    const bitrateEl = document.getElementById('stream-bitrate');
+    if (peakEl)    peakEl.textContent    = '—';
+    if (bitrateEl) bitrateEl.textContent = '128 kbps';
+
+    setUIPlaying(false);   // état initial
 });
-
-// Utility function to format duration
-function formatDuration(seconds) {
-    const hours = Math.floor(seconds / 3600);
-    const minutes = Math.floor((seconds % 3600) / 60);
-    const secs = Math.floor(seconds % 60);
-    
-    if (hours > 0) {
-        return `${hours}:${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-    }
-    return `${minutes}:${secs.toString().padStart(2, '0')}`;
-}
-
-// Export for use in other scripts
-window.RadyoPlayer = {
-    formatDuration: formatDuration
-};

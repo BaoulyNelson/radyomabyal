@@ -22,17 +22,81 @@
       "meta_keywords": "radio, haiti, 99.1 FM, musique, actualité, talk show",
       "created_at": "2026-01-01T00:00:00Z",
       "updated_at": "2026-01-01T00:00:00Z"
-
-
     }
   },
+
+  {
+    "model": "core.animateur",
+    "pk": 1,
+    "fields": {
+      "prenom": "Jean-Pierre",
+      "nom": "Louis",
+      "email": "jeanpierre.louis@radyomabyal.fm",
+      "bio": "Animateur principal de Matin Radyo depuis plus de 5 ans. Passionné d'actualité et de débats.",
+      "logo": "",
+      "role": "Animateur principal",
+      "facebook": "",
+      "twitter": "",
+      "instagram": "",
+      "is_featured": true
+    }
+  },
+  {
+    "model": "core.animateur",
+    "pk": 2,
+    "fields": {
+      "prenom": "Marie-Claire",
+      "nom": "Augustin",
+      "email": "marieclaire.augustin@radyomabyal.fm",
+      "bio": "Spécialiste de la musique haïtienne et caribéenne. Animatrice de Mizik Konpa.",
+      "logo": "",
+      "role": "Animatrice musique",
+      "facebook": "",
+      "twitter": "",
+      "instagram": "",
+      "is_featured": true
+    }
+  },
+  {
+    "model": "core.animateur",
+    "pk": 3,
+    "fields": {
+      "prenom": "Robert",
+      "nom": "Desrosiers",
+      "email": "robert.desrosiers@radyomabyal.fm",
+      "bio": "Journaliste et animateur du talk-show Pale Franchman. Engagé dans le débat citoyen.",
+      "logo": "",
+      "role": "Journaliste - Animateur",
+      "facebook": "",
+      "twitter": "",
+      "instagram": "",
+      "is_featured": true
+    }
+  },
+  {
+    "model": "core.animateur",
+    "pk": 4,
+    "fields": {
+      "prenom": "Patrick",
+      "nom": "Jean-Baptiste",
+      "email": "patrick.jeanbaptiste@radyomabyal.fm",
+      "bio": "Chroniqueur sportif et animateur de Sport Chaud. Expert du football haïtien.",
+      "logo": "",
+      "role": "Chroniqueur sportif",
+      "facebook": "",
+      "twitter": "",
+      "instagram": "",
+      "is_featured": false
+    }
+  },
+
   {
     "model": "shows.show",
     "pk": 1,
     "fields": {
       "title": "Matin Radyo",
       "slug": "matin-radyo",
-      "host": "Jean-Pierre Louis",
+      "host": [1],
       "description": "Commencez votre journée avec les dernières nouvelles, des débats d'actualité et de la bonne musique. Du lundi au vendredi de 6h à 9h.",
       "is_featured": true,
       "is_active": true,
@@ -47,7 +111,7 @@
     "fields": {
       "title": "Mizik Konpa",
       "slug": "mizik-konpa",
-      "host": "Marie-Claire Augustin",
+      "host": [2],
       "description": "Le meilleur du Konpa haïtien et de la musique caribéenne. Tous les soirs de 18h à 20h.",
       "is_featured": true,
       "is_active": true,
@@ -62,7 +126,7 @@
     "fields": {
       "title": "Pale Franchman",
       "slug": "pale-franchman",
-      "host": "Robert Desrosiers",
+      "host": [3],
       "description": "Talk-show interactif où les auditeurs peuvent appeler et partager leurs opinions sur les sujets d'actualité. Du lundi au vendredi de 14h à 16h.",
       "is_featured": true,
       "is_active": true,
@@ -77,7 +141,7 @@
     "fields": {
       "title": "Sport Chaud",
       "slug": "sport-chaud",
-      "host": "Patrick Jean-Baptiste",
+      "host": [4],
       "description": "Toute l'actualité sportive haïtienne et internationale. Analyses, débats et invités spéciaux.",
       "is_featured": false,
       "is_active": true,
@@ -86,206 +150,98 @@
       "updated_at": "2026-01-01T00:00:00Z"
     }
   },
+
   {
     "model": "shows.scheduleblock",
     "pk": 1,
-    "fields": {
-      "show": 1,
-      "day_of_week": 0,
-      "start_time": "06:00:00",
-      "end_time": "09:00:00",
-      "is_recurring": true,
-      "is_active": true,
-      "created_at": "2026-01-01T00:00:00Z",
-      "updated_at": "2026-01-01T00:00:00Z"
-    }
+    "fields": { "show": 1, "day_of_week": 0, "start_time": "06:00:00", "end_time": "09:00:00", "is_recurring": true, "is_active": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z" }
   },
   {
     "model": "shows.scheduleblock",
     "pk": 2,
-    "fields": {
-      "show": 1,
-      "day_of_week": 1,
-      "start_time": "06:00:00",
-      "end_time": "09:00:00",
-      "is_recurring": true,
-      "is_active": true,
-      "created_at": "2026-01-01T00:00:00Z",
-      "updated_at": "2026-01-01T00:00:00Z"
-    }
+    "fields": { "show": 1, "day_of_week": 1, "start_time": "06:00:00", "end_time": "09:00:00", "is_recurring": true, "is_active": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z" }
   },
   {
     "model": "shows.scheduleblock",
     "pk": 3,
-    "fields": {
-      "show": 1,
-      "day_of_week": 2,
-      "start_time": "06:00:00",
-      "end_time": "09:00:00",
-      "is_recurring": true,
-      "is_active": true,
-            "created_at": "2026-01-01T00:00:00Z",
-      "updated_at": "2026-01-01T00:00:00Z"
-    }
+    "fields": { "show": 1, "day_of_week": 2, "start_time": "06:00:00", "end_time": "09:00:00", "is_recurring": true, "is_active": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z" }
   },
   {
     "model": "shows.scheduleblock",
     "pk": 4,
-    "fields": {
-      "show": 1,
-      "day_of_week": 3,
-      "start_time": "06:00:00",
-      "end_time": "09:00:00",
-      "is_recurring": true,
-      "is_active": true,
-            "created_at": "2026-01-01T00:00:00Z",
-      "updated_at": "2026-01-01T00:00:00Z"
-    }
+    "fields": { "show": 1, "day_of_week": 3, "start_time": "06:00:00", "end_time": "09:00:00", "is_recurring": true, "is_active": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z" }
   },
   {
     "model": "shows.scheduleblock",
     "pk": 5,
-    "fields": {
-      "show": 1,
-      "day_of_week": 4,
-      "start_time": "06:00:00",
-      "end_time": "09:00:00",
-      "is_recurring": true,
-      "is_active": true,
-            "created_at": "2026-01-01T00:00:00Z",
-      "updated_at": "2026-01-01T00:00:00Z"
-    }
+    "fields": { "show": 1, "day_of_week": 4, "start_time": "06:00:00", "end_time": "09:00:00", "is_recurring": true, "is_active": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z" }
   },
   {
     "model": "shows.scheduleblock",
     "pk": 6,
-    "fields": {
-      "show": 2,
-      "day_of_week": 0,
-      "start_time": "18:00:00",
-      "end_time": "20:00:00",
-      "is_recurring": true,
-      "is_active": true,
-            "created_at": "2026-01-01T00:00:00Z",
-      "updated_at": "2026-01-01T00:00:00Z"
-    }
+    "fields": { "show": 2, "day_of_week": 0, "start_time": "18:00:00", "end_time": "20:00:00", "is_recurring": true, "is_active": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z" }
   },
   {
     "model": "shows.scheduleblock",
     "pk": 7,
-    "fields": {
-      "show": 2,
-      "day_of_week": 1,
-      "start_time": "18:00:00",
-      "end_time": "20:00:00",
-      "is_recurring": true,
-      "is_active": true,
-            "created_at": "2026-01-01T00:00:00Z",
-      "updated_at": "2026-01-01T00:00:00Z"
-    }
+    "fields": { "show": 2, "day_of_week": 1, "start_time": "18:00:00", "end_time": "20:00:00", "is_recurring": true, "is_active": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z" }
   },
   {
     "model": "shows.scheduleblock",
     "pk": 8,
-    "fields": {
-      "show": 2,
-      "day_of_week": 2,
-      "start_time": "18:00:00",
-      "end_time": "20:00:00",
-      "is_recurring": true,
-      "is_active": true,
-            "created_at": "2026-01-01T00:00:00Z",
-      "updated_at": "2026-01-01T00:00:00Z"
-    }
+    "fields": { "show": 2, "day_of_week": 2, "start_time": "18:00:00", "end_time": "20:00:00", "is_recurring": true, "is_active": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z" }
   },
   {
     "model": "shows.scheduleblock",
     "pk": 9,
-    "fields": {
-      "show": 3,
-      "day_of_week": 0,
-      "start_time": "14:00:00",
-      "end_time": "16:00:00",
-      "is_recurring": true,
-      "is_active": true,
-            "created_at": "2026-01-01T00:00:00Z",
-      "updated_at": "2026-01-01T00:00:00Z"
-    }
+    "fields": { "show": 3, "day_of_week": 0, "start_time": "14:00:00", "end_time": "16:00:00", "is_recurring": true, "is_active": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z" }
   },
   {
     "model": "shows.scheduleblock",
     "pk": 10,
-    "fields": {
-      "show": 3,
-      "day_of_week": 1,
-      "start_time": "14:00:00",
-      "end_time": "16:00:00",
-      "is_recurring": true,
-      "is_active": true,
-            "created_at": "2026-01-01T00:00:00Z",
-      "updated_at": "2026-01-01T00:00:00Z"
-    }
+    "fields": { "show": 3, "day_of_week": 1, "start_time": "14:00:00", "end_time": "16:00:00", "is_recurring": true, "is_active": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z" }
   },
   {
     "model": "shows.scheduleblock",
     "pk": 11,
-    "fields": {
-      "show": 4,
-      "day_of_week": 5,
-      "start_time": "16:00:00",
-      "end_time": "18:00:00",
-      "is_recurring": true,
-      "is_active": true,
-            "created_at": "2026-01-01T00:00:00Z",
-      "updated_at": "2026-01-01T00:00:00Z"
-    }
+    "fields": { "show": 4, "day_of_week": 5, "start_time": "16:00:00", "end_time": "18:00:00", "is_recurring": true, "is_active": true, "created_at": "2026-01-01T00:00:00Z", "updated_at": "2026-01-01T00:00:00Z" }
   },
+
   {
     "model": "podcasts.tag",
     "pk": 1,
-    "fields": {
-      "name": "Actualité",
-      "slug": "actualite"
-    }
+    "fields": { "name": "Actualité", "slug": "actualite" }
   },
   {
     "model": "podcasts.tag",
     "pk": 2,
-    "fields": {
-      "name": "Musique",
-      "slug": "musique"
-    }
+    "fields": { "name": "Musique", "slug": "musique" }
   },
   {
     "model": "podcasts.tag",
     "pk": 3,
-    "fields": {
-      "name": "Talk-Show",
-      "slug": "talk-show"
-    }
+    "fields": { "name": "Talk-Show", "slug": "talk-show" }
   },
   {
     "model": "podcasts.tag",
     "pk": 4,
-    "fields": {
-      "name": "Sport",
-      "slug": "sport"
-    }
+    "fields": { "name": "Sport", "slug": "sport" }
   },
+
   {
     "model": "podcasts.episode",
     "pk": 1,
     "fields": {
       "show": 1,
       "title": "Les nouvelles du lundi 10 février",
-      "slug": "matin-radyo-les-nouvelles-du-lundi-10-fevrier",
+      "slug": "matin-radyo-nouvelles-lundi-10-fevrier",
       "description": "Revue complète de l'actualité nationale et internationale. Au programme: économie, politique et faits divers.",
       "audio_url": "https://example.com/audio/episode1.mp3",
       "published_date": "2025-02-10T06:00:00Z",
       "is_published": true,
       "is_featured": true,
-      "meta_description": "Écoutez Matin Radyo du 10 février avec les dernières nouvelles d'Haïti et du monde.",
-            "created_at": "2026-01-01T00:00:00Z",
+      "meta_description": "Écoutez Matin Radyo du 10 février avec les dernières nouvelles d'Haïti.",
+      "created_at": "2026-01-01T00:00:00Z",
       "updated_at": "2026-01-01T00:00:00Z"
     }
   },
@@ -301,8 +257,8 @@
       "published_date": "2025-02-12T18:00:00Z",
       "is_published": true,
       "is_featured": true,
-      "meta_description": "Écoutez notre émission spéciale Carnaval avec le meilleur du Konpa haïtien.",
-            "created_at": "2026-01-01T00:00:00Z",
+      "meta_description": "Émission spéciale Carnaval avec le meilleur du Konpa haïtien.",
+      "created_at": "2026-01-01T00:00:00Z",
       "updated_at": "2026-01-01T00:00:00Z"
     }
   },
@@ -311,15 +267,15 @@
     "pk": 3,
     "fields": {
       "show": 3,
-      "title": "Débat: L'éducation en Haïti",
-      "slug": "pale-franchman-debat-leducation-en-haiti",
+      "title": "Débat sur l'éducation en Haïti",
+      "slug": "pale-franchman-debat-education-haiti",
       "description": "Discussion approfondie sur les défis du système éducatif haïtien. Avec la participation d'experts et d'auditeurs.",
       "audio_url": "https://example.com/audio/episode3.mp3",
       "published_date": "2025-02-11T14:00:00Z",
       "is_published": true,
       "is_featured": false,
-      "meta_description": "Débat sur l'éducation en Haïti avec des experts et la participation des auditeurs.",
-            "created_at": "2026-01-01T00:00:00Z",
+      "meta_description": "Débat sur l'éducation en Haïti avec des experts.",
+      "created_at": "2026-01-01T00:00:00Z",
       "updated_at": "2026-01-01T00:00:00Z"
     }
   },
@@ -329,13 +285,14 @@
     "fields": {
       "show": 1,
       "title": "Flash info du mardi 11 février",
-      "slug": "matin-radyo-flash-info-du-mardi-11-fevrier",
+      "slug": "matin-radyo-flash-info-mardi-11-fevrier",
       "description": "Votre revue matinale d'actualité avec Jean-Pierre Louis. Politique, économie, société et météo.",
       "audio_url": "https://example.com/audio/episode4.mp3",
       "published_date": "2025-02-11T06:00:00Z",
       "is_published": true,
       "is_featured": false,
-            "created_at": "2026-01-01T00:00:00Z",
+      "meta_description": "Flash info du mardi 11 février sur Matin Radyo.",
+      "created_at": "2026-01-01T00:00:00Z",
       "updated_at": "2026-01-01T00:00:00Z"
     }
   },
@@ -345,16 +302,18 @@
     "fields": {
       "show": 4,
       "title": "Résultats du championnat national",
-      "slug": "sport-chaud-resultats-du-championnat-national",
+      "slug": "sport-chaud-resultats-championnat-national",
       "description": "Tous les résultats de la journée du championnat national de football. Analyses et réactions.",
       "audio_url": "https://example.com/audio/episode5.mp3",
       "published_date": "2025-02-08T16:00:00Z",
       "is_published": true,
       "is_featured": false,
-            "created_at": "2026-01-01T00:00:00Z",
+      "meta_description": "Résultats du championnat national de football haïtien.",
+      "created_at": "2026-01-01T00:00:00Z",
       "updated_at": "2026-01-01T00:00:00Z"
     }
   },
+
   {
     "model": "live.onairstatus",
     "pk": 1,

@@ -28,6 +28,7 @@ def dashboard_required(view_func):
     return wrapper
 
 
+
 def station_manager_required(view_func):
     """
     Decorator to restrict access to station managers only.

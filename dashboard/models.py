@@ -5,15 +5,17 @@ from django.contrib.auth.models import User
 class UserProfile(models.Model):
     """Extended user profile for dashboard users"""
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='profile')
+
     role = models.CharField(
-        max_length=50,
-        choices=[
-            ('station_manager', 'Gestionnaire de station'),
-            ('content_editor', 'Éditeur de contenu'),
-        ],
-        default='station_manager',
-        verbose_name='Rôle'
-    )
+    max_length=50,
+    choices=[
+        ('none', 'Aucun accès'),  # ← rôle par défaut, aucun privilège
+        ('content_editor', 'Éditeur de contenu'),
+        ('station_manager', 'Gestionnaire de station'),
+    ],
+    default='none',  # ← plus de station_manager par défaut
+    verbose_name='Rôle'
+)
     phone = models.CharField(max_length=50, blank=True, verbose_name='Téléphone')
     avatar = models.ImageField(upload_to='avatars/', blank=True, null=True, verbose_name='Avatar')
     created_at = models.DateTimeField(auto_now_add=True)
@@ -30,6 +32,14 @@ class UserProfile(models.Model):
     def is_station_manager(self):
         """Check if user has station manager role"""
         return self.role == 'station_manager'
+
+    @property
+    def is_content_editor(self):
+        return self.role in ('content_editor', 'station_manager')
+
+    @property
+    def has_dashboard_access(self):
+        return self.role in ('content_editor', 'station_manager')
 
     @property
     def role_badge(self):

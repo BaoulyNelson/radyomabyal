@@ -4,12 +4,13 @@ from django.contrib.auth.models import User
 from .models import UserProfile
 
 
+
 @receiver(post_save, sender=User)
 def create_user_profile(sender, instance, created, **kwargs):
-    """Create UserProfile when a new User is created"""
+    """Crée un profil vide — le superuser assigne le rôle manuellement"""
     if created and not instance.is_superuser:
         UserProfile.objects.get_or_create(user=instance)
-
+        # Pas de rôle assigné → default='none' → 0 accès dashboard
 
 @receiver(post_save, sender=User)
 def save_user_profile(sender, instance, **kwargs):
