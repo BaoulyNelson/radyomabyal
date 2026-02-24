@@ -77,6 +77,8 @@ class FeaturedAnimateursListView(TemplateView):
         return context
     
 
+
+
 class ActualiteListView(ListView):
     model = Actualite
     template_name = 'core/actualite_list.html'
@@ -87,6 +89,7 @@ class ActualiteListView(ListView):
         return Actualite.objects.filter(
             statut='publie'
         ).select_related('auteur', 'emission').order_by('-date_publication')
+        
 
 
 class ActualiteDetailView(DetailView):

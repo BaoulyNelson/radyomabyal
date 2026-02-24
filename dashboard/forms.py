@@ -4,23 +4,30 @@ from core.models import StationSettings
 from shows.models import Show, ScheduleBlock
 from podcasts.models import Episode, Tag
 from live.models import OnAirStatus
+# Taille max image : 5 Mo
+MAX_IMAGE_SIZE = 5 * 1024 * 1024
 
+# Taille max vidéo locale : 200 Mo
+MAX_VIDEO_SIZE = 200 * 1024 * 1024
 
-class DashboardLoginForm(AuthenticationForm):
-    """Custom login form for dashboard"""
-    username = forms.CharField(
-        widget=forms.TextInput(attrs={
-            'class': 'form-control',
-            'placeholder': 'Nom d\'utilisateur',
-            'autofocus': True
-        })
-    )
-    password = forms.CharField(
-        widget=forms.PasswordInput(attrs={
-            'class': 'form-control',
-            'placeholder': 'Mot de passe'
-        })
-    )
+ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp']
+ALLOWED_VIDEO_TYPES = ['video/mp4', 'video/webm']
+
+# class DashboardLoginForm(AuthenticationForm):
+#     """Custom login form for dashboard"""
+#     username = forms.CharField(
+#         widget=forms.TextInput(attrs={
+#             'class': 'form-control',
+#             'placeholder': 'Nom d\'utilisateur',
+#             'autofocus': True
+#         })
+#     )
+#     password = forms.CharField(
+#         widget=forms.PasswordInput(attrs={
+#             'class': 'form-control',
+#             'placeholder': 'Mot de passe'
+#         })
+#     )
 
 
 class StationSettingsForm(forms.ModelForm):
@@ -216,7 +223,7 @@ from shows.models import Show
 class ActualiteForm(forms.ModelForm):
     class Meta:
         model = Actualite
-        fields = ['titre', 'contenu', 'image', 'statut', 'emission']
+        fields = ['titre', 'contenu', 'image',  'video_url', 'video_fichier', 'statut', 'emission']
         widgets = {
             'titre': forms.TextInput(attrs={
                 'class': 'form-control',
@@ -230,6 +237,14 @@ class ActualiteForm(forms.ModelForm):
             'image': forms.ClearableFileInput(attrs={
                 'class': 'form-control'
             }),
+              'video_url': forms.URLInput(attrs={
+                                 'class': 'form-control',
+                                 'placeholder': 'https://www.youtube.com/watch?v=…'
+                             }),
+            'video_fichier': forms.ClearableFileInput(attrs={
+                                 'class': 'form-control',
+                                 'accept': 'video/mp4,video/webm'
+                             }),
             'statut': forms.Select(attrs={
                 'class': 'form-select'
             }),
@@ -241,6 +256,8 @@ class ActualiteForm(forms.ModelForm):
             'titre': 'Titre',
             'contenu': 'Contenu',
             'image': 'Image de couverture',
+             'video_url':     'Lien YouTube (optionnel)',
+            'video_fichier': 'Vidéo locale (optionnel)',
             'statut': 'Statut',
             'emission': 'Émission liée (optionnel)',
         }
@@ -250,6 +267,47 @@ class ActualiteForm(forms.ModelForm):
         self.fields['emission'].queryset = Show.objects.filter(is_active=True).order_by('title')
         self.fields['emission'].empty_label = '— Aucune émission —'
         self.fields['emission'].required = False
+        
+        
+
+    # ── Validation image ─────────────────────────────────────────────────────
+    def clean_image(self):
+        image = self.cleaned_data.get('image')
+        if image and hasattr(image, 'size'):
+            if image.size > MAX_IMAGE_SIZE:
+                raise forms.ValidationError(
+                    f'L\'image est trop lourde ({image.size // 1024 // 1024} Mo). Maximum : 5 Mo.'
+                )
+            if hasattr(image, 'content_type') and image.content_type not in ALLOWED_IMAGE_TYPES:
+                raise forms.ValidationError(
+                    'Format d\'image non supporté. Utilisez JPG, PNG ou WebP.'
+                )
+        return image
+
+    # ── Validation vidéo locale ───────────────────────────────────────────────
+    def clean_video_fichier(self):
+        video = self.cleaned_data.get('video_fichier')
+        if video and hasattr(video, 'size'):
+            if video.size > MAX_VIDEO_SIZE:
+                raise forms.ValidationError(
+                    f'La vidéo est trop lourde ({video.size // 1024 // 1024} Mo). Maximum : 200 Mo.'
+                )
+            if hasattr(video, 'content_type') and video.content_type not in ALLOWED_VIDEO_TYPES:
+                raise forms.ValidationError(
+                    'Format vidéo non supporté. Utilisez MP4 ou WebM.'
+                )
+        return video
+
+    # ── Validation croisée : pas les deux sources vidéo en même temps ─────────
+    def clean(self):
+        cleaned = super().clean()
+        url     = cleaned.get('video_url')
+        fichier = cleaned.get('video_fichier')
+        if url and fichier:
+            raise forms.ValidationError(
+                'Choisissez soit un lien YouTube, soit une vidéo locale — pas les deux.'
+            )
+        return cleaned
 
 
 class ParrainForm(forms.ModelForm):

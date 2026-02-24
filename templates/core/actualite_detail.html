@@ -2,7 +2,48 @@
 {% load static %}
 
 {% block title %}{{ actualite.titre }} - {{ station.name }}{% endblock %}
+{% block meta_extra %}
+{# ── SEO / Open Graph dynamiques ───────────────────────────────────────── #}
+<meta name="description" content="{{ actualite.contenu|truncatewords:30|striptags }}">
 
+{# Open Graph #}
+<meta property="og:type"        content="article">
+<meta property="og:title"       content="{{ actualite.titre }}">
+<meta property="og:description" content="{{ actualite.contenu|truncatewords:30|striptags }}">
+{% if actualite.og_image %}
+<meta property="og:image"       content="{{ request.scheme }}://{{ request.get_host }}{{ actualite.og_image }}">
+{% endif %}
+<meta property="og:url"         content="{{ request.build_absolute_uri }}">
+<meta property="article:published_time" content="{{ actualite.date_publication|date:'c' }}">
+{% if actualite.auteur %}
+<meta property="article:author" content="{{ actualite.auteur.get_full_name|default:actualite.auteur.username }}">
+{% endif %}
+
+{# Twitter Cards #}
+<meta name="twitter:card"        content="summary_large_image">
+<meta name="twitter:title"       content="{{ actualite.titre }}">
+<meta name="twitter:description" content="{{ actualite.contenu|truncatewords:30|striptags }}">
+{% if actualite.og_image %}
+<meta name="twitter:image"       content="{{ request.scheme }}://{{ request.get_host }}{{ actualite.og_image }}">
+{% endif %}
+
+{# JSON-LD Article #}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "NewsArticle",
+  "headline": "{{ actualite.titre|escapejs }}",
+  "datePublished": "{{ actualite.date_publication|date:'c' }}",
+  "dateModified": "{{ actualite.date_modification|date:'c' }}"
+  {% if actualite.auteur %},
+  "author": {"@type":"Person","name":"{{ actualite.auteur.get_full_name|default:actualite.auteur.username|escapejs }}"}
+  {% endif %}
+  {% if actualite.og_image %},
+  "image": "{{ request.scheme }}://{{ request.get_host }}{{ actualite.og_image }}"
+  {% endif %}
+}
+</script>
+{% endblock %}
 {% block extra_css %}
 
 <style>
@@ -410,6 +451,29 @@
     </div>
   </div>
 
+  <!-- Métadonnées article -->
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    {% if actualite.emission %}
+      <span class="badge bg-warning text-dark">
+        <i class="bi bi-broadcast me-1"></i>{{ actualite.emission.title }}
+      </span>
+    {% endif %}
+    {% if actualite.has_youtube %}
+      <span class="badge" style="background:#FF0000;">
+        <i class="bi bi-youtube me-1"></i>Vidéo YouTube
+      </span>
+    {% elif actualite.video_fichier %}
+      <span class="badge bg-primary">
+        <i class="bi bi-play-circle me-1"></i>Vidéo
+      </span>
+    {% endif %}
+    {% if actualite.statut == 'brouillon' %}
+      <span class="badge bg-secondary">
+        <i class="bi bi-pencil me-1"></i>Brouillon
+      </span>
+    {% endif %}
+  </div>
+
   <!-- Magazine Layout -->
   <div class="mag-layout">
 
@@ -439,11 +503,81 @@
         {% endif %}
       </div>
 
-      <!-- Hero Image -->
-      {% if actualite.image %}
-      <img src="{{ actualite.image.url }}"
-           class="mag-hero-img"
-           alt="{{ actualite.titre }}">
+      <!-- Hero : image seule si pas de vidéo YouTube -->
+      {% if actualite.image and not actualite.has_youtube %}
+      <img
+        src="{{ actualite.image.url }}"
+        class="mag-hero-img"
+        alt="{{ actualite.titre }}"
+      >
+      {% endif %}
+
+      <!-- ══ Vidéo YouTube ══ -->
+<!-- ══ Vidéo YouTube ══ -->
+{% if actualite.has_youtube %}
+<div class="mag-video-wrap">
+
+  <!-- Tentative embed -->
+  <div class="ratio ratio-16x9" id="yt-embed-{{ actualite.pk }}">
+    <iframe
+      src="{{ actualite.youtube_embed_url }}"
+      title="{{ actualite.titre }}"
+      frameborder="0"
+      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+      allowfullscreen
+      loading="lazy"
+      onload="checkYoutubeEmbed(this, '{{ actualite.pk }}')"
+    ></iframe>
+  </div>
+
+  <!-- Fallback si Erreur 153 / embedding bloqué -->
+  <a id="yt-fallback-{{ actualite.pk }}"
+     href="{{ actualite.video_url }}"
+     target="_blank" rel="noopener noreferrer"
+     class="yt-fallback-card"
+     style="display:none;">
+    <img src="{{ actualite.youtube_thumbnail_url }}"
+         alt="{{ actualite.titre }}"
+         class="yt-fallback-thumb">
+    <div class="yt-fallback-info">
+      <span class="yt-fallback-badge">
+        <i class="bi bi-youtube"></i> Regarder sur YouTube
+      </span>
+      <span class="yt-fallback-title">{{ actualite.titre }}</span>
+      <small class="yt-fallback-note">
+        Cette vidéo ne peut pas être intégrée directement.
+      </small>
+    </div>
+  </a>
+        <!-- Si une image est aussi disponible, on l'affiche sous la vidéo -->
+        {% if actualite.image %}
+        <img
+          src="{{ actualite.image.url }}"
+          class="mag-hero-img"
+          alt="{{ actualite.titre }}"
+          style="margin-top: 1.25rem;"
+        >
+        {% endif %}
+        <p class="mag-video-caption">
+          <i class="bi bi-youtube me-1" style="color:#FF0000;"></i>
+          <a href="{{ actualite.video_url }}" target="_blank" rel="noopener noreferrer">
+            Regarder sur YouTube
+          </a>
+        </p>
+      </div>
+
+      <!-- ══ Vidéo locale ══ -->
+      {% elif actualite.video_fichier %}
+      <div class="mag-video-wrap">
+        <video
+          controls
+          class="mag-video-local"
+          preload="metadata"
+        >
+          <source src="{{ actualite.video_fichier.url }}" type="video/mp4">
+          Votre navigateur ne supporte pas la lecture vidéo.
+        </video>
+      </div>
       {% endif %}
 
       <!-- Body -->
@@ -502,25 +636,51 @@
         {% for related in related_actualites %}
         <a href="{% url 'core:actualite_detail' related.slug %}" class="mag-related-item">
 
-          <!-- Thumbnail -->
+          <!-- Thumbnail : image > thumbnail YouTube > placeholder vidéo > placeholder générique -->
           <div class="mag-related-thumb-wrap">
             {% if related.image %}
-            <img src="{{ related.image.url }}"
-                 class="mag-related-thumb"
-                 alt="{{ related.titre }}">
+              <img
+                src="{{ related.image.url }}"
+                class="mag-related-thumb"
+                alt="{{ related.titre }}"
+              >
+            {% elif related.has_youtube %}
+              <div class="mag-related-thumb-video">
+                <img
+                  src="{{ related.youtube_thumbnail_url }}"
+                  class="mag-related-thumb"
+                  alt="{{ related.titre }}"
+                >
+                <span class="mag-related-play-badge">
+                  <i class="bi bi-youtube" style="color:#FF0000;"></i>
+                </span>
+              </div>
+            {% elif related.video_fichier %}
+              <div class="mag-related-thumb-placeholder">
+                <i class="bi bi-play-circle"></i>
+              </div>
             {% else %}
-            <div class="mag-related-thumb-placeholder">
-              <i class="bi bi-newspaper"></i>
-            </div>
+              <div class="mag-related-thumb-placeholder">
+                <i class="bi bi-newspaper"></i>
+              </div>
             {% endif %}
           </div>
 
           <!-- Info -->
           <div class="mag-related-info">
             {% if related.emission %}
-            <span class="mag-related-cat">{{ related.emission.title }}</span>
+              <span class="mag-related-cat">{{ related.emission.title }}</span>
             {% else %}
-            <span class="mag-related-cat">Actualité</span>
+              <span class="mag-related-cat">Actualité</span>
+            {% endif %}
+            {% if related.has_youtube %}
+              <span class="mag-related-video-tag">
+                <i class="bi bi-youtube me-1" style="color:#FF0000;font-size:.65rem;"></i>YouTube
+              </span>
+            {% elif related.video_fichier %}
+              <span class="mag-related-video-tag">
+                <i class="bi bi-play-circle me-1" style="font-size:.65rem;"></i>Vidéo
+              </span>
             {% endif %}
             <span class="mag-related-title">{{ related.titre }}</span>
             <span class="mag-related-date">{{ related.date_publication|date:"d F Y" }}</span>
@@ -540,4 +700,58 @@
   </div><!-- /.mag-layout -->
 
 </div><!-- /.mag-page -->
+
+<style>
+  /* ── Vidéo ────────────────────────────────────────────── */
+  .mag-video-wrap {
+    margin: 1.5rem 0 2rem;
+  }
+  .mag-video-wrap .ratio {
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,.12);
+  }
+  .mag-video-local {
+    width: 100%;
+    max-height: 460px;
+    border-radius: 8px;
+    background: #000;
+    box-shadow: 0 4px 20px rgba(0,0,0,.12);
+  }
+  .mag-video-caption {
+    font-family: var(--sans);
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-top: .6rem;
+    margin-bottom: 0;
+  }
+  .mag-video-caption a {
+    color: var(--ink-muted);
+    text-decoration: underline;
+  }
+
+  /* ── Sidebar thumbnail vidéo ──────────────────────────── */
+  .mag-related-thumb-video {
+    position: relative;
+    width: 100%;
+    height: 100%;
+  }
+  .mag-related-play-badge {
+    position: absolute;
+    bottom: 4px;
+    right: 4px;
+    background: rgba(255,255,255,.9);
+    border-radius: 4px;
+    padding: 2px 5px;
+    line-height: 1;
+    font-size: .7rem;
+  }
+  .mag-related-video-tag {
+    font-family: var(--sans);
+    font-size: 10px;
+    color: var(--ink-muted);
+    display: block;
+    margin-bottom: 2px;
+  }
+</style>
 {% endblock %}

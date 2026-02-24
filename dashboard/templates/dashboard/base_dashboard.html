@@ -212,97 +212,101 @@ body {
     <!-- Overlay for mobile -->
     <div class="sidebar-overlay" id="sidebarOverlay"></div>
 
-    <!-- Sidebar -->
-    <div class="dashboard-sidebar" id="sidebar">
-        <div class="sidebar-brand">
-            <div>
-                <h4>{{ station_settings.name }}</h4>
-                <small>Panneau de gestion 99.5</small>
-            </div>
-            <button type="button" class="btn-close btn-close-white d-lg-none" id="closeSidebar"></button>
+<div class="dashboard-sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div>
+            <h4>{{ station_settings.name }}</h4>
+            <small>Panneau de gestion 99.5</small>
         </div>
-        
-        <ul class="sidebar-nav nav flex-column">
-            <li class="nav-item">
-                <a class="nav-link {% if request.resolver_match.url_name == 'index' %}active{% endif %}" href="{% url 'dashboard:index' %}">
-                    <i class="bi bi-speedometer2"></i> <span>Tableau de bord</span>
-                </a>
-            </li>
-            
-            <li class="nav-item">
-                <a class="nav-link {% if 'station' in request.path %}active{% endif %}" href="{% url 'dashboard:station_settings' %}">
-                    <i class="bi bi-gear"></i> <span>Configuration</span>
-                </a>
-            </li>
-            
-            <li class="nav-item">
-                <a class="nav-link {% if 'shows' in request.path %}active{% endif %}" href="{% url 'dashboard:shows_list' %}">
-                    <i class="bi bi-mic"></i> <span>Émissions</span>
-                </a>
-            </li>
-            <li class="nav-item">
-                <a class="nav-link {% if 'animateurs' in request.path %}active{% endif %}" href="{% url 'dashboard:animateurs_list' %}">
-                    <i class="bi bi-people-fill"></i> <span>Animateurs</span>
-                </a>
-            </li>
-            
-            <li class="nav-item">
-                <a class="nav-link {% if 'schedule' in request.path %}active{% endif %}" href="{% url 'dashboard:schedule_list' %}">
-                    <i class="bi bi-calendar-week"></i> <span>Programmation</span>
-                </a>
-            </li>
-            
-            <li class="nav-item">
-                <a class="nav-link {% if 'episodes' in request.path %}active{% endif %}" href="{% url 'dashboard:episodes_list' %}">
-                    <i class="bi bi-headphones"></i> <span>Épisodes</span>
-                </a>
-            </li>
-            
-            <li class="nav-item">
-                <a class="nav-link {% if 'tags' in request.path %}active{% endif %}" href="{% url 'dashboard:tags_list' %}">
-                    <i class="bi bi-tags"></i> <span>Tags</span>
-                </a>
-            </li>
-            <!-- Actualités -->
-                <li class="nav-item">
-                    <a class="nav-link {% if 'actualites' in request.path %}active{% endif %}" href="{% url 'dashboard:actualites_list' %}">
-                        <i class="bi bi-newspaper"></i> <span>Actualités</span>
-                    </a>
-                </li>
+        <button type="button" class="btn-close btn-close-white d-lg-none" id="closeSidebar"></button>
+    </div>
 
-        <!-- Parrains -->
+    <ul class="sidebar-nav nav flex-column">
+        {% with role=request.user.profile.role %}
+
+        <!-- Tableau de bord : tous -->
+        <li class="nav-item">
+            <a class="nav-link {% if request.resolver_match.url_name == 'index' %}active{% endif %}" href="{% url 'dashboard:index' %}">
+                <i class="bi bi-speedometer2"></i> <span>Tableau de bord</span>
+            </a>
+        </li>
+
+        <!-- Actualités : tous les rôles -->
+        <li class="nav-item">
+            <a class="nav-link {% if 'actualites' in request.path %}active{% endif %}" href="{% url 'dashboard:actualites_list' %}">
+                <i class="bi bi-newspaper"></i> <span>Actualités</span>
+            </a>
+        </li>
+
+        <!-- Épisodes + Tags : content_editor et station_manager -->
+        {% if request.user.is_superuser or role == 'station_manager' or role == 'content_editor' %}
+        <li class="nav-item">
+            <a class="nav-link {% if 'episodes' in request.path %}active{% endif %}" href="{% url 'dashboard:episodes_list' %}">
+                <i class="bi bi-headphones"></i> <span>Épisodes</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if 'tags' in request.path %}active{% endif %}" href="{% url 'dashboard:tags_list' %}">
+                <i class="bi bi-tags"></i> <span>Tags</span>
+            </a>
+        </li>
+        {% endif %}
+
+        <!-- Gestion complète : station_manager uniquement -->
+        {% if request.user.is_superuser or role == 'station_manager' %}
+        <li class="nav-item">
+            <a class="nav-link {% if 'shows' in request.path %}active{% endif %}" href="{% url 'dashboard:shows_list' %}">
+                <i class="bi bi-mic"></i> <span>Émissions</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if 'animateurs' in request.path %}active{% endif %}" href="{% url 'dashboard:animateurs_list' %}">
+                <i class="bi bi-people-fill"></i> <span>Animateurs</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if 'schedule' in request.path %}active{% endif %}" href="{% url 'dashboard:schedule_list' %}">
+                <i class="bi bi-calendar-week"></i> <span>Programmation</span>
+            </a>
+        </li>
         <li class="nav-item">
             <a class="nav-link {% if 'parrains' in request.path %}active{% endif %}" href="{% url 'dashboard:parrains_list' %}">
                 <i class="bi bi-award"></i> <span>Parrains</span>
             </a>
         </li>
-            <li class="nav-item">
-                <a class="nav-link {% if 'messages' in request.path %}active{% endif %}" href="{% url 'dashboard:messages_list' %}">
-                    <i class="bi bi-envelope"></i> <span>Messages</span>
-                </a>
-            </li>
-            
-            <li class="nav-item">
-                <a class="nav-link {% if 'onair' in request.path %}active{% endif %}" href="{% url 'dashboard:onair_status' %}">
-                    <i class="bi bi-broadcast"></i> <span>Statut Antenne</span>
-                </a>
-            </li>
-            
-            <hr style="border-color: rgba(255,255,255,0.1); margin: 1rem 0.75rem;">
-            
-            <li class="nav-item">
-                <a class="nav-link" href="{% url 'core:home' %}" target="_blank">
-                    <i class="bi bi-box-arrow-up-right"></i> <span>Voir le site</span>
-                </a>
-            </li>
-            
-            <li class="nav-item">
-                <a class="nav-link text-danger" href="{% url 'registration:logout_confirm' %}">
-                    <i class="bi bi-box-arrow-right"></i> <span>Déconnexion</span>
-                </a>
-            </li>
-        </ul>
-    </div>
+        <li class="nav-item">
+            <a class="nav-link {% if 'messages' in request.path %}active{% endif %}" href="{% url 'dashboard:messages_list' %}">
+                <i class="bi bi-envelope"></i> <span>Messages</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if 'onair' in request.path %}active{% endif %}" href="{% url 'dashboard:onair_status' %}">
+                <i class="bi bi-broadcast"></i> <span>Statut Antenne</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link {% if 'station' in request.path %}active{% endif %}" href="{% url 'dashboard:station_settings' %}">
+                <i class="bi bi-gear"></i> <span>Configuration</span>
+            </a>
+        </li>
+        {% endif %}
+
+        <hr style="border-color: rgba(255,255,255,0.1); margin: 1rem 0.75rem;">
+
+        <li class="nav-item">
+            <a class="nav-link" href="{% url 'core:home' %}" target="_blank">
+                <i class="bi bi-box-arrow-up-right"></i> <span>Voir le site</span>
+            </a>
+        </li>
+        <li class="nav-item">
+            <a class="nav-link text-danger" href="{% url 'registration:logout_confirm' %}">
+                <i class="bi bi-box-arrow-right"></i> <span>Déconnexion</span>
+            </a>
+        </li>
+
+        {% endwith %}
+    </ul>
+</div>
     
     <!-- Main Content -->
     <div class="dashboard-main">
@@ -314,38 +318,38 @@ body {
             
             <div class="d-flex justify-content-between align-items-center w-100">
                 <h5 class="mb-0 text-truncate">{% block page_title %}Dashboard{% endblock %}</h5>
-                
-<div class="dropdown">
-    <button class="btn btn-link text-dark text-decoration-none dropdown-toggle p-0"
-            type="button" data-bs-toggle="dropdown">
-        <i class="bi bi-person-circle fs-5"></i>
-        <span class="d-none d-sm-inline ms-1">{{ user.username }}</span>
-    </button>
+                            
+            <div class="dropdown">
+                <button class="btn btn-link text-dark text-decoration-none dropdown-toggle p-0"
+                        type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-person-circle fs-5"></i>
+                    <span class="d-none d-sm-inline ms-1">{{ user.username }}</span>
+                </button>
 
-    <ul class="dropdown-menu dropdown-menu-end">
-        <li>
-            <a class="dropdown-item" href="{% url 'core:home' %}" target="_blank">
-                <i class="bi bi-box-arrow-up-right me-2"></i>Voir le site
-            </a>
-        </li>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                        <a class="dropdown-item" href="{% url 'core:home' %}" target="_blank">
+                            <i class="bi bi-box-arrow-up-right me-2"></i>Voir le site
+                        </a>
+                    </li>
 
-        <li><hr class="dropdown-divider"></li>
+                    <li><hr class="dropdown-divider"></li>
 
-        <li>
-            <a class="dropdown-item" href="{% url 'registration:profile' %}">
-                <i class="bi bi-person me-2"></i>Profil
-            </a>
-        </li>
+                    <li>
+                        <a class="dropdown-item" href="{% url 'registration:profile' %}">
+                            <i class="bi bi-person me-2"></i>Profil
+                        </a>
+                    </li>
 
-        <li><hr class="dropdown-divider"></li>
+                    <li><hr class="dropdown-divider"></li>
 
-        <li>
-            <a class="dropdown-item text-danger" href="{% url 'registration:logout_confirm' %}">
-                <i class="bi bi-box-arrow-right me-2"></i>Déconnexion
-            </a>
-        </li>
-    </ul>
-</div>
+                    <li>
+                        <a class="dropdown-item text-danger" href="{% url 'registration:logout_confirm' %}">
+                            <i class="bi bi-box-arrow-right me-2"></i>Déconnexion
+                        </a>
+                    </li>
+                </ul>
+            </div>
             </div>
         </header>
         
@@ -471,6 +475,10 @@ document.addEventListener('DOMContentLoaded', function() {
 .alert {
     position: relative;
     overflow: hidden;
+}
+.fade-out {
+    opacity: 0;
+    transition: opacity 0.5s ease;
 }
 
 </style>

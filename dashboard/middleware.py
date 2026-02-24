@@ -28,7 +28,7 @@ class RestrictAdminMiddleware:
             
             # Redirect unauthenticated users to dashboard login
             messages.info(request, 'Veuillez vous connecter avec vos identifiants.')
-            return redirect('registration:login')
+            return redirect('registration:auth')
         
         response = self.get_response(request)
         return response

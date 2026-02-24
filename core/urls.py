@@ -14,3 +14,6 @@ urlpatterns = [
     path('actualites/<slug:slug>/', views.ActualiteDetailView.as_view(), name='actualite_detail'),
     path('animateurs/', views.FeaturedAnimateursListView.as_view(), name='featured_animateurs'),
 ]
+
+
+

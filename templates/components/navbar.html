@@ -96,6 +96,10 @@
                                         <span style="font-size:.65rem; background:#6c757d; color:#fff; padding:.1rem .35rem; border-radius:2px; margin-left:.3rem; font-weight:700;">
                                             EDITOR
                                         </span>
+                                    {% elif user.profile.role == 'journaliste' %}
+                                        <span style="font-size:.65rem; background:#fd7e14; color:#fff; padding:.1rem .35rem; border-radius:2px; margin-left:.3rem; font-weight:700;">
+                                            JOURNALISTE
+                                        </span>
                                     {% endif %}
 
                                 </span>
@@ -116,7 +120,7 @@
                     </li>
                     {% endif %}
 
-                        {% if user.is_superuser or user.profile.role == 'station_manager' or user.profile.role == 'content_editor' %}
+                        {% if user.is_superuser or user.profile.role == 'station_manager' or user.profile.role == 'content_editor' or user.profile.role == 'journaliste' %}
                             <a class="dropdown-item bg-primary text-white" href="{% url 'dashboard:index' %}">
                             <i class="bi bi-speedometer2 me-2"></i>Dashboard
                             </a>
@@ -143,12 +147,6 @@
                 {% endif %}
                 <!-- === FIN AUTH === -->
 
-                <!-- Bouton Écouter -->
-                {% comment %} <li class="nav-item ms-lg-2">
-                    <a href="{% url 'live:live' %}" class="btn btn-primary btn-sm">
-                        <i class="bi bi-play-circle"></i> Écouter
-                    </a>
-                </li> {% endcomment %}
             </ul>
         </div>
     </div>

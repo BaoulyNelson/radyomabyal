@@ -1,7 +1,10 @@
 from django.contrib import admin
 from django.utils.html import format_html
 from .models import UserProfile, DashboardLog
-
+from django.contrib import admin, messages
+from django.contrib.auth.models import User
+from django.contrib.auth.admin import UserAdmin
+from .models import UserProfile
 
 @admin.register(UserProfile)
 class UserProfileAdmin(admin.ModelAdmin):
@@ -21,7 +24,7 @@ class UserProfileAdmin(admin.ModelAdmin):
     )
     
 
-    
+
     def role_badge(self, obj):
         if obj.role == 'station_manager':
             return format_html(
@@ -32,6 +35,12 @@ class UserProfileAdmin(admin.ModelAdmin):
             return format_html(
                 '<span style="background:#17a2b8;color:white;padding:3px 10px;'
                 'border-radius:3px;font-size:11px;">ÉDITEUR</span>'
+            )
+
+        elif obj.role == 'journaliste':
+            return format_html(
+                '<span style="background:#fd7e14;color:white;padding:3px 10px;'
+                'border-radius:3px;font-size:11px;">JOURNALISTE</span>'
             )
         else:
             return format_html(
@@ -57,11 +66,7 @@ class DashboardLogAdmin(admin.ModelAdmin):
         """Logs cannot be modified"""
         return False
     
-    
-from django.contrib import admin, messages
-from django.contrib.auth.models import User
-from django.contrib.auth.admin import UserAdmin
-from .models import UserProfile
+
 
 # ── Actions groupées ──────────────────────────────────────────
 
@@ -86,7 +91,15 @@ def assigner_role_editeur(modeladmin, request, queryset):
 
 assigner_role_editeur.short_description = '✏️ Assigner le rôle Éditeur'
 
+def assigner_role_journaliste(modeladmin, request, queryset):
+    for user in queryset:
+        if not user.is_superuser:
+            profile, _ = UserProfile.objects.get_or_create(user=user)
+            profile.role = 'journaliste'
+            profile.save()
+    messages.success(request, f'Rôle Journaliste assigné à {queryset.count()} utilisateur(s).')
 
+assigner_role_journaliste.short_description = '📰 Assigner le rôle Journaliste'
 def retirer_acces_dashboard(modeladmin, request, queryset):
     for user in queryset:
         if not user.is_superuser:
@@ -109,7 +122,7 @@ class UserProfileInline(admin.StackedInline):
 
 class CustomUserAdmin(UserAdmin):
     inlines = (UserProfileInline,)
-    actions = [assigner_role_manager, assigner_role_editeur, retirer_acces_dashboard]
+    actions = [assigner_role_manager, assigner_role_editeur,assigner_role_journaliste, retirer_acces_dashboard]
     list_display = ('username', 'email', 'first_name', 'last_name', 'get_role', 'is_staff')
 
     def get_role(self, obj):
@@ -123,11 +136,13 @@ class CustomUserAdmin(UserAdmin):
             colors = {
                 'station_manager': '#28a745',
                 'content_editor': '#17a2b8',
+                 'journaliste': '#fd7e14',  # ← ajouter
                 'none': '#6c757d',
             }
             labels = {
                 'station_manager': 'MANAGER',
                 'content_editor': 'ÉDITEUR',
+                'journaliste': 'JOURNALISTE',  # ← ajouter
                 'none': 'AUCUN ACCÈS',
             }
             return format_html(

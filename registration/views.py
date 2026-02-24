@@ -13,6 +13,8 @@ from django.core.mail import send_mail
 from django.conf import settings
 from django.template.loader import render_to_string
 
+from dashboard.models import UserProfile
+
 from .forms import (
     RegisterForm, LoginForm,
     PasswordResetRequestForm, SetNewPasswordForm,
@@ -38,6 +40,8 @@ def auth_view(request):
         register_form = RegisterForm(request.POST)
         if register_form.is_valid():
             user = register_form.save()
+            UserProfile.objects.get_or_create(user=user)  # ← ajouter ici
+
             login(request, user)
             messages.success(request, f"Bienvenue {user.get_full_name() or user.username} ! Votre compte a été créé.")
 

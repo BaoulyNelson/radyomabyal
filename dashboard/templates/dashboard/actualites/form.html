@@ -2,17 +2,12 @@
 {% block content %}
 <div class="dashboard-page">
   <!-- Header -->
-  <div
-    class="page-header d-flex align-items-center justify-content-between mb-4"
-  >
+  <div class="page-header d-flex align-items-center justify-content-between mb-4">
     <div>
       <nav aria-label="breadcrumb">
         <ol class="breadcrumb mb-1">
           <li class="breadcrumb-item">
-            <a
-              href="{% url 'dashboard:actualites_list' %}"
-              class="text-muted text-decoration-none"
-            >
+            <a href="{% url 'dashboard:actualites_list' %}" class="text-muted text-decoration-none">
               <i class="bi bi-newspaper me-1"></i>Actualités
             </a>
           </li>
@@ -21,10 +16,7 @@
       </nav>
       <h1 class="page-title mb-0">{{ title }}</h1>
     </div>
-    <a
-      href="{% url 'dashboard:actualites_list' %}"
-      class="btn btn-outline-secondary"
-    >
+    <a href="{% url 'dashboard:actualites_list' %}" class="btn btn-outline-secondary">
       <i class="bi bi-arrow-left me-2"></i>Retour
     </a>
   </div>
@@ -32,8 +24,12 @@
   <form method="post" enctype="multipart/form-data" novalidate>
     {% csrf_token %}
     <div class="row g-4">
-      <!-- Colonne principale -->
+
+      <!-- ═══════════════════════════════════════════
+           Colonne principale
+      ════════════════════════════════════════════ -->
       <div class="col-lg-8">
+
         <!-- Contenu -->
         <div class="card border-0 shadow-sm mb-4">
           <div class="card-header bg-transparent border-bottom py-3">
@@ -44,26 +40,22 @@
           <div class="card-body p-4">
             <div class="mb-3">
               <label class="form-label fw-medium">{{ form.titre.label }}</label>
-              {{ form.titre }} {% if form.titre.errors %}
-              <div class="text-danger small mt-1">
-                {{ form.titre.errors.0 }}
-              </div>
+              {{ form.titre }}
+              {% if form.titre.errors %}
+                <div class="text-danger small mt-1">{{ form.titre.errors.0 }}</div>
               {% endif %}
             </div>
             <div>
-              <label class="form-label fw-medium"
-                >{{ form.contenu.label }}</label
-              >
-              {{ form.contenu }} {% if form.contenu.errors %}
-              <div class="text-danger small mt-1">
-                {{ form.contenu.errors.0 }}
-              </div>
+              <label class="form-label fw-medium">{{ form.contenu.label }}</label>
+              {{ form.contenu }}
+              {% if form.contenu.errors %}
+                <div class="text-danger small mt-1">{{ form.contenu.errors.0 }}</div>
               {% endif %}
             </div>
           </div>
         </div>
 
-        <!-- Image -->
+        <!-- Image de couverture -->
         <div class="card border-0 shadow-sm mb-4">
           <div class="card-header bg-transparent border-bottom py-3">
             <h5 class="mb-0 fw-semibold">
@@ -72,40 +64,125 @@
           </div>
           <div class="card-body p-4">
             {% if actualite and actualite.image %}
-            <div class="mb-3">
-              <img
-                src="{{ actualite.image.url }}"
-                alt="{{ actualite.titre }}"
-                class="img-fluid rounded shadow-sm"
-                style="max-height: 200px; object-fit: cover"
-                id="image-preview"
-              />
-            </div>
+              <div class="mb-3">
+                <img
+                  src="{{ actualite.image.url }}"
+                  alt="{{ actualite.titre }}"
+                  class="img-fluid rounded shadow-sm"
+                  style="max-height: 200px; object-fit: cover;"
+                  id="image-preview"
+                />
+              </div>
             {% else %}
-            <div
-              class="image-preview-placeholder mb-3 d-none"
-              id="image-preview-wrapper"
-            >
-              <img
-                src="#"
-                alt="Preview"
-                class="img-fluid rounded shadow-sm"
-                style="max-height: 200px; object-fit: cover"
-                id="image-preview"
-              />
-            </div>
-            {% endif %} {{ form.image }} {% if form.image.errors %}
-            <div class="text-danger small mt-1">{{ form.image.errors.0 }}</div>
+              <div class="mb-3 d-none" id="image-preview-wrapper">
+                <img
+                  src="#"
+                  alt="Preview"
+                  class="img-fluid rounded shadow-sm"
+                  style="max-height: 200px; object-fit: cover;"
+                  id="image-preview"
+                />
+              </div>
+            {% endif %}
+            {{ form.image }}
+            {% if form.image.errors %}
+              <div class="text-danger small mt-1">{{ form.image.errors.0 }}</div>
             {% endif %}
             <p class="text-muted small mt-2 mb-0">
-              Formats acceptés : JPG, PNG, WebP.
+              Formats acceptés : JPG, PNG, WebP. Taille max : 5 Mo.
             </p>
           </div>
         </div>
+
+        <!-- Vidéo -->
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-header bg-transparent border-bottom py-3">
+            <h5 class="mb-0 fw-semibold">
+              <i class="bi bi-play-circle me-2 text-primary"></i>Vidéo
+            </h5>
+          </div>
+          <div class="card-body p-4">
+
+            <!-- Erreur croisée (validation clean()) -->
+            {% if form.non_field_errors %}
+              <div class="alert alert-danger py-2 small">
+                <i class="bi bi-exclamation-triangle me-1"></i>
+                {{ form.non_field_errors.0 }}
+              </div>
+            {% endif %}
+
+            <!-- YouTube -->
+            <div class="mb-4">
+              <label class="form-label fw-medium">{{ form.video_url.label }}</label>
+              {{ form.video_url }}
+              {% if form.video_url.errors %}
+                <div class="text-danger small mt-1">{{ form.video_url.errors.0 }}</div>
+              {% endif %}
+              <p class="text-muted small mt-2 mb-0">
+                <i class="bi bi-youtube me-1 text-danger"></i>
+                Ex : https://www.youtube.com/watch?v=XXXXXXXXXXX
+              </p>
+
+              {% if actualite and actualite.has_youtube %}
+                <div class="ratio ratio-16x9 mt-3 rounded overflow-hidden shadow-sm" id="youtube-preview-wrapper">
+                  <iframe src="{{ actualite.youtube_embed_url }}" allowfullscreen class="rounded" id="youtube-preview"></iframe>
+                </div>
+              {% else %}
+                <div class="ratio ratio-16x9 mt-3 rounded overflow-hidden shadow-sm d-none" id="youtube-preview-wrapper">
+                  <iframe src="" allowfullscreen class="rounded" id="youtube-preview"></iframe>
+                </div>
+              {% endif %}
+            </div>
+
+            <hr class="text-muted">
+
+            <!-- Vidéo locale -->
+            <div>
+              <label class="form-label fw-medium">{{ form.video_fichier.label }}</label>
+              {{ form.video_fichier }}
+              {% if form.video_fichier.errors %}
+                <div class="text-danger small mt-1">{{ form.video_fichier.errors.0 }}</div>
+              {% endif %}
+
+              {% if actualite and actualite.video_fichier %}
+                <div class="mt-3" id="video-local-preview-wrapper">
+                  <video
+                    controls
+                    class="w-100 rounded shadow-sm"
+                    style="max-height: 250px;"
+                    id="video-local-preview"
+                  >
+                    <source src="{{ actualite.video_fichier.url }}" id="video-local-source">
+                  </video>
+                </div>
+              {% else %}
+                <div class="mt-3 d-none" id="video-local-preview-wrapper">
+                  <video
+                    controls
+                    class="w-100 rounded shadow-sm"
+                    style="max-height: 250px;"
+                    id="video-local-preview"
+                  >
+                    <source src="" id="video-local-source">
+                  </video>
+                </div>
+              {% endif %}
+
+              <p class="text-muted small mt-2 mb-0">
+                Formats acceptés : MP4, WebM. Taille max : 200 Mo.
+              </p>
+            </div>
+
+          </div>
+        </div>
+
       </div>
 
-      <!-- Colonne latérale -->
+      <!-- ═══════════════════════════════════════════
+           Colonne latérale
+      ════════════════════════════════════════════ -->
       <div class="col-lg-4">
+
         <!-- Publication -->
         <div class="card border-0 shadow-sm mb-4">
           <div class="card-header bg-transparent border-bottom py-3">
@@ -115,14 +192,14 @@
           </div>
           <div class="card-body p-4">
             <label class="form-label fw-medium">{{ form.statut.label }}</label>
-            {{ form.statut }} {% if form.statut.errors %}
-            <div class="text-danger small mt-1">{{ form.statut.errors.0 }}</div>
+            {{ form.statut }}
+            {% if form.statut.errors %}
+              <div class="text-danger small mt-1">{{ form.statut.errors.0 }}</div>
             {% endif %}
             <div class="mt-3 p-3 rounded status-info">
               <p class="small text-muted mb-0">
                 <i class="bi bi-info-circle me-1"></i>
-                <strong>Brouillon</strong> : visible uniquement dans le
-                dashboard.<br />
+                <strong>Brouillon</strong> : visible uniquement dans le dashboard.<br>
                 <strong>Publié</strong> : visible sur le site public.
               </p>
             </div>
@@ -137,13 +214,10 @@
             </h5>
           </div>
           <div class="card-body p-4">
-            <label class="form-label fw-medium"
-              >{{ form.emission.label }}</label
-            >
-            {{ form.emission }} {% if form.emission.errors %}
-            <div class="text-danger small mt-1">
-              {{ form.emission.errors.0 }}
-            </div>
+            <label class="form-label fw-medium">{{ form.emission.label }}</label>
+            {{ form.emission }}
+            {% if form.emission.errors %}
+              <div class="text-danger small mt-1">{{ form.emission.errors.0 }}</div>
             {% endif %}
             <p class="text-muted small mt-2 mb-0">
               Associez cette actualité à une émission si pertinent.
@@ -151,46 +225,90 @@
           </div>
         </div>
 
+        <!-- Indicateur source vidéo active -->
+        {% if actualite and actualite.has_video %}
+        <div class="card border-0 shadow-sm mb-4">
+          <div class="card-body p-3">
+            <p class="small fw-semibold mb-2">
+              <i class="bi bi-camera-video me-1 text-primary"></i>Source vidéo active
+            </p>
+            {% if actualite.has_youtube %}
+              <span class="badge bg-danger-subtle text-danger border border-danger-subtle">
+                <i class="bi bi-youtube me-1"></i>YouTube
+              </span>
+            {% else %}
+              <span class="badge bg-primary-subtle text-primary border border-primary-subtle">
+                <i class="bi bi-file-earmark-play me-1"></i>Fichier local
+              </span>
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
+
         <!-- Boutons -->
         <div class="d-grid gap-2">
           <button type="submit" class="btn btn-primary btn-lg">
             <i class="bi bi-check-lg me-2"></i>{{ action }} l'actualité
           </button>
           {% if actualite and actualite.statut == 'publie' %}
-          <a
-            href="{{ actualite.get_absolute_url }}"
-            target="_blank"
-            class="btn btn-outline-secondary"
-          >
-            <i class="bi bi-eye me-2"></i>Voir sur le site
-          </a>
+            <a href="{{ actualite.get_absolute_url }}" target="_blank" class="btn btn-outline-secondary">
+              <i class="bi bi-eye me-2"></i>Voir sur le site
+            </a>
           {% endif %}
-          <a
-            href="{% url 'dashboard:actualites_list' %}"
-            class="btn btn-outline-secondary"
-          >
+          <a href="{% url 'dashboard:actualites_list' %}" class="btn btn-outline-secondary">
             Annuler
           </a>
         </div>
+
       </div>
     </div>
   </form>
 </div>
 
 <script>
-  document
-    .querySelector('input[type="file"]')
-    ?.addEventListener("change", function (e) {
+  // ── Prévisualisation image ───────────────────────────────────────────────
+  document.querySelector('input[name="image"]')
+    ?.addEventListener('change', function (e) {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = function (ev) {
-        const preview = document.getElementById("image-preview");
-        const wrapper = document.getElementById("image-preview-wrapper");
+        const preview = document.getElementById('image-preview');
+        const wrapper = document.getElementById('image-preview-wrapper');
         if (preview) preview.src = ev.target.result;
-        if (wrapper) wrapper.classList.remove("d-none");
+        if (wrapper) wrapper.classList.remove('d-none');
       };
       reader.readAsDataURL(file);
+    });
+
+  // ── Prévisualisation YouTube en temps réel ───────────────────────────────
+  document.querySelector('input[name="video_url"]')
+    ?.addEventListener('input', function () {
+      const val     = this.value.trim();
+      const match   = val.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
+      const wrapper = document.getElementById('youtube-preview-wrapper');
+      const iframe  = document.getElementById('youtube-preview');
+      if (match && wrapper && iframe) {
+        iframe.src = `https://www.youtube.com/embed/${match[1]}?rel=0&modestbranding=1`;
+        wrapper.classList.remove('d-none');
+      } else if (wrapper) {
+        wrapper.classList.add('d-none');
+        if (iframe) iframe.src = '';
+      }
+    });
+
+  // ── Prévisualisation vidéo locale ────────────────────────────────────────
+  document.querySelector('input[name="video_fichier"]')
+    ?.addEventListener('change', function (e) {
+      const file    = e.target.files[0];
+      if (!file) return;
+      const url     = URL.createObjectURL(file);
+      const wrapper = document.getElementById('video-local-preview-wrapper');
+      const video   = document.getElementById('video-local-preview');
+      const source  = document.getElementById('video-local-source');
+      if (source) source.src = url;
+      if (video)  video.load();
+      if (wrapper) wrapper.classList.remove('d-none');
     });
 </script>
 

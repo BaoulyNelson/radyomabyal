@@ -56,3 +56,9 @@ Message reçu le {contact_message.created_at.strftime('%d/%m/%Y à %H:%M')}
             'Une erreur s\'est produite. Veuillez vérifier les informations saisies.'
         )
         return super().form_invalid(form)
+    
+    
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context['whatsapp_number'] = settings.WHATSAPP_NUMBER
+        return context

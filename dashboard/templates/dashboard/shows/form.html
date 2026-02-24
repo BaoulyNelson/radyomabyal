@@ -413,23 +413,67 @@
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <div class="mb-3">
-                    <label class="form-label">Prénom *</label>
-                    <input type="text" id="new-prenom" class="form-control" required>
+                <div class="row g-3">
+                    <div class="col-6">
+                        <label class="form-label">Prénom *</label>
+                        <input type="text" id="new-prenom" class="form-control" required>
+                    </div>
+                    <div class="col-6">
+                        <label class="form-label">Nom *</label>
+                        <input type="text" id="new-nom" class="form-control" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Email *</label>
+                        <input type="email" id="new-email" class="form-control" required>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Rôle</label>
+                        <input type="text" id="new-role" class="form-control"
+                               placeholder="Ex: Animateur principal">
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label">Biographie</label>
+                        <textarea id="new-bio" class="form-control" rows="3"
+                                  placeholder="Courte biographie..."></textarea>
+                    </div>
+
+                    <!-- Réseaux sociaux -->
+                    <div class="col-12">
+                        <label class="form-label text-muted small">
+                            <i class="bi bi-share me-1"></i>Réseaux sociaux
+                            <span class="fw-normal">(optionnel)</span>
+                        </label>
+                    </div>
+                    <div class="col-12">
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-facebook text-primary"></i>
+                            </span>
+                            <input type="url" id="new-facebook" class="form-control"
+                                   placeholder="https://facebook.com/...">
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-twitter-x"></i>
+                            </span>
+                            <input type="url" id="new-twitter" class="form-control"
+                                   placeholder="https://twitter.com/...">
+                        </div>
+                    </div>
+                    <div class="col-12">
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="bi bi-instagram text-danger"></i>
+                            </span>
+                            <input type="url" id="new-instagram" class="form-control"
+                                   placeholder="https://instagram.com/...">
+                        </div>
+                    </div>
                 </div>
-                <div class="mb-3">
-                    <label class="form-label">Nom *</label>
-                    <input type="text" id="new-nom" class="form-control" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Email *</label>
-                    <input type="email" id="new-email" class="form-control" required>
-                </div>
-                <div class="mb-3">
-                    <label class="form-label">Rôle</label>
-                    <input type="text" id="new-role" class="form-control" placeholder="Ex: Animateur principal">
-                </div>
-                <div id="modal-error" class="alert alert-danger" style="display:none;"></div>
+
+                <div id="modal-error" class="alert alert-danger mt-3" style="display:none;"></div>
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
@@ -445,12 +489,17 @@
 {% block extra_js %}
 <script>
     document.getElementById('saveAnimateurBtn').addEventListener('click', function () {
+
     const data = {
-        prenom: document.getElementById('new-prenom').value.trim(),
-        nom: document.getElementById('new-nom').value.trim(),
-        email: document.getElementById('new-email').value.trim(),
-        role: document.getElementById('new-role').value.trim(),
-    };
+        prenom:    document.getElementById('new-prenom')?.value.trim() || '',
+        nom:       document.getElementById('new-nom')?.value.trim() || '',
+        email:     document.getElementById('new-email')?.value.trim() || '',
+        role:      document.getElementById('new-role')?.value.trim() || '',
+        bio:       document.getElementById('new-bio')?.value.trim() || '',
+        facebook:  document.getElementById('new-facebook')?.value.trim() || '',
+        twitter:   document.getElementById('new-twitter')?.value.trim() || '',
+        instagram: document.getElementById('new-instagram')?.value.trim() || '',
+};
 
     if (!data.prenom || !data.nom || !data.email) {
         document.getElementById('modal-error').textContent = 'Prénom, nom et email sont requis.';

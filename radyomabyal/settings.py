@@ -160,7 +160,7 @@ DEFAULT_FROM_EMAIL = config('DEFAULT_FROM_EMAIL', default='noreply@radyomabyal.f
 CONTACT_EMAIL = config('CONTACT_EMAIL', default='radyomabyalfm@gmail.com')
 
 # WhatsApp
-WHATSAPP_NUMBER = config('WHATSAPP_NUMBER', default='50912345678')
+WHATSAPP_NUMBER = config('WHATSAPP_NUMBER', default='50947686825')
 
 # Icecast Stream
 ICECAST_STREAM_URL = config('ICECAST_STREAM_URL', default='http://localhost:8000/stream')

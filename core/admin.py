@@ -214,12 +214,14 @@ class ParrainAdmin(admin.ModelAdmin):
 
 @admin.register(Actualite)
 class ActualiteAdmin(admin.ModelAdmin):
-    list_display = ('image_preview', 'titre_court', 'emission_link', 'auteur', 'statut', 'date_publication', 'actions_links')
+    list_display = ('image_preview', 'titre_court', 'emission_link', 'auteur', 'statut', 'video_badge', 'date_publication', 'actions_links')
     list_filter = ('statut', 'date_publication', 'emission', 'auteur')
-    search_fields = ('titre', 'contenu', 'slug')
+    search_fields = ('titre', 'contenu', 'slug','auteur__username', 'auteur__first_name', 'auteur__last_name')
     prepopulated_fields = {'slug': ('titre',)}
-    readonly_fields = ('image_large_preview', 'date_publication', 'view_on_site_link')
+    readonly_fields = ('image_large_preview', 'date_publication', 'view_on_site_link','video_youtube_id', 'preview_video')
     list_editable = ('statut',)
+    raw_id_fields = ('auteur',)
+    
     date_hierarchy = 'date_publication'
     
     fieldsets = (
@@ -229,6 +231,10 @@ class ActualiteAdmin(admin.ModelAdmin):
         ('Image', {
             'fields': ('image', 'image_large_preview'),
             'classes': ('collapse',)
+        }),
+        ('Vidéo', {
+            'fields': ('video_url', 'video_fichier'),
+            'description': 'Ajoutez soit un lien YouTube, soit une vidéo locale (pas les deux).',
         }),
         ('Relations', {
             'fields': ('auteur', 'emission')
@@ -343,7 +349,32 @@ class ActualiteAdmin(admin.ModelAdmin):
             obj.auteur = request.user
         super().save_model(request, obj, form, change)
     
+    
+    
+
+    def video_badge(self, obj):
+        if obj.has_youtube:
+            return format_html('<span style="color:#FF0000">▶ YouTube</span>')
+        if obj.video_fichier:
+            return format_html('<span style="color:#0d6efd">📁 Local</span>')
+        return '—'
+    video_badge.short_description = 'Vidéo'
+
+    def preview_video(self, obj):
+        if obj.has_youtube:
+            return format_html(
+                '<iframe width="400" height="225" src="{}" frameborder="0" allowfullscreen></iframe>',
+                obj.youtube_embed_url
+            )
+        return '—'
+    preview_video.short_description = 'Aperçu vidéo'
     class Media:
         css = {
             'all': ('https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css',)
         }
+        
+        
+
+
+
+

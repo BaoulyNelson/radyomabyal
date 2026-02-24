@@ -123,7 +123,7 @@ class StationSettings(models.Model):
 class Animateur(models.Model):
     prenom = models.CharField(max_length=100)
     nom = models.CharField(max_length=100)
-    email = models.EmailField()
+    email = models.EmailField(unique=True)
     bio = models.TextField(blank=True)
     # Ajout du champ image
     logo = models.ImageField(
@@ -158,6 +158,62 @@ class Parrain(models.Model):
 
 
 
+# ══════════════════════════════════════════════════════════════════
+# PATCH 1 — core/models.py
+# ══════════════════════════════════════════════════════════════════
+
+# ── ÉTAPE A ──────────────────────────────────────────────────────
+# Ajouter cette fonction JUSTE AVANT la classe Actualite
+# (après la classe Parrain, avant "class Actualite")
+
+import re
+
+
+
+
+def extract_youtube_id(url):
+    """
+    Extrait l'ID YouTube (11 caractères) depuis tous les formats connus.
+    Supporte :
+      - https://www.youtube.com/watch?v=ID
+      - https://www.youtube.com/watch?v=ID&t=30s
+      - https://www.youtube.com/watch?v=ID&list=PL...&ab_channel=...
+      - https://youtu.be/ID
+      - https://youtu.be/ID?t=30
+      - https://www.youtube.com/embed/ID
+      - https://www.youtube.com/embed/ID?rel=0
+      - https://youtube.com/shorts/ID
+      - https://m.youtube.com/watch?v=ID          ← mobile
+      - https://music.youtube.com/watch?v=ID      ← YouTube Music
+      - Code iframe complet collé depuis YouTube  ← nouveau
+    """
+    if not url:
+        return ''
+
+    # ── Cas 1 : l'utilisateur a collé un <iframe> entier ─────────────────
+    # On extrait d'abord le src="..." et on retravaille dessus
+    iframe_src = re.search(r'src=["\']([^"\']+)["\']', url)
+    if iframe_src:
+        url = iframe_src.group(1)
+
+    # ── Cas 2 : paramètre ?v= ou &v= (watch, mobile, music) ─────────────
+    v_param = re.search(r'[?&]v=([A-Za-z0-9_-]{11})', url)
+    if v_param:
+        return v_param.group(1)
+
+    # ── Cas 3 : formats path-based ────────────────────────────────────────
+    # youtu.be/ID  |  /embed/ID  |  /shorts/ID  |  /v/ID
+    path_match = re.search(
+        r'(?:youtu\.be/|youtube\.com/(?:embed/|shorts/|v/|e/))([A-Za-z0-9_-]{11})',
+        url
+    )
+    if path_match:
+        return path_match.group(1)
+
+    return ''
+
+# ── ÉTAPE B ──────────────────────────────────────────────────────
+# REMPLACER la classe Actualite entière par cette version augmentée
 
 class Actualite(models.Model):
     STATUT_CHOICES = [
@@ -165,31 +221,95 @@ class Actualite(models.Model):
         ('publie', 'Publié'),
     ]
 
-    titre = models.CharField(max_length=200)
-    slug = models.SlugField(unique=True, blank=True)
-    contenu = models.TextField()
-    image = models.ImageField(upload_to='actualites/images/', blank=True, null=True)
-    date_publication = models.DateTimeField(auto_now_add=True)
-    auteur = models.ForeignKey(User, on_delete=models.SET_NULL, null=True)
-    statut = models.CharField(max_length=10, choices=STATUT_CHOICES, default='brouillon')
+    titre             = models.CharField(max_length=200)
+    slug = models.SlugField(unique=True, blank=True, max_length=200)
+    contenu           = models.TextField()
+    image             = models.ImageField(
+                            upload_to='actualites/images/',
+                            blank=True, null=True,
+                            help_text='Taille max : 5 Mo. Formats : JPG, PNG, WebP.'
+                        )
+    date_publication  = models.DateTimeField(auto_now_add=True)
+    date_modification = models.DateTimeField(auto_now=True)          # ← NOUVEAU
+    auteur            = models.ForeignKey(User, on_delete=models.SET_NULL, null=True,                            related_name='actualites',
+                            verbose_name='Auteur')
+    statut            = models.CharField(max_length=10, choices=STATUT_CHOICES, default='brouillon')
 
-    # Lien optionnel vers une émission
     emission = models.ForeignKey(
         'shows.Show',
         on_delete=models.SET_NULL,
-        null=True,
-        blank=True
+        null=True, blank=True,related_name='actualites',
+                            verbose_name='Émission liée'
+    )
+
+    # ── Vidéo YouTube ─────────────────────────────────────────────
+    video_url = models.URLField(                                      # ← NOUVEAU
+        blank=True,
+        verbose_name='URL YouTube',
+        help_text='Ex: https://www.youtube.com/watch?v=XXXXXXXXXXX'
+    
+    )
+    video_youtube_id = models.CharField(                              # ← NOUVEAU
+        max_length=20,
+        blank=True,
+        editable=False,
+        verbose_name='ID YouTube (auto)'
+    )
+
+    # ── Vidéo locale ──────────────────────────────────────────────
+    video_fichier = models.FileField(                                 # ← NOUVEAU
+        upload_to='actualites/videos/',
+        blank=True, null=True,
+        verbose_name='Vidéo locale (upload)',
+        help_text='Taille max : 200 Mo. Formats : MP4, WebM.'
     )
 
     class Meta:
         ordering = ['-date_publication']
+        verbose_name        = 'Actualité'
+        verbose_name_plural = 'Actualités'
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.titre)
+            base = slugify(self.titre)[:190]  # ← tronquer ici
+            slug, n = base, 1
+            while Actualite.objects.filter(slug=slug).exclude(pk=self.pk).exists():
+                slug = f'{base}-{n}'
+                n += 1
+            self.slug = slug
+        self.video_youtube_id = extract_youtube_id(self.video_url)
         super().save(*args, **kwargs)
-        
-        
+
+    # ── Propriétés ────────────────────────────────────────────────
+    @property
+    def has_video(self):
+        return bool(self.video_youtube_id or self.video_fichier)
+
+    @property
+    def has_youtube(self):
+        return bool(self.video_youtube_id)
+
+    @property
+    def youtube_embed_url(self):
+        if self.video_youtube_id:
+            return f'https://www.youtube.com/embed/{self.video_youtube_id}?rel=0&modestbranding=1'
+        return ''
+
+    @property
+    def youtube_thumbnail_url(self):
+        if self.video_youtube_id:
+            return f'https://img.youtube.com/vi/{self.video_youtube_id}/hqdefault.jpg'
+        return ''
+
+    @property
+    def og_image(self):
+        """Image Open Graph : photo uploadée > miniature YouTube."""
+        if self.image:
+            return self.image.url
+        if self.video_youtube_id:
+            return self.youtube_thumbnail_url
+        return ''
+
     def get_absolute_url(self):
         return reverse('core:actualite_detail', kwargs={'slug': self.slug})
 

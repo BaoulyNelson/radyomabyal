@@ -12,6 +12,7 @@ class UserProfile(models.Model):
         ('none', 'Aucun accès'),  # ← rôle par défaut, aucun privilège
         ('content_editor', 'Éditeur de contenu'),
         ('station_manager', 'Gestionnaire de station'),
+        ('journaliste', 'Journaliste'),
     ],
     default='none',  # ← plus de station_manager par défaut
     verbose_name='Rôle'
@@ -39,8 +40,14 @@ class UserProfile(models.Model):
 
     @property
     def has_dashboard_access(self):
-        return self.role in ('content_editor', 'station_manager')
-
+        return self.role in ('content_editor', 'station_manager', 'journaliste') 
+    
+    
+    @property
+    def is_journalist(self):
+        return self.role == 'journaliste'
+    
+    
     @property
     def role_badge(self):
         return self.get_role_display().upper()

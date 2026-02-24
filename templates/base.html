@@ -186,7 +186,10 @@ document.addEventListener('DOMContentLoaded', function() {
     width: 380px;          /* largeur fixe */
     max-width: calc(100vw - 2rem); /* responsive sur mobile */
 }
-
+.fade-out {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+}
 .django-messages .alert,
 .messages-container .alert {
     border-radius: 8px;    /* remettre un border-radius */
