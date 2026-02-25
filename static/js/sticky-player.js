@@ -1,25 +1,25 @@
 /**
- * RadyoMabyalFM — Sticky Player
+ * RadyoMabyalFM — Sticky Player v3 (FINAL)
  * ─────────────────────────────────────────────────────────────
- * Gère :
- *   • Live stream (Icecast / Zeno.fm)
- *   • Podcasts / épisodes (fichiers MP3)
- *   • Persistance inter-pages via localStorage
- *   • Reconnexion automatique (anti-stall)
- *   • Volume mémorisé
+ * Corrections :
+ *   1. Icône Play/Pause toujours synchronisée
+ *   2. Boutons externes notifiés (accueil + page live)
+ *   3. Verrou anti-double-lecture
+ *   4. isPlaying() exposé dans l'API publique
  * ─────────────────────────────────────────────────────────────
  */
 (function () {
   'use strict';
+// ── GARDE TURBO : ne s'initialise qu'une seule fois ──────────
+  if (window.StickyPlayer) return;  // ← AJOUTER CETTE LIGNE
 
-  // ── Constantes ────────────────────────────────────────────────────────────
-  const LS_KEY      = 'rmfm_player';          // clé localStorage
-  const STALL_DELAY = 8000;                    // ms avant reconnexion live
+  const LS_KEY      = 'rmfm_player';
+  const STALL_DELAY = 8000;
   const MAX_RETRY   = 10;
 
-  // ── Éléments DOM ──────────────────────────────────────────────────────────
+  // ── DOM ───────────────────────────────────────────────────────
   const bar         = document.getElementById('sticky-player');
-  if (!bar) return;                            // sécurité si barre absente
+  if (!bar) return;
 
   const audio       = document.getElementById('sp-audio');
   const btnPlay     = document.getElementById('sp-play');
@@ -35,26 +35,25 @@
   const waveEl      = document.getElementById('sp-wave');
   const loadingEl   = document.getElementById('sp-loading');
 
-  // ── État interne ──────────────────────────────────────────────────────────
+  // ── État ──────────────────────────────────────────────────────
   let state = {
     src      : '',
-    type     : 'live',        // 'live' | 'podcast'
+    type     : 'live',
     title    : '',
     subtitle : '',
     cover    : '',
     playing  : false,
     volume   : 0.8,
-    position : 0,             // secondes (podcast uniquement)
+    position : 0,
   };
 
-  let isUserStopped  = false;
-  let stallTimer     = null;
-  let retryCount     = 0;
+  let isUserStopped = false;
+  let stallTimer    = null;
+  let retryCount    = 0;
 
-  // ── Persistance ───────────────────────────────────────────────────────────
+  // ── Persistance ───────────────────────────────────────────────
   function saveState() {
-    const toSave = { ...state, playing: state.playing };
-    localStorage.setItem(LS_KEY, JSON.stringify(toSave));
+    localStorage.setItem(LS_KEY, JSON.stringify(state));
   }
 
   function loadState() {
@@ -64,33 +63,48 @@
     } catch (_) {}
   }
 
-  // ── Afficher / cacher la barre ────────────────────────────────────────────
+  // Sauvegarder juste avant de quitter
+  window.addEventListener('beforeunload', () => {
+    state.position = audio.currentTime || 0;
+    state.playing  = !audio.paused && audio.src !== '';
+    saveState();
+  });
+
+  // ── Barre ─────────────────────────────────────────────────────
   function showBar() {
     bar.classList.remove('sp-hidden');
     document.body.style.paddingBottom = bar.offsetHeight + 'px';
   }
 
   function hideBar() {
-    bar.classList.add('sp-hidden');
-    document.body.style.paddingBottom = '';
     isUserStopped = true;
     audio.pause();
-    audio.src = '';
+    audio.src     = '';
     state.playing = false;
+    bar.classList.add('sp-hidden');
+    document.body.style.paddingBottom = '';
+    setPlayIcon(false);
+    notifyExternalButtons(false);
     saveState();
   }
 
-  // ── Charger un flux ou un épisode ─────────────────────────────────────────
-  /**
-   * @param {Object} opts
-   *   src      : URL audio
-   *   type     : 'live' | 'podcast'
-   *   title    : titre affiché
-   *   subtitle : sous-titre / émission
-   *   cover    : URL image (optionnel)
-   *   position : secondes de départ (podcast)
-   */
-  function load(opts) {
+
+
+
+  // ── Chargement ────────────────────────────────────────────────
+function load(opts) {
+    // VERROU : même source déjà en lecture → toggle pause
+    if (state.src && isSameSrc(opts.src, state.src) && !audio.paused) {
+      audio.pause();
+      if (state.type === 'live') audio.src = '';
+      isUserStopped = true;
+      state.playing = false;
+      setPlayIcon(false);
+      notifyExternalButtons(false);
+      saveState();
+      return;
+    }
+
     Object.assign(state, opts);
     isUserStopped = false;
     retryCount    = 0;
@@ -101,15 +115,20 @@
     saveState();
   }
 
-  // ── Lancement audio ───────────────────────────────────────────────────────
+
+  
+  function isSameSrc(a, b) {
+    return (a || '').split('?')[0] === (b || '').split('?')[0];
+  }
+
+  // ── Audio ─────────────────────────────────────────────────────
   function startAudio() {
-    // Anti-cache pour le live
     const src = state.type === 'live'
       ? state.src.split('?')[0] + '?t=' + Date.now()
       : state.src;
 
-    audio.src    = src;
-    audio.volume = state.volume;
+    audio.src     = src;
+    audio.volume  = state.volume;
     audio.preload = state.type === 'podcast' ? 'metadata' : 'none';
     audio.load();
 
@@ -126,22 +145,19 @@
         saveState();
       })
       .catch(err => {
-        console.warn('Autoplay bloqué :', err);
+        console.warn('Lecture bloquée :', err);
         state.playing = false;
         setPlayIcon(false);
+        notifyExternalButtons(false);
       });
   }
 
-  // ── Reconnexion automatique (live uniquement) ─────────────────────────────
+  // ── Reconnexion ───────────────────────────────────────────────
   function reconnect() {
     if (isUserStopped || state.type !== 'live') return;
-    if (retryCount >= MAX_RETRY) {
-      setStatus('error');
-      return;
-    }
+    if (retryCount >= MAX_RETRY) { setStatus('error'); return; }
     retryCount++;
-    const delay = Math.min(1000 * retryCount, 10000);
-    setTimeout(startAudio, delay);
+    setTimeout(startAudio, Math.min(1000 * retryCount, 10000));
   }
 
   function startStallTimer() {
@@ -157,13 +173,14 @@
     stallTimer = null;
   }
 
-  // ── Événements audio ──────────────────────────────────────────────────────
+  // ── Événements audio ──────────────────────────────────────────
   audio.addEventListener('playing', () => {
-    retryCount = 0;
-    clearStallTimer();
+    retryCount    = 0;
     state.playing = true;
+    clearStallTimer();
     setPlayIcon(true);
     setStatus('playing');
+    notifyExternalButtons(true);   // ← clé : notifie page live + accueil
     saveState();
   });
 
@@ -171,41 +188,27 @@
     state.playing = false;
     setPlayIcon(false);
     setStatus('paused');
+    notifyExternalButtons(false);  // ← clé
     saveState();
   });
 
-  audio.addEventListener('waiting', () => {
-    setStatus('loading');
-    startStallTimer();
-  });
-
-  audio.addEventListener('stalled', () => {
-    if (!isUserStopped) reconnect();
-  });
-
-  audio.addEventListener('error', () => {
-    if (!isUserStopped) reconnect();
-    setStatus('error');
-  });
-
-  audio.addEventListener('ended', () => {
+  audio.addEventListener('waiting',  () => { setStatus('loading'); startStallTimer(); });
+  audio.addEventListener('stalled',  () => { if (!isUserStopped) reconnect(); });
+  audio.addEventListener('error',    () => { if (!isUserStopped) reconnect(); setStatus('error'); });
+  audio.addEventListener('ended',    () => {
     if (state.type === 'live' && !isUserStopped) reconnect();
-    else { state.playing = false; setPlayIcon(false); }
+    else { state.playing = false; setPlayIcon(false); notifyExternalButtons(false); }
   });
 
   audio.addEventListener('timeupdate', () => {
-    if (!audio.paused) {
-      clearStallTimer();
-      state.position = audio.currentTime;
-
-      // Barre de progression (podcast)
-      if (state.type === 'podcast' && audio.duration) {
-        const pct = (audio.currentTime / audio.duration) * 100;
-        if (progressBar) progressBar.style.width = pct + '%';
-        if (timeEl) timeEl.textContent = formatTime(audio.currentTime)
-          + ' / ' + formatTime(audio.duration);
-      }
-      saveState();
+    if (audio.paused) return;
+    clearStallTimer();
+    state.position = audio.currentTime;
+    if (state.type === 'podcast' && audio.duration) {
+      const pct = (audio.currentTime / audio.duration) * 100;
+      if (progressBar) progressBar.style.width = pct + '%';
+      if (timeEl) timeEl.textContent =
+        formatTime(audio.currentTime) + ' / ' + formatTime(audio.duration);
     }
   });
 
@@ -213,53 +216,54 @@
     state.volume = audio.volume;
     if (volSlider) volSlider.value = audio.volume;
     if (btnMute) {
-      btnMute.querySelector('i').className = audio.muted || audio.volume === 0
-        ? 'bi bi-volume-mute-fill'
-        : audio.volume < 0.5 ? 'bi bi-volume-down-fill' : 'bi bi-volume-up-fill';
+      btnMute.querySelector('i').className =
+        audio.muted || audio.volume === 0 ? 'bi bi-volume-mute-fill'
+        : audio.volume < 0.5              ? 'bi bi-volume-down-fill'
+                                          : 'bi bi-volume-up-fill';
     }
     saveState();
   });
 
-  // ── Bouton Play / Pause ───────────────────────────────────────────────────
-  btnPlay?.addEventListener('click', () => {
+  // ── Bouton sp-play (sticky) ───────────────────────────────────
+btnPlay?.addEventListener('click', () => {
     if (audio.paused || audio.src === '') {
+      if (!state.src) return;
       isUserStopped = false;
       startAudio();
     } else {
-      isUserStopped = state.type === 'live'; // pause définitive en live
+      isUserStopped = state.type === 'live';
       audio.pause();
       if (state.type === 'live') audio.src = '';
+      state.playing = false;          // ← AJOUT
+      setPlayIcon(false);             // ← AJOUT : icône → ▶
+      notifyExternalButtons(false);   // ← AJOUT : "En écoute..." → "Écouter"
+      saveState();                    // ← AJOUT
     }
-  });
+});
 
-  // ── Volume ────────────────────────────────────────────────────────────────
+  // ── Volume ────────────────────────────────────────────────────
   volSlider?.addEventListener('input', () => {
     audio.volume = parseFloat(volSlider.value);
     audio.muted  = false;
   });
 
-  btnMute?.addEventListener('click', () => {
-    audio.muted = !audio.muted;
-  });
+  btnMute?.addEventListener('click', () => { audio.muted = !audio.muted; });
 
-  // ── Seekbar (podcast) ─────────────────────────────────────────────────────
+  // ── Seekbar podcast ───────────────────────────────────────────
   progress?.addEventListener('click', (e) => {
     if (!audio.duration) return;
     const rect = progress.getBoundingClientRect();
-    const pct  = (e.clientX - rect.left) / rect.width;
-    audio.currentTime = pct * audio.duration;
+    audio.currentTime = ((e.clientX - rect.left) / rect.width) * audio.duration;
   });
 
-  // ── Fermeture ─────────────────────────────────────────────────────────────
+  // ── Fermeture ─────────────────────────────────────────────────
   document.getElementById('sp-close')?.addEventListener('click', hideBar);
 
-  // ── Boutons "Écouter" sur la page live ───────────────────────────────────
-  // Tout élément avec data-sp-src déclenchera le player
+  // ── Déclencheurs data-sp-src ──────────────────────────────────
   document.addEventListener('click', (e) => {
     const trigger = e.target.closest('[data-sp-src]');
     if (!trigger) return;
     e.preventDefault();
-
     load({
       src      : trigger.dataset.spSrc,
       type     : trigger.dataset.spType     || 'live',
@@ -270,7 +274,45 @@
     });
   });
 
-  // ── Helpers UI ────────────────────────────────────────────────────────────
+  // ── Notification boutons externes ─────────────────────────────
+  function notifyExternalButtons(isPlaying) {
+
+    // 1. Boutons data-sp-src (accueil, etc.)
+    document.querySelectorAll('[data-sp-src]').forEach(btn => {
+      if (isPlaying) {
+        btn.innerHTML = '<i class="bi bi-pause-fill"></i> Lecture en cours';
+      } else {
+        btn.innerHTML = '<i class="bi bi-play-circle"></i> Écouter en direct';
+      }
+    });
+
+    // 2. Boutons Play/Stop de la page live
+    const livePlayBtn = document.getElementById('play-btn');
+    const liveStopBtn = document.getElementById('stop-btn');
+    if (!livePlayBtn || !liveStopBtn) return;
+
+    if (isPlaying) {
+      livePlayBtn.disabled  = true;
+      liveStopBtn.disabled  = false;
+      livePlayBtn.innerHTML = '<i class="bi bi-pause-fill"></i> En écoute...';
+    } else {
+      livePlayBtn.disabled  = false;
+      liveStopBtn.disabled  = true;
+      livePlayBtn.innerHTML = '<i class="bi bi-play-fill"></i> Écouter';
+    }
+
+    // 3. Vinyle + widget "En ce moment" sur la page live
+    document.getElementById('vinylPlayer')
+      ?.classList.toggle('playing', isPlaying);
+
+    const nowLabel = document.querySelector('#now-playing .now-playing-label');
+    const nowIcon  = document.querySelector('#now-playing .now-playing-icon i');
+    if (nowLabel) nowLabel.textContent = isPlaying ? 'En lecture' : 'Prêt à écouter';
+    if (nowIcon)  nowIcon.className    = isPlaying
+      ? 'bi bi-music-note-beamed' : 'bi bi-music-note';
+  }
+
+  // ── Helpers UI ────────────────────────────────────────────────
   function setPlayIcon(playing) {
     if (!btnPlay) return;
     const i = btnPlay.querySelector('i');
@@ -279,7 +321,6 @@
   }
 
   function setStatus(s) {
-    if (!bar) return;
     bar.dataset.status = s;
     if (loadingEl) loadingEl.style.display = s === 'loading' ? 'block' : 'none';
     if (waveEl)    waveEl.style.display    = s === 'playing'  ? 'flex'  : 'none';
@@ -291,44 +332,33 @@
     if (liveTag)    liveTag.style.display  = state.type === 'live' ? 'inline-flex' : 'none';
     if (progress)   progress.style.display = state.type === 'podcast' ? 'block' : 'none';
     if (timeEl)     timeEl.style.display   = state.type === 'podcast' ? 'block' : 'none';
-
-    if (coverEl) {
-      if (state.cover) {
-        coverEl.style.backgroundImage = `url(${state.cover})`;
-        coverEl.style.backgroundSize  = 'cover';
-        coverEl.querySelector('i')?.remove();
-      } else {
-        coverEl.style.backgroundImage = '';
-      }
-    }
-
-    if (volSlider) volSlider.value = state.volume;
+    if (coverEl)    coverEl.style.backgroundImage = state.cover ? `url(${state.cover})` : '';
+    if (volSlider)  volSlider.value = state.volume;
     audio.volume = state.volume;
   }
 
   function formatTime(s) {
     if (!s || isNaN(s)) return '0:00';
-    const m = Math.floor(s / 60);
-    const sec = Math.floor(s % 60).toString().padStart(2, '0');
-    return `${m}:${sec}`;
+    return `${Math.floor(s/60)}:${Math.floor(s%60).toString().padStart(2,'0')}`;
   }
 
-  // ── Reprise automatique au chargement de page ─────────────────────────────
+  // ── Reprise au chargement de page ─────────────────────────────
   loadState();
 
   if (state.src && state.playing) {
     updateUI();
     showBar();
-    // Petit délai pour laisser la page se stabiliser
-    setTimeout(startAudio, 100);
-  } else if (state.src) {
-    // Avait un src mais était en pause → afficher la barre sans lancer
-    updateUI();
-    showBar();
     setPlayIcon(false);
-  }
+    setTimeout(startAudio, 50);
+  } 
 
-  // ── API publique ──────────────────────────────────────────────────────────
-  window.StickyPlayer = { load, hideBar, showBar };
+  
+  // ── API publique ──────────────────────────────────────────────
+  window.StickyPlayer = {
+    load,
+    hideBar,
+    showBar,
+    isPlaying : () => !audio.paused && audio.src !== '',
+  };
 
 })();

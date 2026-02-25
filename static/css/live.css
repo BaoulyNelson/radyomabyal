@@ -1,0 +1,180 @@
+/* Vinyl Player Animation - Intégré dans la card */
+.audio-player-visual {
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+.player-circle {
+    width: 120px;
+    height: 120px;
+    background: linear-gradient(135deg, var(--primary-color) 0%, #e63900 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    box-shadow: 0 8px 20px rgba(255, 69, 0, 0.3);
+    position: relative;
+    transition: all 0.3s ease;
+    border: 5px solid white;
+}
+
+/* Centre noir du vinyle */
+.player-circle::before {
+    content: '';
+    position: absolute;
+    width: 35px;
+    height: 35px;
+    background: #1a1a1a;
+    border-radius: 50%;
+    border: 2px solid white;
+}
+
+/* Cercle intérieur */
+.player-circle::after {
+    content: '';
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.7);
+}
+
+.player-circle i {
+    font-size: 2.5rem;
+    color: white;
+    z-index: 1;
+    position: relative;
+}
+
+/* Animation quand le player joue */
+.player-circle.playing {
+    animation: vinylRotate 3s linear infinite;
+    box-shadow: 0 8px 30px rgba(255, 69, 0, 0.5);
+}
+
+.player-circle.playing::before {
+    animation: vinylCenter 3s linear infinite;
+}
+
+@keyframes vinylRotate {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes vinylCenter {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+}
+
+/* Responsive pour mobile */
+@media (max-width: 768px) {
+    .player-circle {
+        width: 100px;
+        height: 100px;
+    }
+    
+    .player-circle i {
+        font-size: 2rem;
+    }
+    
+    .player-circle::before {
+        width: 30px;
+        height: 30px;
+    }
+}
+
+.stats-widget {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    margin-bottom: 1.5rem;
+}
+
+.stat-value {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: var(--primary-color);
+}
+
+.stat-label {
+    color: #718096;
+    font-size: 0.9rem;
+    margin-top: 0.25rem;
+}
+
+.badge-live {
+    background: #dc3545;
+    color: white;
+    animation: pulse 2s infinite;
+}
+
+.badge-offline {
+    background: #6c757d;
+    color: white;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.now-playing-widget {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+    margin-bottom: 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.now-playing-icon {
+    font-size: 2.5rem;
+    color: var(--primary-color);
+}
+
+.now-playing-label {
+    font-size: 0.875rem;
+    color: #718096;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 0.25rem;
+}
+
+.now-playing-title {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #2d3748;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
+.stat-box {
+    background: #f7fafc;
+    padding: 1rem;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.stat-box-value {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #2d3748;
+}
+
+.stat-box-label {
+    font-size: 0.8rem;
+    color: #718096;
+    margin-top: 0.25rem;
+}

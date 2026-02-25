@@ -1,5 +1,9 @@
 {% load static %}
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top">
+
+<!-- ═══════════════════════════════════════════════════════════
+     NAVBAR DESKTOP (inchangée, masquée sur mobile)
+═══════════════════════════════════════════════════════════ -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top d-none d-lg-flex">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center" href="{% url 'core:home' %}">
             {% if station_settings and station_settings.logo %}
@@ -10,11 +14,6 @@
                 <div class="brand-frequency">{% if station_settings %}{{ station_settings.frequency }}{% endif %}</div>
             </div>
         </a>
-
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-                aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
 
         <div class="collapse navbar-collapse" id="navbarNav">
             <ul class="navbar-nav ms-auto align-items-lg-center">
@@ -44,121 +43,320 @@
                     </a>
                 </li>
 
-                <!-- Séparateur visuel -->
                 <li class="nav-item ms-lg-2">
-                    <span class="d-none d-lg-block" style="width:1px; height:24px; background:rgba(255,255,255,0.15);"></span>
+                    <span class="d-none d-lg-block" style="width:1px;height:24px;background:rgba(255,255,255,0.15);"></span>
                 </li>
 
-                <!-- === AUTH === -->
                 {% if user.is_authenticated %}
-                    <!-- Dropdown profil -->
-                    <li class="nav-item dropdown ms-lg-1">
-                        <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#"
-                           role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <!-- Avatar initiales -->
-                            <span style="
-                                width:30px; height:30px; border-radius:50%;
-                                background:var(--primary-color);
-                                display:inline-flex; align-items:center; justify-content:center;
-                                font-family:'Bebas Neue',cursive; font-size:.85rem; color:#fff; line-height:1;
-                                flex-shrink:0;">
-                                {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                <li class="nav-item dropdown ms-lg-1">
+                    <a class="nav-link dropdown-toggle d-flex align-items-center gap-2" href="#"
+                       role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                        <span style="width:30px;height:30px;border-radius:50%;background:var(--primary-color);display:inline-flex;align-items:center;justify-content:center;font-family:'Bebas Neue',cursive;font-size:.85rem;color:#fff;line-height:1;flex-shrink:0;">
+                            {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+                        </span>
+                        <span class="d-none d-lg-inline" style="font-size:.88rem;">
+                            {{ user.first_name|default:user.username }}
+                        </span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" style="background:#1f1f1f;border:1px solid rgba(255,69,0,0.2);border-radius:0;min-width:200px;">
+                        <li>
+                            <span class="dropdown-item-text" style="font-size:.72rem;color:rgba(255,255,255,.3);letter-spacing:1px;text-transform:uppercase;padding:.5rem 1rem .25rem;">Connecté en tant que</span>
+                        </li>
+                        <li>
+                            <span class="dropdown-item-text" style="font-size:.88rem;color:rgba(255,255,255,.7);padding:.1rem 1rem .5rem;font-weight:500;">
+                                @{{ user.username }}
+                                {% if user.is_superuser %}
+                                    <span style="font-size:.65rem;background:var(--accent-color);color:#000;padding:.1rem .35rem;border-radius:2px;margin-left:.3rem;font-weight:700;">ADMIN</span>
+                                {% elif user.profile.role == 'station_manager' %}
+                                    <span style="font-size:.65rem;background:#17a2b8;color:#fff;padding:.1rem .35rem;border-radius:2px;margin-left:.3rem;font-weight:700;">MANAGER</span>
+                                {% elif user.profile.role == 'content_editor' %}
+                                    <span style="font-size:.65rem;background:#6c757d;color:#fff;padding:.1rem .35rem;border-radius:2px;margin-left:.3rem;font-weight:700;">EDITOR</span>
+                                {% elif user.profile.role == 'journaliste' %}
+                                    <span style="font-size:.65rem;background:#fd7e14;color:#fff;padding:.1rem .35rem;border-radius:2px;margin-left:.3rem;font-weight:700;">JOURNALISTE</span>
+                                {% endif %}
                             </span>
-                            <span class="d-none d-lg-inline" style="font-size:.88rem;">
-                                {{ user.first_name|default:user.username }}
-                            </span>
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end" style="
-                            background:#1f1f1f; border:1px solid rgba(255,69,0,0.2);
-                            border-radius:0; min-width:200px;">
-                            <li>
-                                <span class="dropdown-item-text" style="font-size:.72rem; color:rgba(255,255,255,.3); letter-spacing:1px; text-transform:uppercase; padding:.5rem 1rem .25rem;">
-                                    Connecté en tant que
-                                </span>
-                            </li>
-
-
-                            <li>
-                                <span class="dropdown-item-text" style="font-size:.88rem; color:rgba(255,255,255,.7); padding:.1rem 1rem .5rem; font-weight:500;">
-                                    @{{ user.username }}
-
-                                    {% if user.is_superuser %}
-                                        <span style="font-size:.65rem; background:var(--accent-color); color:#000; padding:.1rem .35rem; border-radius:2px; margin-left:.3rem; font-weight:700;">
-                                            ADMIN
-                                        </span>
-
-                                    {% elif user.profile.role == 'station_manager' %}
-                                        <span style="font-size:.65rem; background:#17a2b8; color:#fff; padding:.1rem .35rem; border-radius:2px; margin-left:.3rem; font-weight:700;">
-                                            MANAGER
-                                        </span>
-
-                                    {% elif user.profile.role == 'content_editor' %}
-                                        <span style="font-size:.65rem; background:#6c757d; color:#fff; padding:.1rem .35rem; border-radius:2px; margin-left:.3rem; font-weight:700;">
-                                            EDITOR
-                                        </span>
-                                    {% elif user.profile.role == 'journaliste' %}
-                                        <span style="font-size:.65rem; background:#fd7e14; color:#fff; padding:.1rem .35rem; border-radius:2px; margin-left:.3rem; font-weight:700;">
-                                            JOURNALISTE
-                                        </span>
-                                    {% endif %}
-
-                                </span>
-                            </li>
-
-                            <li><hr class="dropdown-divider" style="border-color:rgba(255,255,255,.08); margin:.25rem 0;"></li>
-                            <li>
-                                <a class="dropdown-item" href="{% url 'registration:profile' %}" style="color:rgba(255,255,255,.7); font-size:.88rem;">
-                                    <i class="bi bi-person me-2" style="color:var(--primary-color);"></i> Mon profil
-                                </a>
-                            </li>
-                    {% if user.is_superuser %}
-                    <li><hr class="dropdown-divider" style="border-color:rgba(255,255,255,.08); margin:.25rem 0;"></li>
-                    <li>
-                        <a class="dropdown-item" href="{% url 'admin:index' %}" style="color:var(--accent-color); font-size:.88rem;">
-                            <i class="bi bi-gear-fill me-2"></i>Administration
-                        </a>
-                    </li>
-                    {% endif %}
-
-                        {% if user.is_superuser or user.profile.role == 'station_manager' or user.profile.role == 'content_editor' or user.profile.role == 'journaliste' %}
-                            <a class="dropdown-item bg-primary text-white" href="{% url 'dashboard:index' %}">
-                            <i class="bi bi-speedometer2 me-2"></i>Dashboard
+                        </li>
+                        <li><hr class="dropdown-divider" style="border-color:rgba(255,255,255,.08);margin:.25rem 0;"></li>
+                        <li>
+                            <a class="dropdown-item" href="{% url 'registration:profile' %}" style="color:rgba(255,255,255,.7);font-size:.88rem;">
+                                <i class="bi bi-person me-2" style="color:var(--primary-color);"></i> Mon profil
                             </a>
+                        </li>
+                        {% if user.is_superuser %}
+                        <li><hr class="dropdown-divider" style="border-color:rgba(255,255,255,.08);margin:.25rem 0;"></li>
+                        <li>
+                            <a class="dropdown-item" href="{% url 'admin:index' %}" style="color:var(--accent-color);font-size:.88rem;">
+                                <i class="bi bi-gear-fill me-2"></i>Administration
+                            </a>
+                        </li>
                         {% endif %}
-
-
-                            <li><hr class="dropdown-divider" style="border-color:rgba(255,255,255,.08); margin:.25rem 0;"></li>
-                            <li>
-                                <a class="dropdown-item" href="{% url 'registration:logout_confirm' %}" style="color:rgba(231,76,60,.7); font-size:.88rem;">
-                                    <i class="bi bi-box-arrow-right me-2"></i>Déconnexion
-                                </a>
-                            </li>
-                        </ul>
-                    </li>
-
-                {% else %}
-                    <!-- Utilisateur non connecté -->
-                    <li class="nav-item ms-lg-1">
-                        <a href="{% url 'registration:auth' %}" class="nav-link" style="font-size:.88rem;">
-                        <i class="bi bi-person-circle fs-5"></i>
-                            <span class="ms-1"></span>
+                        {% if user.is_superuser or user.profile.role == 'station_manager' or user.profile.role == 'content_editor' or user.profile.role == 'journaliste' %}
+                        <a class="dropdown-item bg-primary text-white" href="{% url 'dashboard:index' %}">
+                            <i class="bi bi-speedometer2 me-2"></i>Dashboard
                         </a>
-                    </li>
+                        {% endif %}
+                        <li><hr class="dropdown-divider" style="border-color:rgba(255,255,255,.08);margin:.25rem 0;"></li>
+                        <li>
+                            <a class="dropdown-item" href="{% url 'registration:logout_confirm' %}" style="color:rgba(231,76,60,.7);font-size:.88rem;">
+                                <i class="bi bi-box-arrow-right me-2"></i>Déconnexion
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                {% else %}
+                <li class="nav-item ms-lg-1">
+                    <a href="{% url 'registration:auth' %}" class="nav-link" style="font-size:.88rem;">
+                        <i class="bi bi-person-circle fs-5"></i>
+                    </a>
+                </li>
                 {% endif %}
-                <!-- === FIN AUTH === -->
-
             </ul>
         </div>
     </div>
 </nav>
 
-<!-- Style dropdown hover -->
+<!-- ═══════════════════════════════════════════════════════════
+     TOPBAR MOBILE (logo + profil uniquement, visible sur mobile)
+═══════════════════════════════════════════════════════════ -->
+<nav class="mobile-topbar d-flex d-lg-none">
+    <a class="navbar-brand d-flex align-items-center" href="{% url 'core:home' %}">
+        {% if station_settings and station_settings.logo %}
+        <img src="{{ station_settings.logo.url }}" alt="{{ station_settings.name }}" height="32" class="me-2">
+        {% endif %}
+        <div class="brand-text">
+            <div class="brand-name" style="font-size:1rem;">{% if station_settings %}{{ station_settings.name }}{% endif %}</div>
+            <div class="brand-frequency" style="font-size:.7rem;">{% if station_settings %}{{ station_settings.frequency }}{% endif %}</div>
+        </div>
+    </a>
+
+    <!-- Avatar / connexion côté droit -->
+    {% if user.is_authenticated %}
+    <div class="dropdown">
+        <button class="mobile-avatar-btn" data-bs-toggle="dropdown" aria-expanded="false">
+            <span class="mobile-avatar">
+                {{ user.first_name|first|upper }}{{ user.last_name|first|upper }}
+            </span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end mobile-profile-dropdown">
+            <li>
+                <span class="dropdown-item-text" style="font-size:.72rem;color:rgba(255,255,255,.3);letter-spacing:1px;text-transform:uppercase;padding:.5rem 1rem .25rem;">Mon compte</span>
+            </li>
+            <li>
+                <a class="dropdown-item" href="{% url 'registration:profile' %}">
+                    <i class="bi bi-person me-2" style="color:var(--primary-color);"></i> Mon profil
+                </a>
+            </li>
+            {% if user.is_superuser or user.profile.role == 'station_manager' or user.profile.role == 'content_editor' or user.profile.role == 'journaliste' %}
+            <li>
+                <a class="dropdown-item" href="{% url 'dashboard:index' %}">
+                    <i class="bi bi-speedometer2 me-2" style="color:var(--primary-color);"></i> Dashboard
+                </a>
+            </li>
+            {% endif %}
+            {% if user.is_superuser %}
+            <li>
+                <a class="dropdown-item" href="{% url 'admin:index' %}" style="color:var(--accent-color);">
+                    <i class="bi bi-gear-fill me-2"></i> Administration
+                </a>
+            </li>
+            {% endif %}
+            <li><hr class="dropdown-divider" style="border-color:rgba(255,255,255,.08);"></li>
+            <li>
+                <a class="dropdown-item" href="{% url 'registration:logout_confirm' %}" style="color:rgba(231,76,60,.8);">
+                    <i class="bi bi-box-arrow-right me-2"></i> Déconnexion
+                </a>
+            </li>
+        </ul>
+    </div>
+    {% else %}
+    <a href="{% url 'registration:auth' %}" class="mobile-login-btn">
+        <i class="bi bi-person-circle"></i>
+    </a>
+    {% endif %}
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════
+     BOTTOM NAV MOBILE — style Spotify
+═══════════════════════════════════════════════════════════ -->
+<nav class="mobile-bottom-nav d-flex d-lg-none">
+    <a href="{% url 'core:home' %}" class="mobile-nav-item {% if request.path == '/' %}active{% endif %}">
+        <i class="bi bi-house-door-fill"></i>
+        <span>Accueil</span>
+    </a>
+    <a href="{% url 'live:live' %}" class="mobile-nav-item {% if '/live/' in request.path %}active{% endif %}">
+        <!-- Point rouge animé si en direct -->
+        <span class="mobile-live-icon">
+            <i class="bi bi-broadcast"></i>
+            {% if on_air_status and on_air_status.is_live %}
+            <span class="mobile-live-dot"></span>
+            {% endif %}
+        </span>
+        <span>En Direct</span>
+    </a>
+    <a href="{% url 'shows:show_list' %}" class="mobile-nav-item {% if '/shows/' in request.path %}active{% endif %}">
+        <i class="bi bi-mic-fill"></i>
+        <span>Émissions</span>
+    </a>
+    <a href="{% url 'podcasts:episode_list' %}" class="mobile-nav-item {% if '/podcasts/' in request.path %}active{% endif %}">
+        <i class="bi bi-headphones"></i>
+        <span>Podcasts</span>
+    </a>
+    <a href="{% url 'contact:contact' %}" class="mobile-nav-item {% if '/contact/' in request.path %}active{% endif %}">
+        <i class="bi bi-envelope-fill"></i>
+        <span>Contact</span>
+    </a>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════
+     STYLES
+═══════════════════════════════════════════════════════════ -->
 <style>
-    .dropdown-item:hover {
-        background: rgba(255, 69, 0, 0.1) !important;
-        color: #fff !important;
+/* ── Desktop dropdown hover ── */
+.dropdown-item:hover {
+    background: rgba(255,69,0,0.1) !important;
+    color: #fff !important;
+}
+.dropdown-item:hover i { color: var(--primary-color) !important; }
+
+/* ── Topbar mobile ── */
+.mobile-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    background: #121212;
+    padding: .6rem 1rem;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.mobile-topbar .brand-name  { color: #fff; font-family: 'Bebas Neue', cursive; letter-spacing: .05em; }
+.mobile-topbar .brand-frequency { color: var(--primary-color, #FF4500); }
+
+.mobile-avatar-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+}
+.mobile-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--primary-color, #FF4500);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', cursive;
+    font-size: .8rem;
+    color: #fff;
+}
+.mobile-login-btn {
+    color: rgba(255,255,255,.7);
+    font-size: 1.5rem;
+    text-decoration: none;
+}
+.mobile-profile-dropdown {
+    background: #1f1f1f;
+    border: 1px solid rgba(255,69,0,0.2);
+    border-radius: 8px;
+}
+.mobile-profile-dropdown .dropdown-item {
+    color: rgba(255,255,255,.75);
+    font-size: .88rem;
+}
+
+/* ── Bottom nav ── */
+.mobile-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1040;
+    background: #121212;
+    border-top: 1px solid rgba(255,255,255,.08);
+    padding: .4rem 0 calc(.4rem + env(safe-area-inset-bottom));
+    justify-content: space-around;
+    align-items: center;
+}
+
+.mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .15rem;
+    text-decoration: none;
+    color: rgba(255,255,255,.45);
+    font-size: .62rem;
+    font-weight: 500;
+    letter-spacing: .02em;
+    padding: .25rem .5rem;
+    transition: color .18s ease;
+    flex: 1;
+}
+.mobile-nav-item i {
+    font-size: 1.35rem;
+    line-height: 1;
+    transition: transform .18s ease;
+}
+.mobile-nav-item.active {
+    color: #fff;
+}
+.mobile-nav-item.active i {
+    transform: scale(1.1);
+}
+/* Barre active sous l'icône */
+.mobile-nav-item.active::before {
+    content: '';
+    display: block;
+    width: 20px;
+    height: 3px;
+    background: var(--primary-color, #FF4500);
+    border-radius: 2px;
+    position: absolute;
+    top: 0;
+}
+.mobile-nav-item { position: relative; }
+
+/* Point rouge LIVE */
+.mobile-live-icon {
+    position: relative;
+    display: inline-block;
+    line-height: 1;
+}
+.mobile-live-dot {
+    position: absolute;
+    top: -2px;
+    right: -4px;
+    width: 7px;
+    height: 7px;
+    background: #e63946;
+    border-radius: 50%;
+    border: 1.5px solid #121212;
+    animation: blink 1.2s ease-in-out infinite;
+}
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: .3; }
+}
+
+/* Décaler le sticky player au-dessus de la bottom nav sur mobile */
+/* APRÈS */
+@media (max-width: 991.98px) {
+
+    /* Bottom nav : espace réservé au bas de la page */
+    body {
+        padding-bottom: calc(56px + env(safe-area-inset-bottom));
     }
-    .dropdown-item:hover i {
-        color: var(--primary-color) !important;
+
+    /* Sticky player visible → au-dessus de la bottom nav */
+    #sticky-player:not(.sp-hidden) {
+        bottom: calc(56px + env(safe-area-inset-bottom)) !important;
     }
+
+    /* Sticky player caché → sort complètement de l'écran vers le bas */
+    #sticky-player.sp-hidden {
+        bottom: 0 !important;
+        transform: translateY(150%) !important;
+    }
+}
 </style>
