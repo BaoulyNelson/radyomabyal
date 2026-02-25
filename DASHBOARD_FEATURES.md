@@ -59,7 +59,7 @@ Fournir au client une interface moderne et intuitive pour gérer sa station de r
 
 ### Informations de Base
 - Nom de la station
-- Fréquence (99.1 FM)
+- Fréquence (99.5 FM)
 - Slogan
 - Description
 - Logo (upload image)

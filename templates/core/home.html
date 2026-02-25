@@ -21,9 +21,15 @@ Haïti{% endblock %} {% block content %}
           <div
             class="d-flex gap-3 justify-content-center justify-content-lg-start"
           >
-            <a href="{% url 'live:live' %}" class="btn btn-primary btn-lg">
-              <i class="bi bi-play-circle"></i> Écouter en direct
-            </a>
+
+            <a href="#"
+            class="btn btn-primary btn-lg"
+            data-sp-src="{{ station_settings.icecast_stream_url }}"
+            data-sp-type="live"
+            data-sp-title="{{ station_settings.name }}"
+            data-sp-subtitle="{{ station_settings.frequency }} · En Direct">
+            <i class="bi bi-play-circle"></i> Écouter en direct
+          </a>
             <a
               href="{% url 'podcasts:episode_list' %}"
               class="btn btn-outline-light btn-lg"

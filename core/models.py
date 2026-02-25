@@ -167,10 +167,6 @@ class Parrain(models.Model):
 # (après la classe Parrain, avant "class Actualite")
 
 import re
-
-
-
-
 def extract_youtube_id(url):
     """
     Extrait l'ID YouTube (11 caractères) depuis tous les formats connus.
@@ -289,11 +285,21 @@ class Actualite(models.Model):
     def has_youtube(self):
         return bool(self.video_youtube_id)
 
+    # @property
+    # def youtube_embed_url(self):
+    #     if self.video_youtube_id:
+    #         return f'https://www.youtube.com/embed/{self.video_youtube_id}?rel=0&modestbranding=1'
+    #     return ''
+
     @property
     def youtube_embed_url(self):
         if self.video_youtube_id:
-            return f'https://www.youtube.com/embed/{self.video_youtube_id}?rel=0&modestbranding=1'
+            return (
+                f'https://www.youtube-nocookie.com/embed/{self.video_youtube_id}'
+                f'?rel=0&modestbranding=1&enablejsapi=1'
+            )
         return ''
+
 
     @property
     def youtube_thumbnail_url(self):

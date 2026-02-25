@@ -98,8 +98,12 @@ class ActualiteDetailView(DetailView):
     context_object_name = 'actualite'
     
     def get_queryset(self):
-        return Actualite.objects.filter(statut='publie').select_related('auteur', 'emission')
-    
+        qs = Actualite.objects.select_related('auteur', 'emission')
+        if self.request.user.is_staff or self.request.user.is_superuser:
+            return qs  # les admin/journalistes voient tout
+        return qs.filter(statut='publie')  # le public voit seulement les publiés
+
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
         

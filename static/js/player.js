@@ -12,7 +12,7 @@ document.addEventListener('DOMContentLoaded', function () {
     if (!audio || !playBtn || !stopBtn) return;
 
     // ─── État interne ────────────────────────────────────────────────
-    let isUserStopped   = false;   // true si l'utilisateur a cliqué Stop
+    let isUserStopped   = false;
     let stallTimer      = null;
     let reconnectAttempts = 0;
     const MAX_RECONNECT   = 10;
@@ -20,17 +20,37 @@ document.addEventListener('DOMContentLoaded', function () {
     // ─── Récupération de l'URL du flux ───────────────────────────────
     function getStreamUrl() {
         const src = audio.querySelector('source')?.src || audio.dataset.streamUrl || '';
-        // Ajoute timestamp pour contourner le cache navigateur
         return src.split('?')[0] + '?t=' + Date.now();
     }
 
     // ─── Lancement du flux ───────────────────────────────────────────
     function startStream() {
         isUserStopped = false;
+
+        // ══ STICKY PLAYER : on lui délègue la lecture ════════════════
+        // Il gère l'audio, la persistance inter-pages et la reconnexion.
+        if (window.StickyPlayer) {
+            const rawSrc = audio.querySelector('source')?.src
+                        || audio.dataset.streamUrl
+                        || window.RMFM_LIVE?.src
+                        || '';
+
+            window.StickyPlayer.load({
+                src      : rawSrc,
+                type     : 'live',
+                title    : window.RMFM_LIVE?.title    || 'RadyoMabyalFM',
+                subtitle : window.RMFM_LIVE?.subtitle || '99.5 FM · En Direct',
+            });
+
+            // Synchroniser l'UI de la page live avec le sticky
+            setUIPlaying(true);
+            animateVinyl(true);
+            return;   // ← le sticky prend le relai, on s'arrête ici
+        }
+        // ══ Fallback si sticky-player.js absent (ne devrait pas arriver) ══
         audio.src = getStreamUrl();
         audio.preload = 'none';
         audio.load();
-
         audio.play()
             .then(() => {
                 setUIPlaying(true);
@@ -48,29 +68,39 @@ document.addEventListener('DOMContentLoaded', function () {
     function stopStream() {
         isUserStopped = true;
         clearStallTimer();
+
+        // ══ STICKY PLAYER : on lui demande de s'arrêter ═══════════════
+        if (window.StickyPlayer) {
+            window.StickyPlayer.hideBar();   // cache la barre + coupe l'audio
+            setUIPlaying(false);
+            animateVinyl(false);
+            return;   // ← le sticky gère l'arrêt
+        }
+        // ══ Fallback ══════════════════════════════════════════════════
         audio.pause();
-        audio.src = '';   // Libère la connexion réseau
+        audio.src = '';
         setUIPlaying(false);
         animateVinyl(false);
     }
 
     // ─── Reconnexion automatique (avec backoff exponentiel) ──────────
+    // Gardée ici pour le fallback ; en pratique c'est sticky-player.js
+    // qui gère la reconnexion quand il est actif.
     function reconnect() {
         if (isUserStopped) return;
         if (reconnectAttempts >= MAX_RECONNECT) {
-            showPlayerError("Connexion perdue après plusieurs tentatives. Cliquez sur Écouter pour réessayer.");
+            showPlayerError("Connexion perdue. Cliquez sur Écouter pour réessayer.");
             setUIPlaying(false);
             animateVinyl(false);
             return;
         }
         reconnectAttempts++;
-        const delay = Math.min(1000 * reconnectAttempts, 10000); // max 10s entre tentatives
+        const delay = Math.min(1000 * reconnectAttempts, 10000);
         console.warn(`Reconnexion dans ${delay}ms (tentative ${reconnectAttempts}/${MAX_RECONNECT})`);
         setTimeout(startStream, delay);
     }
 
     // ─── Timer anti-stall ────────────────────────────────────────────
-    // Si l'audio ne progresse pas en 8s alors qu'il devrait jouer → reconnexion
     function startStallTimer() {
         clearStallTimer();
         stallTimer = setTimeout(() => {
@@ -86,19 +116,17 @@ document.addEventListener('DOMContentLoaded', function () {
         stallTimer = null;
     }
 
-    // ─── Événements audio natifs ─────────────────────────────────────
+    // ─── Événements audio natifs (fallback uniquement) ───────────────
     audio.addEventListener('playing', () => {
         reconnectAttempts = 0;
         clearStallTimer();
         setUIPlaying(true);
     });
 
-    // "waiting" = navigateur attend des données réseau
     audio.addEventListener('waiting', () => {
         if (!isUserStopped) startStallTimer();
     });
 
-    // "stalled" = navigateur n'arrive plus à récupérer les données
     audio.addEventListener('stalled', () => {
         if (!isUserStopped) {
             console.warn('Événement stalled détecté');
@@ -108,28 +136,33 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // "error" = erreur réseau ou format
     audio.addEventListener('error', () => {
         if (!isUserStopped) {
-            showPlayerError("Erreur de connexion au flux. Reconnexion en cours...");
+            showPlayerError("Erreur de connexion. Reconnexion en cours...");
             reconnect();
         }
     });
 
-    // "ended" = ne devrait jamais arriver sur un flux live → reconnexion
     audio.addEventListener('ended', () => {
         if (!isUserStopped) reconnect();
     });
 
-    // Progrès normal → réinitialiser le timer de stall
     audio.addEventListener('timeupdate', () => {
         if (!audio.paused && !isUserStopped) clearStallTimer();
     });
 
     // ─── Boutons Play / Stop ─────────────────────────────────────────
     playBtn.addEventListener('click', startStream);
-
     stopBtn.addEventListener('click', stopStream);
+
+    // ─── Synchronisation : si le sticky est déjà en lecture
+    //     quand on arrive sur la page live → mettre l'UI à jour ───────
+    // (ex: l'utilisateur avait cliqué depuis l'accueil)
+    const spAudio = document.getElementById('sp-audio');
+    if (spAudio && !spAudio.paused) {
+        setUIPlaying(true);
+        animateVinyl(true);
+    }
 
     // ─── UI ───────────────────────────────────────────────────────────
     function setUIPlaying(isPlaying) {
@@ -151,7 +184,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         const icon  = nowPlaying.querySelector('.now-playing-icon i');
         const label = nowPlaying.querySelector('.now-playing-label');
-        if (icon)  icon.className   = isPlaying ? 'bi bi-music-note-beamed' : 'bi bi-music-note';
+        if (icon)  icon.className    = isPlaying ? 'bi bi-music-note-beamed' : 'bi bi-music-note';
         if (label) label.textContent = isPlaying ? 'En lecture' : 'Prêt à écouter';
 
         const statusEl = document.getElementById('stream-status');
@@ -197,5 +230,5 @@ document.addEventListener('DOMContentLoaded', function () {
     if (peakEl)    peakEl.textContent    = '—';
     if (bitrateEl) bitrateEl.textContent = '128 kbps';
 
-    setUIPlaying(false);   // état initial
+    setUIPlaying(false);
 });

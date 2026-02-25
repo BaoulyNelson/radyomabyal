@@ -1,0 +1,360 @@
+/* ============================================================
+   STICKY PLAYER — RadyoMabyalFM
+   Ajouter à la fin de style.css
+   ============================================================ */
+
+/* ── Compensation du corps pour ne pas masquer le contenu ── */
+body {
+  transition: padding-bottom 0.3s ease;
+}
+
+/* ── Barre principale ─────────────────────────────────────── */
+#sticky-player {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 9990;
+  height: 68px;
+
+  background: #0e0e0e;
+  border-top: 1px solid rgba(255, 69, 0, 0.35);
+  box-shadow: 0 -4px 30px rgba(0, 0, 0, 0.6);
+
+  display: flex;
+  align-items: center;
+  gap: 0;
+
+  transform: translateY(0);
+  transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+#sticky-player.sp-hidden {
+  transform: translateY(110%);
+  pointer-events: none;
+}
+
+/* ── Ligne d'accent colorée en haut ─────────────────────── */
+#sticky-player::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg,
+    transparent 0%,
+    var(--primary-color) 30%,
+    var(--accent-color) 60%,
+    transparent 100%
+  );
+}
+
+/* ── Pochette / cover ────────────────────────────────────── */
+.sp-cover {
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #1a1a1a, #2d2d2d);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  color: var(--primary-color);
+  background-size: cover;
+  background-position: center;
+}
+
+/* ── Infos titre ─────────────────────────────────────────── */
+.sp-info {
+  flex: 1;
+  min-width: 0;
+  padding: 0 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+}
+
+.sp-title {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 1rem;
+  letter-spacing: 1px;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.2;
+}
+
+.sp-subtitle {
+  font-size: 0.7rem;
+  color: rgba(255,255,255,0.45);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── Badge LIVE ──────────────────────────────────────────── */
+.sp-live-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--primary-color);
+  color: #fff;
+  font-size: 0.6rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  padding: 2px 7px;
+  border-radius: 3px;
+  margin-top: 3px;
+  width: fit-content;
+}
+
+.sp-live-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #fff;
+  animation: sp-blink 1.2s ease-in-out infinite;
+}
+
+@keyframes sp-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.2; }
+}
+
+/* ── Barre de progression (podcast) ─────────────────────── */
+.sp-progress-wrap {
+  flex: 1;
+  max-width: 320px;
+  padding: 0 8px;
+  display: none;   /* visible via JS pour type=podcast */
+}
+
+#sp-progress {
+  height: 4px;
+  background: rgba(255,255,255,0.12);
+  border-radius: 2px;
+  cursor: pointer;
+  position: relative;
+  overflow: visible;
+}
+
+#sp-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+  border-radius: 2px;
+  width: 0%;
+  transition: width 0.4s linear;
+  position: relative;
+}
+
+#sp-progress-bar::after {
+  content: '';
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 4px rgba(255,69,0,.8);
+  opacity: 0;
+  transition: opacity .2s;
+}
+
+#sp-progress:hover #sp-progress-bar::after {
+  opacity: 1;
+}
+
+.sp-time {
+  font-size: 0.65rem;
+  color: rgba(255,255,255,0.4);
+  text-align: right;
+  margin-top: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Contrôles ───────────────────────────────────────────── */
+.sp-controls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 12px;
+}
+
+.sp-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: rgba(255,255,255,0.65);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  transition: color .2s, background .2s, transform .15s;
+  padding: 0;
+}
+
+.sp-btn:hover {
+  color: #fff;
+  background: rgba(255,255,255,.08);
+}
+
+.sp-btn:active {
+  transform: scale(0.9);
+}
+
+/* Bouton play — plus grand et coloré */
+#sp-play {
+  width: 44px;
+  height: 44px;
+  background: var(--primary-color);
+  color: #fff;
+  font-size: 1.3rem;
+  transition: background .2s, transform .15s, box-shadow .2s;
+}
+
+#sp-play:hover {
+  background: #cc3700;
+  box-shadow: 0 0 14px rgba(255,69,0,.5);
+  transform: scale(1.06);
+}
+
+/* ── Onde animée (visible quand playing) ─────────────────── */
+.sp-wave {
+  display: none;       /* géré par JS */
+  align-items: flex-end;
+  gap: 2px;
+  height: 20px;
+  padding: 0 8px;
+}
+
+.sp-wave span {
+  display: block;
+  width: 3px;
+  border-radius: 3px;
+  background: var(--primary-color);
+  animation: sp-wave-bar 1s ease-in-out infinite;
+}
+
+.sp-wave span:nth-child(1) { height: 40%; animation-delay: 0s;    }
+.sp-wave span:nth-child(2) { height: 80%; animation-delay: 0.1s;  }
+.sp-wave span:nth-child(3) { height: 60%; animation-delay: 0.2s;  }
+.sp-wave span:nth-child(4) { height: 100%;animation-delay: 0.15s; }
+.sp-wave span:nth-child(5) { height: 50%; animation-delay: 0.05s; }
+
+@keyframes sp-wave-bar {
+  0%, 100% { transform: scaleY(0.4); }
+  50%       { transform: scaleY(1);   }
+}
+
+/* ── Indicateur de chargement ────────────────────────────── */
+.sp-loading {
+  display: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgba(255,69,0,.3);
+  border-top-color: var(--primary-color);
+  border-radius: 50%;
+  animation: sp-spin 0.7s linear infinite;
+  margin: 0 6px;
+}
+
+@keyframes sp-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ── Volume ──────────────────────────────────────────────── */
+.sp-volume-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  min-width: 120px;
+}
+
+#sp-volume {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 80px;
+  height: 4px;
+  border-radius: 2px;
+  background: rgba(255,255,255,0.15);
+  outline: none;
+  cursor: pointer;
+  accent-color: var(--primary-color);
+}
+
+#sp-volume::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--primary-color);
+  cursor: pointer;
+  box-shadow: 0 0 4px rgba(255,69,0,.5);
+}
+
+/* ── Fréquence ───────────────────────────────────────────── */
+.sp-freq {
+  font-family: 'Bebas Neue', cursive;
+  font-size: 0.85rem;
+  color: var(--accent-color);
+  letter-spacing: 1px;
+  padding: 0 10px;
+  border-left: 1px solid rgba(255,255,255,.08);
+  white-space: nowrap;
+}
+
+/* ── Bouton fermer ───────────────────────────────────────── */
+#sp-close {
+  font-size: 0.85rem;
+  color: rgba(255,255,255,.3);
+  width: 32px;
+  height: 32px;
+  margin-right: 8px;
+}
+
+#sp-close:hover {
+  color: #fff;
+  background: rgba(255,255,255,.06);
+}
+
+/* ── Responsive ──────────────────────────────────────────── */
+@media (max-width: 768px) {
+  #sticky-player {
+    height: 60px;
+  }
+
+  .sp-cover {
+    width: 60px;
+    height: 60px;
+    font-size: 1.1rem;
+  }
+
+  .sp-volume-wrap,
+  .sp-freq,
+  .sp-wave {
+    display: none !important;
+  }
+
+  .sp-info {
+    padding: 0 10px;
+  }
+
+  .sp-title {
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  #sp-play {
+    width: 38px;
+    height: 38px;
+    font-size: 1.1rem;
+  }
+}

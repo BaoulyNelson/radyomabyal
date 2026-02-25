@@ -26,7 +26,7 @@ Après connexion, vous verrez :
 **Menu** : Configuration
 
 Modifiez :
-- ✏️ Nom de la station et fréquence (99.1 FM)
+- ✏️ Nom de la station et fréquence (99.5 FM)
 - 🎨 Logo de la station
 - 🌈 Couleurs du site (orange, noir, doré)
 - 🔗 Liens réseaux sociaux (Facebook, Instagram, etc.)

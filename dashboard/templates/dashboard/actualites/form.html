@@ -124,12 +124,27 @@
               </p>
 
               {% if actualite and actualite.has_youtube %}
+                <!-- ✅ FIX : youtube-nocookie.com + attribut allow complet -->
                 <div class="ratio ratio-16x9 mt-3 rounded overflow-hidden shadow-sm" id="youtube-preview-wrapper">
-                  <iframe src="{{ actualite.youtube_embed_url }}" allowfullscreen class="rounded" id="youtube-preview"></iframe>
+                  <iframe
+                    src="https://www.youtube-nocookie.com/embed/{{ actualite.video_youtube_id }}?rel=0&modestbranding=1"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen
+                    class="rounded"
+                    id="youtube-preview"
+                    loading="lazy">
+                  </iframe>
                 </div>
               {% else %}
                 <div class="ratio ratio-16x9 mt-3 rounded overflow-hidden shadow-sm d-none" id="youtube-preview-wrapper">
-                  <iframe src="" allowfullscreen class="rounded" id="youtube-preview"></iframe>
+                  <iframe
+                    src=""
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                    allowfullscreen
+                    class="rounded"
+                    id="youtube-preview"
+                    loading="lazy">
+                  </iframe>
                 </div>
               {% endif %}
             </div>
@@ -282,14 +297,15 @@
     });
 
   // ── Prévisualisation YouTube en temps réel ───────────────────────────────
+  // ✅ FIX : youtube-nocookie.com pour éviter l'erreur 153
   document.querySelector('input[name="video_url"]')
     ?.addEventListener('input', function () {
       const val     = this.value.trim();
-      const match   = val.match(/(?:v=|youtu\.be\/|embed\/)([A-Za-z0-9_-]{11})/);
+      const match   = val.match(/(?:[?&]v=|youtu\.be\/|embed\/|shorts\/)([A-Za-z0-9_-]{11})/);
       const wrapper = document.getElementById('youtube-preview-wrapper');
       const iframe  = document.getElementById('youtube-preview');
       if (match && wrapper && iframe) {
-        iframe.src = `https://www.youtube.com/embed/${match[1]}?rel=0&modestbranding=1`;
+        iframe.src = `https://www.youtube-nocookie.com/embed/${match[1]}?rel=0&modestbranding=1`;
         wrapper.classList.remove('d-none');
       } else if (wrapper) {
         wrapper.classList.add('d-none');
