@@ -1,29 +1,26 @@
-{% extends 'base.html' %}
-{% load static %}
-
-{% block title %}{{ episode.title }} | {{ station_settings.name }}{% endblock %}
-
-{% block extra_css %}
+{% extends 'base_radio.html' %} {% load static %} {% block title %}
+{{episode.title }} | {{ station_settings.name }}{% endblock %} 
+{% block extra_css%}
 
 <style>
   /* ── Extension des variables parentes ── */
   :root {
-    --ep-orange:    var(--primary-color);   /* #ff4500 */
-    --ep-dark:      var(--secondary-color); /* #1a1a1a */
-    --ep-gold:      var(--accent-color);    /* #ffd700 */
-    --ep-ink:       var(--text-dark);       /* #2c2c2c */
-    --ep-muted:     var(--text-light);      /* #6c757d */
-    --ep-bg:        var(--bg-light);        /* #f8f9fa */
-    --ep-border:    var(--border-color);    /* #dee2e6 */
+    --ep-orange: var(--primary-color); /* #ff4500 */
+    --ep-dark: var(--secondary-color); /* #1a1a1a */
+    --ep-gold: var(--accent-color); /* #ffd700 */
+    --ep-ink: var(--text-dark); /* #2c2c2c */
+    --ep-muted: var(--text-light); /* #6c757d */
+    --ep-bg: var(--bg-light); /* #f8f9fa */
+    --ep-border: var(--border-color); /* #dee2e6 */
 
     /* Propres au template */
-    --ep-surface:   #ffffff;
+    --ep-surface: #ffffff;
     --ep-dark-soft: #232323;
-    --ep-rule:      rgba(255,255,255,0.1);
-    --syne:         'Syne', sans-serif;
-    --lora:         'Lora', Georgia, serif;
-    --manrope:      'Manrope', sans-serif;
-    --ease:         cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --ep-rule: rgba(255, 255, 255, 0.1);
+    --syne: "Syne", sans-serif;
+    --lora: "Lora", Georgia, serif;
+    --manrope: "Manrope", sans-serif;
+    --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
   }
 
   /* ── Page wrapper ── */
@@ -57,16 +54,18 @@
     transition: transform 8s var(--ease);
   }
 
-  .ep-hero:hover .ep-hero__bg { transform: scale(1.08); }
+  .ep-hero:hover .ep-hero__bg {
+    transform: scale(1.08);
+  }
 
   .ep-hero__overlay {
     position: absolute;
     inset: 0;
     background: linear-gradient(
       to top,
-      rgba(15,15,15,0.96) 0%,
-      rgba(15,15,15,0.5)  50%,
-      rgba(15,15,15,0.15) 100%
+      rgba(15, 15, 15, 0.96) 0%,
+      rgba(15, 15, 15, 0.5) 50%,
+      rgba(15, 15, 15, 0.15) 100%
     );
   }
 
@@ -84,7 +83,7 @@
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: rgba(255,255,255,0.45);
+    color: rgba(255, 255, 255, 0.45);
     margin-bottom: 28px;
     display: flex;
     align-items: center;
@@ -92,13 +91,17 @@
   }
 
   .ep-breadcrumb a {
-    color: rgba(255,255,255,0.45);
+    color: rgba(255, 255, 255, 0.45);
     text-decoration: none;
     transition: color 0.2s;
   }
 
-  .ep-breadcrumb a:hover { color: var(--ep-orange); }
-  .ep-breadcrumb-sep { opacity: 0.3; }
+  .ep-breadcrumb a:hover {
+    color: var(--ep-orange);
+  }
+  .ep-breadcrumb-sep {
+    opacity: 0.3;
+  }
 
   /* Show badge */
   .ep-show-badge {
@@ -119,13 +122,16 @@
     transition: opacity 0.2s;
   }
 
-  .ep-show-badge:hover { opacity: 0.85; color: #fff; }
+  .ep-show-badge:hover {
+    opacity: 0.85;
+    color: #fff;
+  }
 
   .ep-show-badge__dot {
     width: 22px;
     height: 22px;
     border-radius: 2px;
-    background: rgba(0,0,0,0.25);
+    background: rgba(0, 0, 0, 0.25);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -170,13 +176,20 @@
     font-family: var(--manrope);
     font-size: 11.5px;
     font-weight: 500;
-    color: rgba(255,255,255,0.65);
-    border-right: 1px solid rgba(255,255,255,0.15);
+    color: rgba(255, 255, 255, 0.65);
+    border-right: 1px solid rgba(255, 255, 255, 0.15);
   }
 
-  .ep-meta-pill:last-child { border-right: none; }
-  .ep-meta-pill:first-child { padding-left: 0; }
-  .ep-meta-pill i { color: var(--ep-orange); font-size: 13px; }
+  .ep-meta-pill:last-child {
+    border-right: none;
+  }
+  .ep-meta-pill:first-child {
+    padding-left: 0;
+  }
+  .ep-meta-pill i {
+    color: var(--ep-orange);
+    font-size: 13px;
+  }
 
   /* ════════════════════════════════
      LAYOUT PRINCIPAL
@@ -210,9 +223,11 @@
   }
 
   .ep-player::before {
-    content: '';
+    content: "";
     position: absolute;
-    top: 0; left: 0; right: 0;
+    top: 0;
+    left: 0;
+    right: 0;
     height: 3px;
     background: linear-gradient(90deg, var(--ep-orange), var(--ep-gold));
   }
@@ -223,7 +238,7 @@
     font-weight: 700;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: rgba(255,255,255,0.35);
+    color: rgba(255, 255, 255, 0.35);
     margin-bottom: 16px;
   }
 
@@ -255,13 +270,15 @@
     font-size: 11px;
     font-weight: 600;
     letter-spacing: 0.06em;
-    color: rgba(255,255,255,0.35);
+    color: rgba(255, 255, 255, 0.35);
     text-decoration: none;
     text-transform: uppercase;
     transition: color 0.2s;
   }
 
-  .ep-player__download:hover { color: var(--ep-orange); }
+  .ep-player__download:hover {
+    color: var(--ep-orange);
+  }
 
   /* ── Tags ── */
   .ep-tags {
@@ -313,7 +330,9 @@
     font-weight: 400;
   }
 
-  .ep-description-body p { margin-bottom: 1.5em; }
+  .ep-description-body p {
+    margin-bottom: 1.5em;
+  }
 
   .ep-description-body p:first-of-type::first-letter {
     font-family: var(--syne);
@@ -343,7 +362,11 @@
     margin-bottom: 16px;
   }
 
-  .ep-share-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+  .ep-share-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
 
   .ep-share-btn {
     display: inline-flex;
@@ -364,12 +387,21 @@
 
   .ep-share-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 4px 14px rgba(0,0,0,0.08);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
   }
 
-  .ep-share-btn--fb:hover { border-color: #1877f2; color: #1877f2; }
-  .ep-share-btn--tw:hover { border-color: #000; color: #000; }
-  .ep-share-btn--wa:hover { border-color: #25d366; color: #25d366; }
+  .ep-share-btn--fb:hover {
+    border-color: #1877f2;
+    color: #1877f2;
+  }
+  .ep-share-btn--tw:hover {
+    border-color: #000;
+    color: #000;
+  }
+  .ep-share-btn--wa:hover {
+    border-color: #25d366;
+    color: #25d366;
+  }
 
   /* Back button */
   .ep-back {
@@ -384,10 +416,15 @@
     text-transform: uppercase;
     color: var(--ep-muted);
     text-decoration: none;
-    transition: color 0.2s, gap 0.2s;
+    transition:
+      color 0.2s,
+      gap 0.2s;
   }
 
-  .ep-back:hover { color: var(--ep-ink); gap: 14px; }
+  .ep-back:hover {
+    color: var(--ep-ink);
+    gap: 14px;
+  }
 
   /* ════════════════════════════════
      SIDEBAR
@@ -408,9 +445,11 @@
   }
 
   .ep-show-card::after {
-    content: '';
+    content: "";
     position: absolute;
-    bottom: 0; left: 0; right: 0;
+    bottom: 0;
+    left: 0;
+    right: 0;
     height: 3px;
     background: linear-gradient(90deg, var(--ep-orange), var(--ep-gold));
   }
@@ -449,12 +488,14 @@
     transition: color 0.2s;
   }
 
-  .ep-show-card__title:hover { color: var(--ep-gold); }
+  .ep-show-card__title:hover {
+    color: var(--ep-gold);
+  }
 
   .ep-show-card__host {
     font-family: var(--manrope);
     font-size: 12px;
-    color: rgba(255,255,255,0.4);
+    color: rgba(255, 255, 255, 0.4);
     margin-bottom: 12px;
     display: flex;
     align-items: center;
@@ -465,7 +506,7 @@
     font-family: var(--manrope);
     font-size: 12.5px;
     line-height: 1.65;
-    color: rgba(255,255,255,0.5);
+    color: rgba(255, 255, 255, 0.5);
   }
 
   .ep-show-card__link {
@@ -483,7 +524,9 @@
     transition: gap 0.2s;
   }
 
-  .ep-show-card__link:hover { gap: 10px; }
+  .ep-show-card__link:hover {
+    gap: 10px;
+  }
 
   /* ── Related episodes heading ── */
   .ep-related-heading {
@@ -511,10 +554,17 @@
     align-items: center;
   }
 
-  .ep-related-item:hover { opacity: 0.65; }
-  .ep-related-item:hover .ep-related-thumb { transform: scale(1.05); }
+  .ep-related-item:hover {
+    opacity: 0.65;
+  }
+  .ep-related-item:hover .ep-related-thumb {
+    transform: scale(1.05);
+  }
 
-  .ep-related-thumb-wrap { overflow: hidden; border-radius: 2px; }
+  .ep-related-thumb-wrap {
+    overflow: hidden;
+    border-radius: 2px;
+  }
 
   .ep-related-thumb {
     width: 72px;
@@ -536,7 +586,11 @@
     border-radius: 2px;
   }
 
-  .ep-related-info { display: flex; flex-direction: column; gap: 5px; }
+  .ep-related-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
 
   .ep-related-number {
     font-family: var(--syne);
@@ -563,23 +617,46 @@
 
   /* ══ Fade-in animation ══ */
   @keyframes epFadeUp {
-    from { opacity: 0; transform: translateY(20px); }
-    to   { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   .ep-hero__content > * {
     animation: epFadeUp 0.6s var(--ease) both;
   }
 
-  .ep-breadcrumb    { animation-delay: 0.0s;  }
-  .ep-show-badge    { animation-delay: 0.08s; }
-  .ep-number        { animation-delay: 0.12s; }
-  .ep-hero__title   { animation-delay: 0.18s; }
-  .ep-hero__meta    { animation-delay: 0.26s; }
+  .ep-breadcrumb {
+    animation-delay: 0s;
+  }
+  .ep-show-badge {
+    animation-delay: 0.08s;
+  }
+  .ep-number {
+    animation-delay: 0.12s;
+  }
+  .ep-hero__title {
+    animation-delay: 0.18s;
+  }
+  .ep-hero__meta {
+    animation-delay: 0.26s;
+  }
 
-  .ep-player        { animation: epFadeUp 0.5s 0.3s var(--ease) both; }
-  .ep-tags          { animation: epFadeUp 0.5s 0.36s var(--ease) both; }
-  .ep-description-label, .ep-description-body { animation: epFadeUp 0.5s 0.42s var(--ease) both; }
+  .ep-player {
+    animation: epFadeUp 0.5s 0.3s var(--ease) both;
+  }
+  .ep-tags {
+    animation: epFadeUp 0.5s 0.36s var(--ease) both;
+  }
+  .ep-description-label,
+  .ep-description-body {
+    animation: epFadeUp 0.5s 0.42s var(--ease) both;
+  }
 
   /* ══ Responsive ══ */
   @media (max-width: 960px) {
@@ -599,37 +676,58 @@
       position: static;
     }
 
-    .ep-show-card__cover { aspect-ratio: 21/6; }
+    .ep-show-card__cover {
+      aspect-ratio: 21/6;
+    }
   }
 
   @media (max-width: 520px) {
-    .ep-hero { min-height: 360px; }
-    .ep-hero__title { font-size: 1.7rem; }
-    .ep-meta-pill { font-size: 10px; }
-    .ep-player { padding: 20px; }
-    .ep-description-body { font-size: 0.97rem; }
-    .ep-description-body p:first-of-type::first-letter { font-size: 3rem; }
+    .ep-hero {
+      min-height: 360px;
+    }
+    .ep-hero__title {
+      font-size: 1.7rem;
+    }
+    .ep-meta-pill {
+      font-size: 10px;
+    }
+    .ep-player {
+      padding: 20px;
+    }
+    .ep-description-body {
+      font-size: 0.97rem;
+    }
+    .ep-description-body p:first-of-type::first-letter {
+      font-size: 3rem;
+    }
   }
 </style>
-{% endblock %}
-
+{% endblock %} 
 {% block content %}
 <div class="ep-page">
-
   <!-- ══════ HERO ══════ -->
   <div class="ep-hero">
     {% if episode.get_cover_image_url %}
-    <img src="{{ episode.get_cover_image_url }}"
-         alt="{{ episode.title }}"
-         class="ep-hero__bg">
+    <img
+      src="{{ episode.get_cover_image_url }}"
+      alt="{{ episode.title }}"
+      class="ep-hero__bg"
+    />
     {% else %}
-    <div style="position:absolute;inset:0;background:radial-gradient(ellipse at 30% 60%, #ff450033 0%, transparent 60%), var(--ep-dark);"></div>
+    <div
+      style="
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(ellipse at 30% 60%, #ff450033 0%, transparent 60%),
+          var(--ep-dark);
+      "
+    ></div>
     {% endif %}
     <div class="ep-hero__overlay"></div>
 
     <div class="ep-hero__content">
       <div class="container">
-
         <!-- Breadcrumb -->
         <nav class="ep-breadcrumb" aria-label="breadcrumb">
           <a href="{% url 'core:home' %}">Accueil</a>
@@ -642,7 +740,7 @@
         <!-- Show badge -->
         <a href="{{ episode.show.get_absolute_url }}" class="ep-show-badge">
           <span class="ep-show-badge__dot">
-            <i class="bi bi-broadcast" style="font-size:11px;"></i>
+            <i class="bi bi-broadcast" style="font-size: 11px"></i>
           </span>
           {{ episode.show.title }}
         </a>
@@ -666,15 +764,13 @@
             <i class="bi bi-clock"></i>
             {{ episode.get_duration_display }}
           </span>
-          {% endif %}
-          {% if episode.get_file_size_display %}
+          {% endif %} {% if episode.get_file_size_display %}
           <span class="ep-meta-pill">
             <i class="bi bi-file-earmark-music"></i>
             {{ episode.get_file_size_display }}
           </span>
           {% endif %}
         </div>
-
       </div>
     </div>
   </div>
@@ -682,19 +778,21 @@
 
   <!-- ══════ LAYOUT ══════ -->
   <div class="ep-layout">
-
     <!-- ── Colonne principale ── -->
     <main class="ep-main">
-
       <!-- Lecteur audio -->
       {% if episode.get_audio_url %}
       <div class="ep-player">
         <p class="ep-player__label">Écouter l'épisode</p>
         <audio controls class="w-100">
-          <source src="{{ episode.get_audio_url }}" type="audio/mpeg">
+          <source src="{{ episode.get_audio_url }}" type="audio/mpeg" />
           Votre navigateur ne supporte pas la lecture audio.
         </audio>
-        <a href="{{ episode.get_audio_url }}" download class="ep-player__download">
+        <a
+          href="{{ episode.get_audio_url }}"
+          download
+          class="ep-player__download"
+        >
           <i class="bi bi-download"></i> Télécharger l'épisode
         </a>
       </div>
@@ -704,7 +802,10 @@
       {% if episode.tags.all %}
       <div class="ep-tags">
         {% for tag in episode.tags.all %}
-        <a href="{% url 'podcasts:episode_list' %}?tag={{ tag.slug }}" class="ep-tag">
+        <a
+          href="{% url 'podcasts:episode_list' %}?tag={{ tag.slug }}"
+          class="ep-tag"
+        >
           #{{ tag.name }}
         </a>
         {% endfor %}
@@ -721,19 +822,28 @@
       <div class="ep-share">
         <p class="ep-share-label">Partager cet épisode</p>
         <div class="ep-share-buttons">
-          <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}"
-             target="_blank" rel="noopener"
-             class="ep-share-btn ep-share-btn--fb">
+          <a
+            href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}"
+            target="_blank"
+            rel="noopener"
+            class="ep-share-btn ep-share-btn--fb"
+          >
             <i class="bi bi-facebook"></i> Facebook
           </a>
-          <a href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}&text={{ episode.title }}"
-             target="_blank" rel="noopener"
-             class="ep-share-btn ep-share-btn--tw">
+          <a
+            href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}&text={{ episode.title }}"
+            target="_blank"
+            rel="noopener"
+            class="ep-share-btn ep-share-btn--tw"
+          >
             <i class="bi bi-twitter-x"></i> Twitter
           </a>
-          <a href="https://wa.me/?text={{ episode.title }}%20{{ request.build_absolute_uri }}"
-             target="_blank" rel="noopener"
-             class="ep-share-btn ep-share-btn--wa">
+          <a
+            href="https://wa.me/?text={{ episode.title }}%20{{ request.build_absolute_uri }}"
+            target="_blank"
+            rel="noopener"
+            class="ep-share-btn ep-share-btn--wa"
+          >
             <i class="bi bi-whatsapp"></i> WhatsApp
           </a>
         </div>
@@ -743,36 +853,41 @@
       <a href="{% url 'podcasts:episode_list' %}" class="ep-back">
         <i class="bi bi-arrow-left"></i> Tous les épisodes
       </a>
-
     </main>
 
     <!-- ── Sidebar ── -->
     <aside class="ep-sidebar">
-
       <!-- Show card -->
       <div class="ep-show-card">
         {% if episode.show.cover_image %}
-        <img src="{{ episode.show.cover_image.url }}"
-             alt="{{ episode.show.title }}"
-             class="ep-show-card__cover">
+        <img
+          src="{{ episode.show.cover_image.url }}"
+          alt="{{ episode.show.title }}"
+          class="ep-show-card__cover"
+        />
         {% endif %}
         <div class="ep-show-card__body">
           <p class="ep-show-card__kicker">L'émission</p>
-          <a href="{{ episode.show.get_absolute_url }}" class="ep-show-card__title">
+          <a
+            href="{{ episode.show.get_absolute_url }}"
+            class="ep-show-card__title"
+          >
             {{ episode.show.title }}
           </a>
           {% if episode.show.host.exists %}
           <p class="ep-show-card__host">
-            <i class="bi bi-person" style="color: var(--ep-orange);"></i>
-            {% for host in episode.show.host.all %}
-              {{ host.prenom }} {{ host.nom }}{% if not forloop.last %}, {% endif %}
-            {% endfor %}
+            <i class="bi bi-person" style="color: var(--ep-orange)"></i>
+            {% for host in episode.show.host.all %} {{ host.prenom }} 
+            {{host.nom }}{% if not forloop.last %}, {% endif %} {% endfor %}
           </p>
           {% endif %}
           <p class="ep-show-card__desc">
             {{ episode.show.description|truncatewords:28 }}
           </p>
-          <a href="{{ episode.show.get_absolute_url }}" class="ep-show-card__link">
+          <a
+            href="{{ episode.show.get_absolute_url }}"
+            class="ep-show-card__link"
+          >
             Voir tous les épisodes <i class="bi bi-arrow-right"></i>
           </a>
         </div>
@@ -784,12 +899,13 @@
 
       {% for rel in related_episodes %}
       <a href="{{ rel.get_absolute_url }}" class="ep-related-item">
-
         <div class="ep-related-thumb-wrap">
           {% if rel.get_cover_image_url %}
-          <img src="{{ rel.get_cover_image_url }}"
-               alt="{{ rel.title }}"
-               class="ep-related-thumb">
+          <img
+            src="{{ rel.get_cover_image_url }}"
+            alt="{{ rel.title }}"
+            class="ep-related-thumb"
+          />
           {% else %}
           <div class="ep-related-placeholder">
             <i class="bi bi-mic"></i>
@@ -802,16 +918,15 @@
           <span class="ep-related-number">Ep. {{ rel.episode_number }}</span>
           {% endif %}
           <span class="ep-related-title">{{ rel.title }}</span>
-          <span class="ep-related-date">{{ rel.published_date|date:"d F Y" }}</span>
+          <span class="ep-related-date"
+            >{{ rel.published_date|date:"d F Y" }}</span
+          >
         </div>
-
       </a>
-      {% endfor %}
-      {% endif %}
-
+      {% endfor %} {% endif %}
     </aside>
-
-  </div><!-- /.ep-layout -->
-
-</div><!-- /.ep-page -->
+  </div>
+  <!-- /.ep-layout -->
+</div>
+<!-- /.ep-page -->
 {% endblock %}

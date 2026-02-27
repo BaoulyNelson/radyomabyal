@@ -64,7 +64,7 @@
 
 <!-- LOGIN PANEL -->
 <div class="auth-panel {% if active_tab == 'login' %}active{% endif %}" id="panel-login">
-    <form method="POST" action="{% url 'registration:auth' %}">
+    <form method="POST" action="{% url 'registration:login' %}">
         {% csrf_token %}
         <div class="mb-form">
             <label class="form-label" for="{{ login_form.identifier.id_for_label }}">
@@ -117,7 +117,7 @@
 
 <!-- REGISTER PANEL -->
 <div class="auth-panel {% if active_tab == 'register' %}active{% endif %}" id="panel-register">
-    <form method="POST" action="{% url 'registration:auth' %}">
+    <form method="POST" action="{% url 'registration:login' %}">
         {% csrf_token %}
 
         <div class="row g-3 mb-form">

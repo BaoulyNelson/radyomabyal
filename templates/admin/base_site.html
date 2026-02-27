@@ -1,0 +1,84 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block extrastyle %}
+{{ block.super }}
+<style>
+:root {
+  --primary: #e63946;
+  --secondary: #1a1d21;
+  --accent: #e63946;
+  --primary-fg: #fff;
+  --body-fg: #1a1d21;
+  --body-bg: #f8f9fa;
+  --body-loud-color: #0d0d0d;
+  --header-color: #fff;
+  --header-bg: #0d0d0d;
+  --header-link-color: rgba(255, 255, 255, 0.8);
+  --breadcrumbs-bg: #1a1d21;
+  --breadcrumbs-fg: rgba(255, 255, 255, 0.75);
+  --link-fg: #e63946;
+  --link-hover-color: #c1121f;
+  --link-selected-fg: #e63946;
+  --darkened-bg: #f0f2f5;
+  --selected-bg: #fff5f5;
+  --hairline-color: #e5e7eb;
+}
+#header {
+  font-family: "Playfair Display", Georgia, serif;
+  letter-spacing: -0.02em;
+}
+#header h1 a {
+  color: #fff;
+}
+#branding h1 {
+  font-weight: 900;
+  font-size: 1.4rem;
+}
+#branding h1 a:link,
+#branding h1 a:visited {
+  color: #fff;
+}
+.module h2,
+.module caption,
+.inline-group h2 {
+  background: #1a1d21;
+}
+.submit-row {
+  background: #f0f2f5;
+  border-top: 1px solid #e5e7eb;
+}
+.submit-row input,
+.submit-row .btn {
+  background: #e63946;
+}
+.submit-row a.deletelink {
+  background: #6c757d;
+}
+.dashboard #content {
+  max-width: 100%;
+}
+
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;700&display=swap');
+  body, td, th { font-family: 'DM Sans', system-ui, sans-serif; }
+</style>
+{% endblock %}
+
+{% block branding %}
+<h1 id="site-name">
+  <a href="{% url 'admin:index' %}">
+    <span style="color:var(--primary)">Radyo</span>MabyalFM
+    <small style="font-size:.55em;opacity:.7;font-weight:400;letter-spacing:.05em;font-family:'DM Sans',sans-serif">
+    
+    </small>
+  </a>
+</h1>
+{% endblock %}
+
+{% block nav-global %}
+<div style="background:#1a1d21;padding:.4rem 1rem;text-align:right;font-size:.78rem">
+  <a href="/" target="_blank" style="color:rgba(255,255,255,.6);text-decoration:none">
+    <i>↗</i> Voir le site
+  </a>
+</div>
+{% endblock %}

@@ -1,9 +1,5 @@
-{% extends 'base.html' %}
-{% load static %}
-
-{% block title %}Nos Animateurs | {{ station_settings.name }}{% endblock %}
-
-{% block content %}
+{% extends 'base_radio.html' %} {% load static %} {% block title %}Nos
+Animateurs | {{ station_settings.name }}{% endblock %} {% block content %}
 
 <!-- Page Hero -->
 <section class="animateurs-hero py-5">
@@ -15,11 +11,9 @@
         </p>
         <h1 class="display-4 text-brand fw-bold mb-3">Nos Animateurs</h1>
         <p class="lead text-muted">
-          Découvrez les voix passionnées qui donnent vie à
-          {% if station_settings %}{{ station_settings.name }}{% else %}notre radio{% endif %}
-          chaque jour.
+          Découvrez les voix passionnées qui donnent vie à {% if station_settings %}{{ station_settings.name }}{% else %}notre radio{% endif %} chaque jour.
         </p>
-        <hr class="hero-divider mx-auto mt-4">
+        <hr class="hero-divider mx-auto mt-4" />
       </div>
     </div>
   </div>
@@ -49,14 +43,19 @@
 </section>
 
 <!-- CTA -->
-<section class="py-5" style="background: rgba(26,26,26,0.5);">
+<section class="py-5" style="background: rgba(26, 26, 26, 0.5)">
   <div class="container text-center">
     <h4 class="text-white mb-3">Envie de rejoindre l'équipe ?</h4>
-    <p class="text-muted mb-4">Contactez-nous pour en savoir plus sur les opportunités disponibles.</p>
+    <p class="text-muted mb-4">
+      Contactez-nous pour en savoir plus sur les opportunités disponibles.
+    </p>
     <a href="{% url 'contact:contact' %}" class="btn btn-primary btn-lg">
       <i class="bi bi-envelope me-2"></i>Nous contacter
     </a>
-    <a href="{% url 'shows:show_list' %}" class="btn btn-outline-light btn-lg ms-3">
+    <a
+      href="{% url 'shows:show_list' %}"
+      class="btn btn-outline-light btn-lg ms-3"
+    >
       <i class="bi bi-collection-play me-2"></i>Voir les émissions
     </a>
   </div>

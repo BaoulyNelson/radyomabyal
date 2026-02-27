@@ -1,0 +1,596 @@
+{% load static %} {% load humanize %} {% load news_tags %}
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- ── SEO de base ─────────────────────────────────────────────────────── -->
+  <title>{% block title %}{{ site_config.name }}{% endblock %} — {{ site_config.tagline }}</title>
+  <meta name="description"  content="{% block meta_description %}{{ site_config.tagline }}{% endblock %}" />
+  <meta name="keywords"     content="{% block meta_keywords %}{{ site_config.meta_keywords }}{% endblock %}" />
+  <meta name="author"       content="{{ site_config.name }}" />
+  <meta name="robots"       content="index, follow" />
+  <link rel="canonical"     href="{% block canonical %}{{ request.build_absolute_uri }}{% endblock %}" />
+
+  <!-- ── Open Graph (Facebook, LinkedIn, WhatsApp) ──────────────────────── -->
+  <meta property="og:site_name"   content="{{ site_config.name }}" />
+  <meta property="og:type"        content="{% block og_type %}website{% endblock %}" />
+  <meta property="og:title"       content="{% block og_title %}{{ site_config.name }}{% endblock %}" />
+  <meta property="og:description" content="{% block og_description %}{{ site_config.tagline }}{% endblock %}" />
+  <meta property="og:url"         content="{{ request.build_absolute_uri }}" />
+  <meta property="og:image"       content="{% block og_image %}{% if site_config.logo %}{{ request.scheme }}://{{ request.get_host }}{{ site_config.logo.url }}{% elif site_config.logo_url %}{{ site_config.logo_url }}{% endif %}{% endblock %}" />
+  <meta property="og:image:width"  content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale"      content="fr_FR" />
+
+  <!-- ── Twitter Card ───────────────────────────────────────────────────── -->
+  <meta name="twitter:card"        content="summary_large_image" />
+  <meta name="twitter:site"        content="{% if site_config.twitter_url %}@{{ site_config.twitter_url|cut:'https://twitter.com/'|cut:'https://x.com/' }}{% endif %}" />
+  <meta name="twitter:title"       content="{% block twitter_title %}{{ site_config.name }}{% endblock %}" />
+  <meta name="twitter:description" content="{% block twitter_description %}{{ site_config.tagline }}{% endblock %}" />
+  <meta name="twitter:image"       content="{% block twitter_image %}{% if site_config.logo_url %}{{ site_config.logo_url }}{% endif %}{% endblock %}" />
+
+  <!-- ── Favicon ────────────────────────────────────────────────────────── -->
+  <link rel="icon"             href="{% static 'images/logo.jpg' %}" type="image/x-icon" />
+  <link rel="apple-touch-icon" href="{% static 'images/logo.jpg' %}" />
+    {% if site_config.logo %}
+    <meta property="og:image"
+          content="{{ request.scheme }}://{{ request.get_host }}{{ site_config.logo.url }}" />
+    {% elif site_config.logo_url %}
+    <meta property="og:image"
+          content="{{ site_config.logo_url }}" />
+    {% endif %}
+  <!-- ── CSS ────────────────────────────────────────────────────────────── -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+  <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+  <link rel="stylesheet" href="{% static 'css/news.css' %}" />
+  {% block extra_css %}{% endblock %}
+</head>
+  <body>
+    <!-- Reading Progress Bar -->
+    <div id="progress-bar"></div>
+
+    <!-- ═══ BREAKING NEWS TICKER ═══════════════════════════════════════════════ -->
+    {% if site_config.breaking_ticker %}
+    <div class="breaking-bar d-flex align-items-center">
+      <span class="breaking-bar__label"
+        ><i class="bi bi-lightning-fill me-1"></i>Alerte</span
+      >
+      <div class="breaking-bar__track ms-3">
+        <div class="breaking-bar__inner">
+          {% for item in site_config.breaking_ticker|split:"|" %}
+          <span>{{ item|trim|striptags }}</span>
+          <span class="breaking-bar__sep">•</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- ═══ MASTHEAD ═══════════════════════════════════════════════════════════ -->
+    <header class="masthead">
+      <div class="container">
+        <div class="d-flex align-items-center justify-content-between">
+          <!-- Logo -->
+          <a href="{% url 'core:home' %}" class="d-block text-decoration-none">
+            {% if site_config.logo %}
+            <img
+              src="{{ site_config.logo.url }}"
+              alt="{{ site_config.name }}"
+              height="48"
+            />
+            {% elif site_config.logo_url %}
+            <img
+              src="{{ site_config.logo_url }}"
+              alt="{{ site_config.name }}"
+              height="48"
+            />
+            {% else %}
+            <div class="masthead__logo">Radyo<span>MabyalFM</span></div>
+            <div class="masthead__tagline">{{ site_config.tagline }}</div>
+            {% endif %}
+          </a>
+
+          <!-- Date + actions -->
+          <div class="d-flex align-items-center gap-3">
+            <span class="masthead__date d-none d-md-block">
+              <i class="bi bi-calendar3 me-1"></i>
+              {% now "l j F Y" %}
+            </span>
+            <!-- Search button (desktop) -->
+            <button
+              class="search-btn d-none d-lg-flex align-items-center gap-2 text-dark"
+              data-search-open
+            >
+              <i class="bi bi-search"></i> Rechercher {% comment %}
+              <kbd class="ms-1 opacity-50">Ctrl K</kbd> {% endcomment %}
+            </button>
+            <!-- Auth button -->
+            {% if request.user.is_authenticated %}
+            <a
+              href="{% url 'registration:profile' %}"
+              class="profile-btn d-flex align-items-center gap-2 text-decoration-none"
+              title="{{ request.user.get_full_name|default:request.user.username }}"
+            >
+              {% if request.user.profile.avatar %}
+              <img
+                src="{{ request.user.profile.avatar.url }}"
+                alt="Avatar"
+                style="
+                  width: 34px;
+                  height: 34px;
+                  border-radius: 50%;
+                  object-fit: cover;
+                  border: 2px solid var(--border);
+                "
+              />
+              {% else %}
+              <div
+                style="
+                  width: 34px;
+                  height: 34px;
+                  border-radius: 50%;
+                  background: var(--red);
+                  display: inline-flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-family: var(--font-display);
+                  font-size: 0.85rem;
+                  font-weight: 900;
+                  color: #fff;
+                  flex-shrink: 0;
+                "
+              >
+                {{ request.user.profile.get_initials }}
+              </div>
+              {% endif %}
+              <span
+                class="d-none d-xl-block"
+                style="font-size: 0.8rem; font-weight: 600; color: var(--dark)"
+              >
+                {{ request.user.first_name|default:request.user.username }}
+              </span>
+            </a>
+            {% else %}
+            <a
+              href="{% url 'registration:login' %}"
+              class="profile-btn d-flex align-items-center gap-1 text-decoration-none"
+              style="
+                font-size: 0.8rem;
+                font-weight: 600;
+                color: var(--dark);
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                padding: 0.3rem 0.75rem;
+                transition: all var(--transition);
+              "
+              onmouseover="
+                this.style.borderColor = 'var(--red)';
+                this.style.color = 'var(--red)';
+              "
+              onmouseout="
+                this.style.borderColor = 'var(--border)';
+                this.style.color = 'var(--dark)';
+              "
+            >
+              <i class="bi bi-person-circle fs-4"></i>
+              <span class="d-none d-md-inline">Connexion</span>
+            </a>
+            {% endif %}
+            <!-- Mobile hamburger -->
+            <button
+              class="btn btn-sm d-lg-none"
+              style="border: 1px solid #ddd"
+              data-bs-toggle="offcanvas"
+              data-bs-target="#mobileSidebar"
+              aria-controls="mobileSidebar"
+            >
+              <i class="bi bi-list fs-5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══ PRIMARY NAV (desktop) ═════════════════════════════════════════════ -->
+    <nav class="primary-nav d-none d-lg-block">
+      <div class="container">
+        <div class="d-flex align-items-center">
+          <ul class="nav me-auto">
+            <li class="nav-item">
+              <a
+                class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+                href="{% url 'news:home' %}"
+                >Accueil</a
+              >
+            </li>
+            {% for cat in nav_categories %}
+            <li class="nav-item">
+              <a
+                class="nav-link {% if request.resolver_match.kwargs.slug == cat.slug %}active{% endif %}"
+                href="{{ cat.get_absolute_url }}"
+                >{{ cat.name }}</a
+              >
+            </li>
+            {% endfor %}
+          </ul>
+          <button class="search-btn d-lg-none" data-search-open>
+            <i class="bi bi-search"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ═══ MOBILE SIDEBAR ════════════════════════════════════════════════════ -->
+    <div
+      class="offcanvas offcanvas-start offcanvas-sidebar"
+      tabindex="-1"
+      id="mobileSidebar"
+    >
+      <div class="offcanvas-header">
+        <span class="offcanvas-title">Radyo<span>MabyalFM</span></span>
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          data-bs-dismiss="offcanvas"
+        ></button>
+      </div>
+      <div class="offcanvas-body p-0">
+        <!-- Search -->
+        <form
+          class="px-4 pt-3 pb-2"
+          action="{% url 'news:search' %}"
+          method="get"
+        >
+          <div class="input-group input-group-sm">
+            <input
+              type="text"
+              name="q"
+              class="form-control bg-dark border-secondary text-white"
+              placeholder="Rechercher…"
+              style="outline: none; box-shadow: none"
+            />
+            <button class="btn btn-danger" type="submit">
+              <i class="bi bi-search"></i>
+            </button>
+          </div>
+        </form>
+        <nav class="sidebar-nav mt-1">
+          <ul class="nav flex-column">
+            <li>
+              <a class="nav-link" href="{% url 'news:home' %}">
+                <i class="bi bi-house-fill me-2 text-danger"></i>Accueil</a
+              >
+            </li>
+            {% for cat in nav_categories %}
+            <li>
+              <a class="nav-link" href="{{ cat.get_absolute_url }}">
+                <span
+                  class="sidebar-category-dot"
+                  style="background:{{ cat.color }}"
+                ></span>
+                {{ cat.name }}
+              </a>
+            </li>
+            {% endfor %}
+          </ul>
+        </nav>
+        <!-- Social links -->
+        <div
+          class="px-4 py-3 mt-2 border-top"
+          style="border-color: rgba(255, 255, 255, 0.1) !important"
+        >
+          <div class="d-flex gap-2 flex-wrap">
+            {% if site_config.facebook_url %}
+            <a
+              href="{{ site_config.facebook_url }}"
+              target="_blank"
+              class="social-btn"
+            >
+              <i class="bi bi-facebook"></i
+            ></a>
+            {% endif %} {% if site_config.twitter_url %}
+            <a
+              href="{{ site_config.twitter_url }}"
+              target="_blank"
+              class="social-btn"
+            >
+              <i class="bi bi-twitter-x"></i
+            ></a>
+            {% endif %} {% if site_config.instagram_url %}
+            <a
+              href="{{ site_config.instagram_url }}"
+              target="_blank"
+              class="social-btn"
+            >
+              <i class="bi bi-instagram"></i
+            ></a>
+            {% endif %} {% if site_config.youtube_url %}
+            <a
+              href="{{ site_config.youtube_url }}"
+              target="_blank"
+              class="social-btn"
+            >
+              <i class="bi bi-youtube"></i
+            ></a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ MAIN CONTENT ══════════════════════════════════════════════════════ -->
+    <main>
+      {% if messages %}
+      <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert {{ message.tags }} alert-dismissible" role="alert">
+          <i
+            class="fas {% if 'success' in message.tags %}fa-check-circle {% elif 'danger' in message.tags or 'error' in message.tags %}fa-exclamation-circle {% elif 'warning' in message.tags %}fa-exclamation-triangle {% else %}fa-info-circle {% endif %}"
+          ></i>
+          <span class="alert-message">{{ message }}</span>
+          <button type="button" class="btn-close" aria-label="Fermer">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %} {% block content %}{% endblock %}
+    </main>
+
+    <!-- ═══ NEWSLETTER BANNER ═════════════════════════════════════════════════ -->
+    {% block newsletter %}
+    <section class="newsletter-banner">
+      <div class="container text-center">
+        <div class="row justify-content-center">
+          <div class="col-lg-6">
+            <h2>Restez informé en temps réel</h2>
+            <p>
+              Recevez les dernières actualités directement dans votre boîte
+              mail.
+            </p>
+            <form
+              class="newsletter-form d-flex"
+              action="{% url 'news:newsletter' %}"
+              method="post"
+            >
+              {% csrf_token %}
+              <input
+                type="email"
+                name="email"
+                class="newsletter-input"
+                placeholder="votre@email.com"
+                required
+              />
+              <button type="submit" class="newsletter-btn">
+                S'abonner <i class="bi bi-arrow-right ms-1"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+    {% endblock %}
+
+    <!-- ═══ FOOTER ════════════════════════════════════════════════════════════ -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="row g-4">
+          <div class="col-lg-4">
+            <div class="footer-logo mb-2">Radyo<span>MabyalFM</span></div>
+            <p style="font-size: 0.85rem; max-width: 280px">
+              {{ site_config.tagline }}
+            </p>
+            <div class="d-flex gap-2 mt-3">
+              {% if site_config.facebook_url %}
+              <a
+                href="{{ site_config.facebook_url }}"
+                target="_blank"
+                class="social-btn"
+                ><i class="bi bi-facebook"></i
+              ></a>
+              {% endif %} {% if site_config.twitter_url %}
+              <a
+                href="{{ site_config.twitter_url }}"
+                target="_blank"
+                class="social-btn"
+                ><i class="bi bi-twitter-x"></i
+              ></a>
+              {% endif %} {% if site_config.instagram_url %}
+              <a
+                href="{{ site_config.instagram_url }}"
+                target="_blank"
+                class="social-btn"
+                ><i class="bi bi-instagram"></i
+              ></a>
+              {% endif %} {% if site_config.youtube_url %}
+              <a
+                href="{{ site_config.youtube_url }}"
+                target="_blank"
+                class="social-btn"
+                ><i class="bi bi-youtube"></i
+              ></a>
+              {% endif %}
+            </div>
+          </div>
+          <div class="col-6 col-lg-2">
+            <h5>Rubriques</h5>
+            <ul class="list-unstyled" style="line-height: 2.2">
+              {% for cat in nav_categories|slice:":6" %}
+              <li><a href="{{ cat.get_absolute_url }}">{{ cat.name }}</a></li>
+              {% endfor %}
+            </ul>
+          </div>
+          <div class="col-6 col-lg-2">
+            <h5>Le média</h5>
+            <ul class="list-unstyled" style="line-height: 2.2">
+              <li><a href="{% url 'core:about' %}">À propos</a></li>
+              <li><a href="{% url 'core:featured_animateurs' %}">Équipe</a></li>
+              <li><a href="{% url 'contact:contact' %}">Contact</a></li>
+              <li><a href="{% url 'core:privacy' %}">Publicité</a></li>
+              <li><a href="{% url 'admin:index' %}">Administration</a></li>
+            </ul>
+          </div>
+          <div class="col-lg-4">
+            <h5>Newsletter</h5>
+            <p style="font-size: 0.82rem">
+              L'essentiel de l'actualité chaque matin.
+            </p>
+            <form
+              class="newsletter-form d-flex mt-2"
+              action="{% url 'news:newsletter' %}"
+              method="post"
+            >
+              {% csrf_token %}
+              <input
+                type="email"
+                name="email"
+                class="newsletter-input"
+                placeholder="Email"
+                required
+                style="border-radius: var(--radius) 0 0 var(--radius)"
+              />
+              <button type="submit" class="newsletter-btn">OK</button>
+            </form>
+          </div>
+        </div>
+        <hr class="footer-divider" />
+        <div
+          class="d-flex flex-wrap justify-content-between align-items-center"
+          style="font-size: 0.78rem"
+        >
+          <span>{{ site_config.footer_text }}</span>
+          <span
+            >Propulsé par
+            <strong style="color: rgba(255, 255, 255, 0.8)"
+              >Baouly NELSON</strong
+            ></span
+          >
+        </div>
+      </div>
+    </footer>
+
+    <!-- ═══ SEARCH OVERLAY ════════════════════════════════════════════════════ -->
+    <div class="search-overlay" id="search-overlay">
+      <button class="search-overlay__close" id="search-overlay-close">
+        &times;
+      </button>
+      <div class="search-overlay__inner">
+        <p
+          class="text-white-50 mb-3"
+          style="
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+          "
+        >
+          Recherche globale
+        </p>
+        <form action="{% url 'news:search' %}" method="get">
+          <input
+            type="text"
+            name="q"
+            id="search-overlay-input"
+            class="search-overlay__input"
+            placeholder="Tapez votre recherche…"
+            value="{{ request.GET.q|default:'' }}"
+            autocomplete="off"
+          />
+          <p class="mt-3 text-white-50" style="font-size: 0.78rem">
+            Appuyez sur <kbd>Entrée</kbd> pour rechercher •
+            <kbd>Échap</kbd> pour fermer
+          </p>
+        </form>
+      </div>
+    </div>
+
+    <!-- ═══ LIGHTBOX ══════════════════════════════════════════════════════════ -->
+    <div class="lightbox-overlay" id="lightbox">
+      <button class="lightbox-close" id="lightbox-close">&times;</button>
+      <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+    </div>
+
+    <!-- Back to top -->
+    <button id="back-to-top" title="Retour en haut">
+      <i class="bi bi-arrow-up"></i>
+    </button>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Radyo Mabyal FM  JS -->
+    <script src="{% static 'js/main.js' %}"></script>
+
+    <script>
+      /* ── Alertes avec barre de progression ── */
+      document.addEventListener("DOMContentLoaded", function () {
+        const alerts = document.querySelectorAll(".alert");
+        const duration = 5000;
+        alerts.forEach(function (alert) {
+          const progressBar = document.createElement("div");
+          progressBar.className = "alert-progress";
+          progressBar.style.cssText = `
+                position:absolute;bottom:0;left:0;height:3px;width:100%;
+                background:rgba(255,255,255,0.4);transform-origin:left;
+                animation:progress ${duration}ms linear;`;
+          alert.appendChild(progressBar);
+          const timer = setTimeout(() => closeAlert(alert), duration);
+          alert.addEventListener("mouseenter", () => {
+            progressBar.style.animationPlayState = "paused";
+            clearTimeout(timer);
+          });
+          alert.addEventListener("mouseleave", () => {
+            progressBar.style.animationPlayState = "running";
+            setTimeout(() => closeAlert(alert), 2000);
+          });
+          const closeBtn = alert.querySelector(".btn-close");
+          if (closeBtn)
+            closeBtn.onclick = () => {
+              clearTimeout(timer);
+              closeAlert(alert);
+            };
+        });
+        function closeAlert(a) {
+          a.classList.add("fade-out");
+          setTimeout(() => a.remove(), 500);
+        }
+      });
+    </script>
+
+    <style>
+      @keyframes progress {
+        from {
+          transform: scaleX(1);
+        }
+        to {
+          transform: scaleX(0);
+        }
+      }
+      .alert {
+        position: relative;
+        overflow: hidden;
+      }
+      .messages-container {
+        position: fixed;
+        top: 1rem;
+        right: 1rem;
+        z-index: 9999;
+        width: 380px;
+        max-width: calc(100vw - 2rem);
+      }
+      .fade-out {
+        opacity: 0;
+        transition: opacity 0.5s ease;
+      }
+      .messages-container .alert {
+        border-radius: 8px;
+        font-size: 0.85rem;
+        padding: 0.75rem 1rem;
+        border: none;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      }
+    </style>
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

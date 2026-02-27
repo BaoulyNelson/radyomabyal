@@ -23,15 +23,18 @@ from django.contrib.sitemaps import Sitemap
 from django.views.generic import TemplateView  # ← nécessaire pour robots.txt
 from core.sitemaps import sitemaps  # ← importer les sitemaps définis dans core/sitemaps.py
 
+
+
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('dashboard/', include('dashboard.urls')),
-    path('', include('core.urls')),
+    path('', include('core.urls')),          # ← page d'accueil radio
     path('live/', include('live.urls')),
     path('shows/', include('shows.urls')),
     path('podcasts/', include('podcasts.urls')),
     path('contact/', include('contact.urls')),
     path('registration/', include('registration.urls')),
+    path('ckeditor/', include('ckeditor_uploader.urls')),
+    path('actualites/', include('news.urls')),   # ← préfixe clair
     
     # Sitemap
     path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='django.contrib.sitemaps.views.sitemap'),

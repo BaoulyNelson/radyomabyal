@@ -1,0 +1,129 @@
+from django.contrib import admin
+from django.utils.html import format_html
+from django.utils import timezone
+from .models import (Article, ArticleImage, Category, Tag,
+                     Comment, Newsletter)
+
+
+class ArticleImageInline(admin.TabularInline):
+    model   = ArticleImage
+    extra   = 2
+    fields  = ('image', 'caption', 'order')
+    ordering= ('order',)
+
+
+@admin.register(Category)
+class CategoryAdmin(admin.ModelAdmin):
+    list_display  = ('colored_name', 'slug', 'icon', 'order')
+    list_editable = ('order',)
+    prepopulated_fields = {'slug': ('name',)}
+    search_fields = ('name',)
+
+    def colored_name(self, obj):
+        return format_html(
+            '<span style="background:{};color:#fff;padding:2px 10px;border-radius:4px">{}</span>',
+            obj.color, obj.name)
+    colored_name.short_description = "Catégorie"
+
+
+@admin.register(Tag)
+class TagAdmin(admin.ModelAdmin):
+    list_display = ('name', 'slug')
+    prepopulated_fields = {'slug': ('name',)}
+    search_fields = ('name',)
+
+
+@admin.register(Article)
+class ArticleAdmin(admin.ModelAdmin):
+    list_display  = ('title_col', 'category_badge', 'author', 'status_badge',
+                     'is_breaking', 'views', 'reading_time', 'published_at')
+    list_filter   = ('status', 'is_breaking', 'category', 'published_at')
+    search_fields = ('title', 'excerpt', 'content')
+    prepopulated_fields = {'slug': ('title',)}
+    raw_id_fields = ('author',)
+    filter_horizontal = ('tags',)
+    date_hierarchy = 'published_at'
+    inlines       = [ArticleImageInline]
+    save_on_top   = True
+    list_per_page = 25
+    actions       = ['publish_articles', 'feature_articles', 'draft_articles']
+
+    fieldsets = (
+        ('📝 Contenu principal', {
+            'fields': ('title', 'slug', 'subtitle', 'author', 'category', 'tags',
+                       'excerpt', 'content')
+        }),
+        ('🖼️ Image de couverture', {
+            'fields': ('cover_image', 'cover_image_url'),
+            'description': "Si l'URL externe est renseignée, elle prend la priorité sur l'image uploadée."
+        }),
+        ('🎬 Vidéo', {
+            'fields': ('video_type', 'video_url', 'video_file'),
+            'description': "Choisissez le type de vidéo puis renseignez le champ correspondant."
+        }),
+        ('📊 Publication', {
+            'fields': ('status', 'is_breaking', 'published_at')
+        }),
+        ('🔍 SEO', {
+            'fields': ('meta_title', 'meta_description'),
+            'classes': ('collapse',)
+        }),
+    )
+
+    def title_col(self, obj):
+        return format_html('<strong>{}</strong>', obj.title[:60])
+    title_col.short_description = "Titre"
+
+    def category_badge(self, obj):
+        if obj.category:
+            return format_html(
+                '<span style="background:{};color:#fff;padding:1px 8px;border-radius:4px;font-size:11px">{}</span>',
+                obj.category.color, obj.category.name)
+        return '—'
+    category_badge.short_description = "Catégorie"
+
+    def status_badge(self, obj):
+        colors = {'draft': '#6c757d', 'published': '#198754', 'featured': '#E63946'}
+        labels = {'draft': 'Brouillon', 'published': 'Publié', 'featured': 'À la une'}
+        return format_html(
+            '<span style="background:{};color:#fff;padding:1px 8px;border-radius:4px;font-size:11px">{}</span>',
+            colors.get(obj.status, '#ccc'), labels.get(obj.status, obj.status))
+    status_badge.short_description = "Statut"
+
+    def publish_articles(self, request, qs):
+        qs.update(status='published', published_at=timezone.now())
+        self.message_user(request, f"{qs.count()} article(s) publié(s).")
+    publish_articles.short_description = "✅ Publier les articles sélectionnés"
+
+    def feature_articles(self, request, qs):
+        qs.update(status='featured', published_at=timezone.now())
+        self.message_user(request, f"{qs.count()} article(s) mis à la une.")
+    feature_articles.short_description = "⭐ Mettre à la une"
+
+    def draft_articles(self, request, qs):
+        qs.update(status='draft')
+        self.message_user(request, f"{qs.count()} article(s) repassé(s) en brouillon.")
+    draft_articles.short_description = "📋 Repasser en brouillon"
+
+
+@admin.register(Comment)
+class CommentAdmin(admin.ModelAdmin):
+    list_display  = ('name', 'article', 'approved', 'created_at')
+    list_filter   = ('approved',)
+    list_editable = ('approved',)
+    search_fields = ('name', 'email', 'content')
+    actions       = ['approve_comments']
+
+    def approve_comments(self, request, qs):
+        qs.update(approved=True)
+        self.message_user(request, f"{qs.count()} commentaire(s) approuvé(s).")
+    approve_comments.short_description = "✅ Approuver"
+
+
+@admin.register(Newsletter)
+class NewsletterAdmin(admin.ModelAdmin):
+    list_display = ('email', 'active', 'created_at')
+    list_filter  = ('active',)
+    search_fields= ('email',)
+
+

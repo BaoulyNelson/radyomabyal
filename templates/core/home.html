@@ -1,4 +1,4 @@
-{% extends 'base.html' %} {% load static %} {% block title %}
+{% extends 'base_radio.html' %} {% load static %} {% block title %}
 {{station_settings.name }} - {{ station_settings.frequency }} | Votre radio en
 Haïti{% endblock %} {% block content %}
 <!-- Hero Section -->
@@ -21,15 +21,16 @@ Haïti{% endblock %} {% block content %}
           <div
             class="d-flex gap-3 justify-content-center justify-content-lg-start"
           >
-
-            <a href="#"
-            class="btn btn-primary btn-lg"
-            data-sp-src="{{ station_settings.icecast_stream_url }}"
-            data-sp-type="live"
-            data-sp-title="{{ station_settings.name }}"
-            data-sp-subtitle="{{ station_settings.frequency }} · En Direct">
-            <i class="bi bi-play-circle"></i> Écouter en direct
-          </a>
+            <a
+              href="#"
+              class="btn btn-primary btn-lg"
+              data-sp-src="{{ station_settings.icecast_stream_url }}"
+              data-sp-type="live"
+              data-sp-title="{{ station_settings.name }}"
+              data-sp-subtitle="{{ station_settings.frequency }} · En Direct"
+            >
+              <i class="bi bi-play-circle"></i> Écouter en direct
+            </a>
             <a
               href="{% url 'podcasts:episode_list' %}"
               class="btn btn-outline-light btn-lg"
@@ -41,8 +42,7 @@ Haïti{% endblock %} {% block content %}
       </div>
       <div class="col-lg-6 text-center">
         <div class="hero-visual">
-          {% include 'components/wave_animation.html' %}
-        {% if on_air_status and on_air_status.is_live %}
+          {% include 'components/wave_animation.html' %} {% if on_air_status and on_air_status.is_live %}
           <div class="on-air-badge mt-4">
             <span class="badge bg-danger pulse-animation fs-5 px-4 py-3">
               ● EN DIRECT
@@ -112,18 +112,15 @@ Haïti{% endblock %} {% block content %}
 
 <!-- Hosts Section -->
 {% if featured_animateurs %}
-<section class="py-5" >
+<section class="py-5">
   <div class="container">
     <div class="row mb-4">
       <div class="section-header text-center mb-5">
-
         <h2 class="display-5 text-brand mb-3">Nos Animateurs</h2>
         <p class="text-muted text-center">
           Rencontrez les voix qui font vivre {{ station_settings.name }}
         </p>
       </div>
-
-
     </div>
     <div class="row g-4">
       {% for animateur in featured_animateurs %}
@@ -142,46 +139,13 @@ Haïti{% endblock %} {% block content %}
 </section>
 {% endif %}
 
-
-
-<!-- Latest News Section -->
-{% if latest_actualites %}
-<section class="section-padding bg-light">
-  <div class="container">
-    <div class="row mb-4">
-           <div class="section-header text-center mb-5">
-
-        <h2 class="display-5 text-brand mb-3">Dernières actualités</h2>
-        <p class="text-muted text-center">Restez informé de nos dernières nouvelles</p>
-      </div>
-    </div>
-    <div class="row g-4">
-      {% for actualite in latest_actualites %}
-      <div class="col-lg-4 col-md-6">
-        {% include 'components/actualite_card.html' with actualite=actualite %}
-      </div>
-      {% endfor %}
-    </div>
-    <div class="text-center mt-4">
-      <a href="{% url 'core:actualite_list' %}" class="btn btn-outline-primary">
-        Voir toutes les actualités <i class="bi bi-arrow-right ms-1"></i>
-      </a>
-    </div>
-  </div>
-</section>
-{% endif %}
-
-
-
 <!-- Sponsors Section -->
 {% if parrains %}
 <section class="sponsors-section">
-
   <!-- Masthead -->
   <div class="sponsors-masthead">
     <div class="container">
       <div class="sponsors-masthead__inner">
-
         <div>
           <p class="sponsors-kicker">Ils nous soutiennent</p>
           <h2 class="sponsors-title">Nos partenaires</h2>
@@ -189,13 +153,22 @@ Haïti{% endblock %} {% block content %}
           <!-- Légende niveaux -->
           <div class="sponsors-legend">
             <span class="sponsors-legend__item">
-              <span class="sponsors-legend__dot sponsors-legend__dot--or"></span> Or
+              <span
+                class="sponsors-legend__dot sponsors-legend__dot--or"
+              ></span>
+              Or
             </span>
             <span class="sponsors-legend__item">
-              <span class="sponsors-legend__dot sponsors-legend__dot--argent"></span> Argent
+              <span
+                class="sponsors-legend__dot sponsors-legend__dot--argent"
+              ></span>
+              Argent
             </span>
             <span class="sponsors-legend__item">
-              <span class="sponsors-legend__dot sponsors-legend__dot--bronze"></span> Bronze
+              <span
+                class="sponsors-legend__dot sponsors-legend__dot--bronze"
+              ></span>
+              Bronze
             </span>
           </div>
         </div>
@@ -203,28 +176,25 @@ Haïti{% endblock %} {% block content %}
         <p class="sponsors-count">
           {{ parrains|length }}&nbsp;partenaire{{ parrains|length|pluralize }}
         </p>
-
       </div>
     </div>
   </div>
 
   <!-- Grille partenaires -->
-  <div class="container" style="padding-left:0; padding-right:0; max-width:100%;">
+  <div
+    class="container"
+    style="padding-left: 0; padding-right: 0; max-width: 100%"
+  >
     <div class="sponsors-grid">
-      {% for parrain in parrains %}
-        {% include 'components/parrain_card.html' with parrain=parrain %}
-      {% endfor %}
+      {% for parrain in parrains %} {% include 'components/parrain_card.html' with parrain=parrain %} {% endfor %}
     </div>
   </div>
-
 </section>
 
 {% endif %}
 
-
-
 <!-- CTA Section -->
-<section class="cta-section py-5 bg-dark text-white">
+{% comment %} <section class="cta-section py-5 bg-dark text-white">
   <div class="container text-center">
     <h2 class="display-5 text-brand mb-4">Restez connecté</h2>
     <p class="lead mb-4">
@@ -266,5 +236,5 @@ Haïti{% endblock %} {% block content %}
       {% endif %} {% endif %}
     </div>
   </div>
-</section>
+</section> {% endcomment %}
 {% endblock %}

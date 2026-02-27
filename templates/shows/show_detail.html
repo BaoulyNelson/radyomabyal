@@ -1,27 +1,25 @@
-{% extends 'base.html' %}
-{% load static %}
-
-{% block title %}{{ show.title }} | {{ station_settings.name }}{% endblock %}
-
-{% block extra_css %}
+{% extends 'base_radio.html' %} {% load static %} {% block title %}{{ show.title
+}} | {{ station_settings.name }}{% endblock %} {% block extra_css %}
 
 <style>
   :root {
-    --ink:        #111111;
-    --ink-light:  #444444;
-    --ink-muted:  #888888;
-    --rule:       #e0dcd6;
-    --bg:         #faf9f7;
-    --bg-card:    #ffffff;
-    --accent:     #c0392b;
+    --ink: #111111;
+    --ink-light: #444444;
+    --ink-muted: #888888;
+    --rule: #e0dcd6;
+    --bg: #faf9f7;
+    --bg-card: #ffffff;
+    --accent: #c0392b;
     --accent-dim: #f5e8e6;
-    --serif:      'Playfair Display', Georgia, serif;
-    --body-serif: 'Source Serif 4', Georgia, serif;
-    --sans:       'DM Sans', sans-serif;
-    --ease:       cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    --serif: "Playfair Display", Georgia, serif;
+    --body-serif: "Source Serif 4", Georgia, serif;
+    --sans: "DM Sans", sans-serif;
+    --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
   }
 
-  body { background: var(--bg); }
+  body {
+    background: var(--bg);
+  }
 
   /* ════════════════════════════════
      HERO — cinématique avec cover image
@@ -47,14 +45,21 @@
     transition: transform 8s var(--ease);
   }
 
-  .show-hero:hover .show-hero__bg { transform: scale(1.09); }
+  .show-hero:hover .show-hero__bg {
+    transform: scale(1.09);
+  }
 
   /* Quand il n'y a pas d'image */
   .show-hero__fallback {
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse at 25% 70%, rgba(192,57,43,0.2) 0%, transparent 55%),
-                var(--ink);
+    background:
+      radial-gradient(
+        ellipse at 25% 70%,
+        rgba(192, 57, 43, 0.2) 0%,
+        transparent 55%
+      ),
+      var(--ink);
   }
 
   .show-hero__overlay {
@@ -62,17 +67,19 @@
     inset: 0;
     background: linear-gradient(
       to top,
-      rgba(10,10,10,0.97) 0%,
-      rgba(10,10,10,0.55) 45%,
-      rgba(10,10,10,0.1)  100%
+      rgba(10, 10, 10, 0.97) 0%,
+      rgba(10, 10, 10, 0.55) 45%,
+      rgba(10, 10, 10, 0.1) 100%
     );
   }
 
   /* Barre accent en haut */
   .show-hero::before {
-    content: '';
+    content: "";
     position: absolute;
-    top: 0; left: 0; right: 0;
+    top: 0;
+    left: 0;
+    right: 0;
     height: 3px;
     background: linear-gradient(90deg, var(--accent), transparent 70%);
     z-index: 3;
@@ -92,7 +99,7 @@
     font-weight: 500;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: rgba(255,255,255,0.35);
+    color: rgba(255, 255, 255, 0.35);
     margin-bottom: 32px;
     display: flex;
     align-items: center;
@@ -100,13 +107,17 @@
   }
 
   .show-breadcrumb a {
-    color: rgba(255,255,255,0.35);
+    color: rgba(255, 255, 255, 0.35);
     text-decoration: none;
     transition: color 0.2s;
   }
 
-  .show-breadcrumb a:hover { color: var(--accent); }
-  .show-breadcrumb-sep { opacity: 0.25; }
+  .show-breadcrumb a:hover {
+    color: var(--accent);
+  }
+  .show-breadcrumb-sep {
+    opacity: 0.25;
+  }
 
   /* Kicker */
   .show-kicker {
@@ -123,7 +134,7 @@
   }
 
   .show-kicker::before {
-    content: '';
+    content: "";
     display: block;
     width: 22px;
     height: 2px;
@@ -148,16 +159,18 @@
     align-items: center;
     gap: 10px;
     padding: 9px 18px;
-    border: 1px solid rgba(255,255,255,0.15);
+    border: 1px solid rgba(255, 255, 255, 0.15);
     border-radius: 2px;
     font-family: var(--sans);
     font-size: 12px;
     font-weight: 400;
-    color: rgba(255,255,255,0.6);
+    color: rgba(255, 255, 255, 0.6);
     backdrop-filter: blur(4px);
   }
 
-  .show-hero__hosts i { color: var(--accent); }
+  .show-hero__hosts i {
+    color: var(--accent);
+  }
 
   /* ════════════════════════════════
      LAYOUT
@@ -211,7 +224,9 @@
     color: var(--accent);
   }
 
-  .show-description p { margin-bottom: 1.4em; }
+  .show-description p {
+    margin-bottom: 1.4em;
+  }
 
   /* ── Épisodes section ── */
   .show-episodes {
@@ -257,7 +272,10 @@
     gap: 8px;
   }
 
-  .schedule-card__title i { color: var(--accent); font-size: 14px; }
+  .schedule-card__title i {
+    color: var(--accent);
+    font-size: 14px;
+  }
 
   .schedule-item {
     display: flex;
@@ -267,7 +285,9 @@
     border-bottom: 1px solid var(--rule);
   }
 
-  .schedule-item:last-child { border-bottom: none; }
+  .schedule-item:last-child {
+    border-bottom: none;
+  }
 
   .schedule-item__day {
     font-family: var(--sans);
@@ -293,22 +313,31 @@
   }
 
   .live-card::before {
-    content: '';
+    content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(ellipse at 30% 80%, rgba(192,57,43,0.25) 0%, transparent 60%);
+    background: radial-gradient(
+      ellipse at 30% 80%,
+      rgba(192, 57, 43, 0.25) 0%,
+      transparent 60%
+    );
     pointer-events: none;
   }
 
   .live-card::after {
-    content: '';
+    content: "";
     position: absolute;
-    top: 0; left: 0; right: 0;
+    top: 0;
+    left: 0;
+    right: 0;
     height: 3px;
     background: linear-gradient(90deg, var(--accent), transparent 80%);
   }
 
-  .live-card__inner { position: relative; z-index: 1; }
+  .live-card__inner {
+    position: relative;
+    z-index: 1;
+  }
 
   .live-badge {
     display: inline-flex;
@@ -332,8 +361,15 @@
   }
 
   @keyframes livePulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50%       { opacity: 0.4; transform: scale(0.75); }
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.4;
+      transform: scale(0.75);
+    }
   }
 
   .live-card__title {
@@ -369,32 +405,56 @@
     background: var(--accent);
     color: #ffffff;
     transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(192,57,43,0.35);
+    box-shadow: 0 6px 20px rgba(192, 57, 43, 0.35);
   }
 
-  .live-card__btn i { font-size: 16px; }
+  .live-card__btn i {
+    font-size: 16px;
+  }
 
   /* ════════════════════════════════
      ANIMATIONS
   ════════════════════════════════ */
   @keyframes showFadeUp {
-    from { opacity: 0; transform: translateY(16px); }
-    to   { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0;
+      transform: translateY(16px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   .show-hero__content > * {
     animation: showFadeUp 0.6s var(--ease) both;
   }
 
-  .show-breadcrumb  { animation-delay: 0.04s; }
-  .show-kicker      { animation-delay: 0.10s; }
-  .show-hero__title { animation-delay: 0.16s; }
-  .show-hero__hosts { animation-delay: 0.24s; }
+  .show-breadcrumb {
+    animation-delay: 0.04s;
+  }
+  .show-kicker {
+    animation-delay: 0.1s;
+  }
+  .show-hero__title {
+    animation-delay: 0.16s;
+  }
+  .show-hero__hosts {
+    animation-delay: 0.24s;
+  }
 
-  .show-main > * { animation: showFadeUp 0.55s var(--ease) both; }
-  .section-label           { animation-delay: 0.3s; }
-  .show-description        { animation-delay: 0.38s; }
-  .show-episodes           { animation-delay: 0.44s; }
+  .show-main > * {
+    animation: showFadeUp 0.55s var(--ease) both;
+  }
+  .section-label {
+    animation-delay: 0.3s;
+  }
+  .show-description {
+    animation-delay: 0.38s;
+  }
+  .show-episodes {
+    animation-delay: 0.44s;
+  }
 
   /* ════════════════════════════════
      RESPONSIVE
@@ -416,28 +476,36 @@
       position: static;
     }
 
-    .show-episodes-grid { grid-template-columns: 1fr; }
+    .show-episodes-grid {
+      grid-template-columns: 1fr;
+    }
   }
 
   @media (max-width: 540px) {
-    .show-hero { min-height: 340px; }
-    .show-hero__title { font-size: 1.85rem; }
-    .show-description { font-size: 0.97rem; }
-    .show-description p:first-of-type::first-letter { font-size: 3.2rem; }
+    .show-hero {
+      min-height: 340px;
+    }
+    .show-hero__title {
+      font-size: 1.85rem;
+    }
+    .show-description {
+      font-size: 0.97rem;
+    }
+    .show-description p:first-of-type::first-letter {
+      font-size: 3.2rem;
+    }
   }
 </style>
-{% endblock %}
-
-{% block content %}
-<div style="background: var(--bg, #faf9f7);">
-
+{% endblock %} {% block content %}
+<div style="background: var(--bg, #faf9f7)">
   <!-- ══ HERO ══ -->
   <div class="show-hero">
-
     {% if show.cover_image %}
-    <img src="{{ show.cover_image.url }}"
-         alt="{{ show.title }}"
-         class="show-hero__bg">
+    <img
+      src="{{ show.cover_image.url }}"
+      alt="{{ show.title }}"
+      class="show-hero__bg"
+    />
     {% else %}
     <div class="show-hero__fallback"></div>
     {% endif %}
@@ -446,7 +514,6 @@
 
     <div class="show-hero__content">
       <div class="container">
-
         <!-- Breadcrumb -->
         <nav class="show-breadcrumb" aria-label="breadcrumb">
           <a href="{% url 'core:home' %}">Accueil</a>
@@ -466,13 +533,12 @@
         {% if show.host.exists %}
         <div class="show-hero__hosts">
           <i class="bi bi-person"></i>
-          Animé par&nbsp;
-          {% for animateur in show.host.all %}
-            <strong style="color:#fff; font-weight:500;">{{ animateur.prenom }} {{ animateur.nom }}</strong>{% if not forloop.last %},&nbsp;{% endif %}
-          {% endfor %}
+          Animé par&nbsp; {% for animateur in show.host.all %}
+          <strong style="color: #fff; font-weight: 500"
+            >{{ animateur.prenom }} {{ animateur.nom }}</strong
+          >{% if not forloop.last %},&nbsp;{% endif %} {% endfor %}
         </div>
         {% endif %}
-
       </div>
     </div>
   </div>
@@ -480,33 +546,26 @@
 
   <!-- ══ LAYOUT ══ -->
   <div class="show-layout">
-
     <!-- ── Colonne principale ── -->
     <main class="show-main">
-
       <!-- Description -->
       <p class="section-label">L'émission</p>
-      <div class="show-description">
-        {{ show.description|linebreaks }}
-      </div>
+      <div class="show-description">{{ show.description|linebreaks }}</div>
 
       <!-- Derniers épisodes -->
       {% if latest_episodes %}
       <div class="show-episodes">
         <p class="section-label">Derniers épisodes</p>
         <div class="show-episodes-grid">
-          {% for episode in latest_episodes %}
-            {% include 'components/episode_card.html' with episode=episode %}
-          {% endfor %}
+          {% for episode in latest_episodes %} 
+          {% include 'components/episode_card.html' with episode=episode %} {% endfor %}
         </div>
       </div>
       {% endif %}
-
     </main>
 
     <!-- ── Sidebar ── -->
     <aside class="show-sidebar">
-
       <!-- Horaires -->
       {% if schedule_blocks %}
       <div class="schedule-card">
@@ -515,7 +574,9 @@
         </p>
         {% for block in schedule_blocks %}
         <div class="schedule-item">
-          <span class="schedule-item__day">{{ block.get_day_of_week_display }}</span>
+          <span class="schedule-item__day"
+            >{{ block.get_day_of_week_display }}</span
+          >
           <span class="schedule-item__time">
             {{ block.start_time|time:"H:i" }} – {{ block.end_time|time:"H:i" }}
           </span>
@@ -531,16 +592,13 @@
             <span class="live-badge__dot"></span>
             En ce moment
           </p>
-          <p class="live-card__title">Écouter<br>en direct</p>
+          <p class="live-card__title">Écouter<br />en direct</p>
           <a href="{% url 'live:live' %}" class="live-card__btn">
             <i class="bi bi-play-circle-fill"></i> Lancer le direct
           </a>
         </div>
       </div>
-
     </aside>
-
   </div>
-
 </div>
 {% endblock %}

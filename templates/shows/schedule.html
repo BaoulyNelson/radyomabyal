@@ -1,6 +1,5 @@
-{% extends 'base.html' %} {% load static %} {% block title %}Programmation | 
-{{station_settings.name }}{% endblock %} {% block content %}
-
+{% extends 'base_radio.html' %} {% load static %} {% block title %}Programmation
+| {{station_settings.name }}{% endblock %} {% block content %}
 
 <!-- Hero -->
 <section class="page-header py-5 bg-light">
@@ -64,10 +63,9 @@
             <div class="sched-block-title">{{ block.show.title }}</div>
             {% if block.show.host.exists %}
             <div class="sched-block-host">
-              <i class="bi bi-mic-fill"></i> 
-              {% for animateur in block.show.host.all %}
-                {{ animateur.prenom }} {{ animateur.nom }}{% if not forloop.last %}, {% endif %}
-              {% endfor %}
+              <i class="bi bi-mic-fill"></i>
+              {% for animateur in block.show.host.all %} {{ animateur.prenom }}
+              {{ animateur.nom }}{% if not forloop.last %}, {% endif %} {%endfor %}
             </div>
             {% endif %} {% if block.is_recurring %}
             <div class="sched-block-tag">

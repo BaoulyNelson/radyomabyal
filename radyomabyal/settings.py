@@ -28,6 +28,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.humanize',
     'django.contrib.sitemaps',
     'django.contrib.sites',
     
@@ -41,7 +42,9 @@ INSTALLED_APPS = [
     'podcasts.apps.PodcastsConfig',
     'contact.apps.ContactConfig',
     'registration.apps.RegistrationConfig',
-    'dashboard.apps.DashboardConfig',
+    'news.apps.NewsConfig',       # ← ajouter
+    'ckeditor',                   # ← ajouter
+    'ckeditor_uploader',          # ← ajouter
 ]
 
 MIDDLEWARE = [
@@ -52,7 +55,6 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'dashboard.middleware.RestrictAdminMiddleware',
 ]
 
 ROOT_URLCONF = 'radyomabyal.urls'
@@ -69,6 +71,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'core.context_processors.station_settings',
+                
             ],
         },
     },
@@ -130,13 +133,11 @@ STATIC_ROOT = BASE_DIR / 'staticfiles'
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
 
-LOGIN_URL = 'registration:auth'       # redirige vers la page auth si @login_required
+LOGIN_URL = 'registration:login'       # redirige vers la page auth si @login_required
 LOGIN_REDIRECT_URL = 'core:home'      # après connexion réussie (si pas de ?next=)
 LOGOUT_REDIRECT_URL = 'core:home'     # après déconnexion
 
-# LOGIN_URL = 'dashboard:login'
-# LOGIN_REDIRECT_URL = 'dashboard:index'
-# LOGOUT_REDIRECT_URL = 'dashboard:login'
+SILENCED_SYSTEM_CHECKS = ["ckeditor.W001"]
 # Media files
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'
@@ -218,3 +219,21 @@ MESSAGE_TAGS = {
 }
 
 
+# ─── CKEditor ─────────────────────────────────────────────────────────────────
+CKEDITOR_UPLOAD_PATH = 'ckeditor_uploads/'
+CKEDITOR_IMAGE_BACKEND = 'pillow'
+CKEDITOR_CONFIGS = {
+    'default': {
+        'toolbar': 'full',
+        'height': 400,
+        'width': '100%',
+        'extraPlugins': ','.join([
+            'uploadimage',
+            'image2',
+            'codesnippet',
+        ]),
+    },
+}
+
+# ─── X-Frame-Options (pour éviter les erreurs d'iframe YouTube) ──────────────
+X_FRAME_OPTIONS = 'SAMEORIGIN'

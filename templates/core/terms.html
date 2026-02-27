@@ -1,48 +1,46 @@
-{% extends 'base.html' %}
-{% load static %}
-
-{% block title %}Conditions d'utilisation | {{ station_settings.name }}{% endblock %}
-
-{% block content %}
+{% extends 'base_radio.html' %} {% load static %} {% block title %}Conditions
+d'utilisation | {{ station_settings.name }}{% endblock %} {% block content %}
 <section class="page-header py-5 bg-light">
-    <div class="container text-center">
-        <h1 class="display-4 text-brand mb-3">Conditions d'utilisation</h1>
-    </div>
+  <div class="container text-center">
+    <h1 class="display-4 text-brand mb-3">Conditions d'utilisation</h1>
+  </div>
 </section>
 
 <section class="py-5">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-8 mx-auto">
-                <div class="terms-content">
-                    <p class="text-muted">Dernière mise à jour: {% now "d F Y" %}</p>
-                    
-                    <h2 class="mt-4 mb-3">Acceptation des conditions</h2>
-                    <p>
-                        En accédant et en utilisant le site web de {{ station_settings.name }}, vous acceptez 
-                        d'être lié par ces conditions d'utilisation.
-                    </p>
-                    
-                    <h2 class="mt-4 mb-3">Utilisation du service</h2>
-                    <p>
-                        Le contenu diffusé sur {{ station_settings.name }} est protégé par le droit d'auteur. 
-                        Toute reproduction non autorisée est strictement interdite.
-                    </p>
-                    
-                    <h2 class="mt-4 mb-3">Limitation de responsabilité</h2>
-                    <p>
-                        {{ station_settings.name }} ne peut être tenu responsable des interruptions de service 
-                        ou de la qualité de la diffusion.
-                    </p>
-                    
-                    <h2 class="mt-4 mb-3">Modifications</h2>
-                    <p>
-                        Nous nous réservons le droit de modifier ces conditions à tout moment. Les modifications 
-                        prennent effet immédiatement après leur publication sur le site.
-                    </p>
-                </div>
-            </div>
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-8 mx-auto">
+        <div class="terms-content">
+          <p class="text-muted">Dernière mise à jour: {% now "d F Y" %}</p>
+
+          <h2 class="mt-4 mb-3">Acceptation des conditions</h2>
+          <p>
+            En accédant et en utilisant le site web de {{ station_settings.name
+            }}, vous acceptez d'être lié par ces conditions d'utilisation.
+          </p>
+
+          <h2 class="mt-4 mb-3">Utilisation du service</h2>
+          <p>
+            Le contenu diffusé sur {{ station_settings.name }} est protégé par
+            le droit d'auteur. Toute reproduction non autorisée est strictement
+            interdite.
+          </p>
+
+          <h2 class="mt-4 mb-3">Limitation de responsabilité</h2>
+          <p>
+            {{ station_settings.name }} ne peut être tenu responsable des
+            interruptions de service ou de la qualité de la diffusion.
+          </p>
+
+          <h2 class="mt-4 mb-3">Modifications</h2>
+          <p>
+            Nous nous réservons le droit de modifier ces conditions à tout
+            moment. Les modifications prennent effet immédiatement après leur
+            publication sur le site.
+          </p>
         </div>
+      </div>
     </div>
+  </div>
 </section>
 {% endblock %}

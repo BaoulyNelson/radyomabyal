@@ -1,13 +1,15 @@
+# core/context_processors.py
 from .models import StationSettings
-
+from news.models import Category
 
 def station_settings(request):
-    """Make station settings available in all templates"""
     try:
         settings = StationSettings.get_settings()
     except:
         settings = None
-    
+
     return {
-        'station_settings': settings,
+        'station_settings': settings,  # ← pour les templates radio
+        'site_config': settings,        # ← pour les templates news
+        'nav_categories': Category.objects.order_by('order', 'name'),
     }

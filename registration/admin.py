@@ -1,3 +1,126 @@
 from django.contrib import admin
+from django.utils.html import format_html
+from .models import UserProfile
 
-# Register your models here.
+from django.contrib import admin
+from django.contrib.auth.admin import UserAdmin
+from django.contrib.auth.models import User
+from django.utils.html import format_html
+from .models import UserProfile
+
+
+# ── Actions groupées ─────────────────────────────────────────────────────────
+
+def make_role_action(role, label):
+    def action(modeladmin, request, queryset):
+        # Met à jour (ou crée) le profil de chaque utilisateur sélectionné
+        for user in queryset:
+            UserProfile.objects.update_or_create(
+                user=user,
+                defaults={'role': role}
+            )
+        modeladmin.message_user(
+            request,
+            f"{queryset.count()} utilisateur(s) passé(s) en « {label} »."
+        )
+    action.short_description = f"Attribuer le rôle : {label}"
+    action.__name__ = f"set_role_{role}"   # nom unique obligatoire
+    return action
+
+
+assign_reader     = make_role_action('reader',     'Lecteur')
+assign_journalist = make_role_action('journalist', 'Journaliste')
+assign_editor     = make_role_action('editor',     'Éditeur')
+assign_admin      = make_role_action('admin',      'Administrateur')
+
+
+# ── UserAdmin étendu ──────────────────────────────────────────────────────────
+
+class CustomUserAdmin(UserAdmin):
+    actions = [*UserAdmin.actions, assign_reader, assign_journalist,
+               assign_editor, assign_admin]
+
+    # Colonne "Rôle" directement dans la liste des users
+    list_display = (*UserAdmin.list_display, 'profile_role')
+
+    def profile_role(self, obj):
+        try:
+            profile = obj.profile
+        except UserProfile.DoesNotExist:
+            return "—"
+        colors = {
+            'reader':     '#6B7280',
+            'journalist': '#2a9d8f',
+            'editor':     '#E63946',
+            'admin':      '#0D0D0D',
+        }
+        return format_html(
+            '<span style="background:{};color:#fff;padding:2px 8px;'
+            'border-radius:4px;font-size:11px">{}</span>',
+            colors.get(profile.role, '#ccc'),
+            profile.get_role_display(),
+        )
+    profile_role.short_description = "Rôle"
+
+
+# Ré-enregistre User avec le nouvel admin
+admin.site.unregister(User)
+admin.site.register(User, CustomUserAdmin)
+
+
+
+@admin.register(UserProfile)
+class UserProfileAdmin(admin.ModelAdmin):
+    list_display  = ('avatar_preview', 'full_name', 'role_badge', 'newsletter',
+                     'created_at')
+    list_filter   = ('role', 'newsletter', 'email_notifications')
+    search_fields = ('user__username', 'user__email',
+                     'user__first_name', 'user__last_name')
+    readonly_fields = ('created_at', 'updated_at')
+
+    fieldsets = (
+        ('👤 Identité', {
+            'fields': ('user', 'avatar', 'bio', 'role')
+        }),
+        ('🔗 Réseaux', {
+            'fields': ('website', 'twitter')
+        }),
+        ('⚙️ Préférences', {
+            'fields': ('newsletter', 'email_notifications')
+        }),
+        ('📅 Dates', {
+            'fields': ('created_at', 'updated_at'),
+            'classes': ('collapse',)
+        }),
+    )
+
+    def full_name(self, obj):
+        return obj.user.get_full_name() or obj.user.username
+    full_name.short_description = "Utilisateur"
+
+    def avatar_preview(self, obj):
+        if obj.avatar:
+            return format_html(
+                '<img src="{}" style="width:32px;height:32px;border-radius:50%;object-fit:cover">',
+                obj.avatar.url)
+        initials = obj.get_initials()
+        color = obj.get_role_display_color()
+        return format_html(
+            '<div style="width:32px;height:32px;border-radius:50%;background:{};'
+            'display:flex;align-items:center;justify-content:center;'
+            'color:#fff;font-weight:700;font-size:11px">{}</div>',
+            color, initials)
+    avatar_preview.short_description = ""
+
+    def role_badge(self, obj):
+        colors = {
+            'reader':     '#6B7280',
+            'journalist': '#2a9d8f',
+            'editor':     '#E63946',
+            'admin':      '#0D0D0D',
+        }
+        return format_html(
+            '<span style="background:{};color:#fff;padding:2px 8px;'
+            'border-radius:4px;font-size:11px">{}</span>',
+            colors.get(obj.role, '#ccc'), obj.get_role_display())
+    role_badge.short_description = "Rôle"

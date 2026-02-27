@@ -1,6 +1,6 @@
 from django.views.generic import TemplateView
 from django.shortcuts import render
-from core.models import Actualite, Animateur, Parrain
+from core.models import Animateur, Parrain
 from shows.models import Show
 from podcasts.models import Episode
 from live.models import OnAirStatus
@@ -25,10 +25,7 @@ class HomeView(TemplateView):
         # Get sponsors/parrains
         context['parrains'] = Parrain.objects.order_by('-type_parrainage', '-date_creation')[:6]
         
-        # Get latest actualités
-        context['latest_actualites'] = Actualite.objects.filter(
-            statut='publie'
-        ).select_related('auteur', 'emission').order_by('-date_publication')[:6]
+
         
         context['featured_animateurs'] = Animateur.objects.filter(is_featured=True)[:4]
 
@@ -77,45 +74,3 @@ class FeaturedAnimateursListView(TemplateView):
         return context
     
 
-
-
-class ActualiteListView(ListView):
-    model = Actualite
-    template_name = 'core/actualite_list.html'
-    context_object_name = 'actualites'
-    paginate_by = 9
-    
-    def get_queryset(self):
-        return Actualite.objects.filter(
-            statut='publie'
-        ).select_related('auteur', 'emission').order_by('-date_publication')
-        
-
-
-class ActualiteDetailView(DetailView):
-    model = Actualite
-    template_name = 'core/actualite_detail.html'
-    context_object_name = 'actualite'
-    
-    def get_queryset(self):
-        qs = Actualite.objects.select_related('auteur', 'emission')
-        if self.request.user.is_staff or self.request.user.is_superuser:
-            return qs  # les admin/journalistes voient tout
-        return qs.filter(statut='publie')  # le public voit seulement les publiés
-
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-        
-        # Get related actualites (same emission or similar)
-        if self.object.emission:
-            context['related_actualites'] = Actualite.objects.filter(
-                statut='publie',
-                emission=self.object.emission
-            ).exclude(pk=self.object.pk)[:3]
-        else:
-            context['related_actualites'] = Actualite.objects.filter(
-                statut='publie'
-            ).exclude(pk=self.object.pk).order_by('-date_publication')[:3]
-        
-        return context

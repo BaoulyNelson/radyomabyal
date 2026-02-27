@@ -1,166 +1,164 @@
-{% extends 'base.html' %}
+{% extends 'base_radio.html' %}
 {% load static %}
 
-{% block title %}En Direct | {{ station_settings.name }}{% endblock %}
+{% block title %}
+En Direct | {{ station_settings.name }}
+{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'css/live.css' %}" />
-
 {% endblock %}
 
 {% block content %}
 <section class="py-5">
-    <div class="container">
-        <div class="row">
-            <!-- Main Player Column -->
-            <div class="col-lg-8">
-                <div class="live-player-card card border-0 shadow-lg">
-                    <div class="card-body p-5 text-center">
-                        
-                        <!-- Vinyl Player Animation (petit, intégré) -->
-                        <div class="audio-player-visual mb-3">
-                            <div class="player-circle" id="vinylPlayer">
-                                <i class="bi bi-disc" id="playerIcon"></i>
-                            </div>
-                        </div>
-                        
-                        <div class="mb-4" id="stream-status">
-                            {% if on_air_status and on_air_status.is_live %}
-                            <span class="badge badge-live fs-4 px-4 py-3 mb-3">
-                                <i class="bi bi-broadcast"></i> EN DIRECT
-                            </span>
-                            {% else %}
-                            <span class="badge badge-offline fs-5 px-4 py-3 mb-3">
-                                <i class="bi bi-x-circle"></i> Hors ligne
-                            </span>
-                            {% endif %}
-                        </div>
-                        
-                        <h1 class="display-4 text-brand mb-3">
-                            {% if station_settings %}{{ station_settings.name }}{% endif %}
-                        </h1>
-                        
-                        <p class="display-6 text-accent mb-4">
-                            {% if station_settings %}{{ station_settings.frequency }}{% endif %}
-                        </p>
-                        
-                        <!-- Audio Player -->
-                        <div class="audio-player-container mb-4">
-                            {% if station_settings and station_settings.icecast_stream_url %}
-                                <!-- APRÈS — retirer controls, cacher l'élément natif -->
-                            <audio id="live-audio" class="w-100 mb-3" style="display:none;">
+  <div class="container">
+    <div class="row">
+      <!-- Main Player Column -->
+      <div class="col-lg-8">
+        <div class="live-player-card card border-0 shadow-lg">
+          <div class="card-body p-5 text-center">
+            <!-- Vinyl Player Animation (petit, intégré) -->
+            <div class="audio-player-visual mb-3">
+              <div class="player-circle" id="vinylPlayer">
+                <i class="bi bi-disc" id="playerIcon"></i>
+              </div>
+            </div>
 
-                                <source src="{{ station_settings.icecast_stream_url }}" type="audio/mpeg">
-                                Votre navigateur ne supporte pas la lecture audio.
-                            </audio>
-                            
-                            <div class="player-controls d-flex gap-3 justify-content-center">
-                                <button id="play-btn" class="btn btn-primary btn-lg px-5">
-                                    <i class="bi bi-play-fill"></i> Écouter
-                                </button>
-                                <button id="stop-btn" class="btn btn-outline-secondary btn-lg" disabled>
-                                    <i class="bi bi-stop-fill"></i> Arrêter
-                                </button>
-                            </div>
-                            
-                            <!-- Error display -->
-                            <div id="player-error" class="alert alert-danger mt-3" style="display: none;" role="alert"></div>
-                            {% else %}
-                            <div class="alert alert-warning">
-                                <i class="bi bi-exclamation-triangle"></i>
-                                Le flux en direct n'est pas configuré pour le moment.
-                            </div>
-                            {% endif %}
-                        </div>
-                        
-                        {% include 'components/wave_animation.html' %}
-                        
-                        <div class="stream-info mt-5 text-muted">
-                            <p class="small">
-                                <i class="bi bi-info-circle"></i>
-                                Problème de lecture? Assurez-vous que votre connexion Internet est stable.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-                
-                <!-- Programme Section -->
-                <div class="card border-0 shadow-sm mt-4">
-                    <div class="card-body p-4">
-                        <h3 class="h4 mb-4">
-                            <i class="bi bi-calendar-week"></i> Grille des programmes
-                        </h3>
-                        <p class="text-muted mb-3">Consultez notre programmation hebdomadaire</p>
-                        <a href="{% url 'shows:schedule' %}" class="btn btn-outline-primary">
-                            Voir la programmation <i class="bi bi-arrow-right"></i>
-                        </a>
-                    </div>
-                </div>
+            <div class="mb-4" id="stream-status">
+              {% if on_air_status and on_air_status.is_live %}
+                <span class="badge badge-live fs-4 px-4 py-3 mb-3">
+                  <i class="bi bi-broadcast"></i> EN DIRECT
+                </span>
+              {% else %}
+                <span class="badge badge-offline fs-5 px-4 py-3 mb-3">
+                  <i class="bi bi-x-circle"></i> Hors ligne
+                </span>
+              {% endif %}
             </div>
-            
-            <!-- Stats Sidebar -->
-            <div class="col-lg-4">
-                <div id="icecast-stats-widget">
-                    <!-- Listeners Count -->
-                    <div class="stats-widget" id="listeners-count">
-                        <div class="stat-value">-</div>
-                        <div class="stat-label">
-                            <i class="bi bi-people-fill"></i> Auditeurs en ligne
-                        </div>
-                    </div>
-                    
-                    <!-- Now Playing -->
-                    <div class="now-playing-widget" id="now-playing">
-                        <div class="now-playing-icon">
-                            <i class="bi bi-music-note"></i>
-                        </div>
-                        <div class="now-playing-info">
-                            <div class="now-playing-label">
-                                {% if on_air_status and on_air_status.is_live %}
-                                À l'antenne
-                                {% else %}
-                                Prêt à écouter
-                                {% endif %}
-                            </div>
-                            {% if on_air_status and on_air_status.is_live %}
-                            <div class="now-playing-title">{{ on_air_status.get_display_message }}</div>
-                            {% endif %}
-                        </div>
-                    </div>
-                    
-                    <!-- Additional Stats -->
-                    <div class="stats-widget">
-                        <h5 class="mb-3">Statistiques</h5>
-                        <div class="stats-grid">
-                            <div class="stat-box">
-                                <div class="stat-box-value" id="listener-peak">-</div>
-                                <div class="stat-box-label">Record d'auditeurs</div>
-                            </div>
-                            <div class="stat-box">
-                                <div class="stat-box-value" id="stream-bitrate">-</div>
-                                <div class="stat-box-label">Qualité audio</div>
-                            </div>
-                        </div>
-                    </div>
+
+            <h1 class="display-4 text-brand mb-3">
+              {% if station_settings %}
+                {{ station_settings.name }}
+              {% endif %}
+            </h1>
+
+            <p class="display-6 text-accent mb-4">
+              {% if station_settings %}
+                {{ station_settings.frequency }}
+              {% endif %}
+            </p>
+
+            <!-- Audio Player -->
+            <div class="audio-player-container mb-4">
+              {% if station_settings and station_settings.icecast_stream_url %}
+                <!-- APRÈS — retirer controls, cacher l'élément natif -->
+                <audio id="live-audio" class="w-100 mb-3" style="display: none;">
+                  <source src="{{ station_settings.icecast_stream_url }}" type="audio/mpeg" />
+                  Votre navigateur ne supporte pas la lecture audio.
+                </audio>
+
+                <div class="player-controls d-flex gap-3 justify-content-center">
+                  <button id="play-btn" class="btn btn-primary btn-lg px-5">
+                    <i class="bi bi-play-fill"></i> Écouter
+                  </button>
+                  <button id="stop-btn" class="btn btn-outline-secondary btn-lg" disabled>
+                    <i class="bi bi-stop-fill"></i> Arrêter
+                  </button>
                 </div>
+
+                <!-- Error display -->
+                <div id="player-error" class="alert alert-danger mt-3" style="display: none;" role="alert"></div>
+              {% else %}
+                <div class="alert alert-warning">
+                  <i class="bi bi-exclamation-triangle"></i>
+                  Le flux en direct n'est pas configuré pour le moment.
+                </div>
+              {% endif %}
             </div>
+
+            {% include 'components/wave_animation.html' %}
+
+            <div class="stream-info mt-5 text-muted">
+              <p class="small">
+                <i class="bi bi-info-circle"></i>
+                Problème de lecture? Assurez-vous que votre connexion Internet est stable.
+              </p>
+            </div>
+          </div>
         </div>
-    </div>
-</section>
 
+        <!-- Programme Section -->
+        <div class="card border-0 shadow-sm mt-4">
+          <div class="card-body p-4">
+            <h3 class="h4 mb-4">
+              <i class="bi bi-calendar-week"></i> Grille des programmes
+            </h3>
+            <p class="text-muted mb-3">Consultez notre programmation hebdomadaire</p>
+            <a href="{% url 'shows:schedule' %}" class="btn btn-outline-primary">
+              Voir la programmation <i class="bi bi-arrow-right"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats Sidebar -->
+      <div class="col-lg-4">
+        <div id="icecast-stats-widget">
+          <!-- Listeners Count -->
+          <div class="stats-widget" id="listeners-count">
+            <div class="stat-value">-</div>
+            <div class="stat-label"><i class="bi bi-people-fill"></i> Auditeurs en ligne</div>
+          </div>
+
+          <!-- Now Playing -->
+          <div class="now-playing-widget" id="now-playing">
+            <div class="now-playing-icon">
+              <i class="bi bi-music-note"></i>
+            </div>
+            <div class="now-playing-info">
+              <div class="now-playing-label">
+                {% if on_air_status and on_air_status.is_live %}
+                  À l'antenne
+                {% else %}
+                  Prêt à écouter
+                {% endif %}
+              </div>
+              {% if on_air_status and on_air_status.is_live %}
+                <div class="now-playing-title">{{ on_air_status.get_display_message }}</div>
+              {% endif %}
+            </div>
+          </div>
+
+          <!-- Additional Stats -->
+          <div class="stats-widget">
+            <h5 class="mb-3">Statistiques</h5>
+            <div class="stats-grid">
+              <div class="stat-box">
+                <div class="stat-box-value" id="listener-peak">-</div>
+                <div class="stat-box-label">Record d'auditeurs</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-box-value" id="stream-bitrate">-</div>
+                <div class="stat-box-label">Qualité audio</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
 {% endblock %}
+
 {% block extra_js %}
 <script>
-// Statut ON AIR injecté depuis Django pour JavaScript
-window.onAirStatus = {
+  // Statut ON AIR injecté depuis Django pour JavaScript
+  window.onAirStatus = {
     is_live: {% if on_air_status and on_air_status.is_live %}true{% else %}false{% endif %},
     message: "{{ on_air_status.get_display_message|default:'Radio'|escapejs }}"
-};
+  };
 </script>
 <script src="{% static 'js/live.js' %}"></script>
 {# player.js supprimé — toute la logique audio est dans sticky-player.js #}
 {% endblock %}
-
-
-
 

@@ -1,0 +1,51 @@
+{% extends 'base_news.html' %}
+{% load humanize %}
+
+{% block title %}#{{ tag.name }}{% endblock %}
+
+{% block content %}
+<div style="background:var(--black);padding:2.5rem 0;">
+  <div class="container text-white">
+    <div class="fm-breadcrumb mb-2">
+      <a href="{% url 'news:home' %}" class="text-white-50">Accueil</a> / Étiquette
+    </div>
+    <h1 class="font-display fw-900 display-5">
+      <i class="bi bi-tag-fill text-danger me-2"></i>#{{ tag.name }}
+    </h1>
+    <span class="badge bg-danger">{{ page_articles.paginator.count }} article{{ page_articles.paginator.count|pluralize }}</span>
+  </div>
+</div>
+
+<section class="py-4">
+  <div class="container">
+    <div class="row g-3">
+      {% for art in page_articles %}
+      <div class="col-sm-6 col-lg-4">
+        <div class="article-card">
+          <a href="{{ art.get_absolute_url }}" class="article-card__img-wrap d-block">
+            {% if art.cover %}
+              <img src="{{ art.cover }}" alt="{{ art.title }}" class="article-card__img" loading="lazy">
+            {% else %}
+              <div class="article-card__img-placeholder"><i class="bi bi-tag"></i></div>
+            {% endif %}
+          </a>
+          <div class="article-card__body">
+            {% if art.category %}
+            <span class="cat-badge" style="background:{{ art.category.color }}">{{ art.category.name }}</span>
+            {% endif %}
+            <h3 class="article-card__title mt-1">
+              <a href="{{ art.get_absolute_url }}">{{ art.title }}</a>
+            </h3>
+            <div class="article-card__meta">{{ art.published_at|naturaltime|default:"—" }}</div>
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center py-5">
+        <p class="text-muted">Aucun article pour cette étiquette.</p>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
