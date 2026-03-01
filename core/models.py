@@ -46,7 +46,13 @@ class StationSettings(models.Model):
     # ── Pied de page ──────────────────────────────────────────────────────────
     footer_text = models.TextField("Pied de page", blank=True,
                                    default="© 2026 RadyoMabyalFM. Tous droits réservés.")
-
+    # models.py
+    google_site_verification = models.CharField(
+        "Google Search Console (code de vérification)",
+        max_length=100,
+        blank=True,
+        help_text="Seulement le code, ex: f954842a7ede02af"
+    )
     # ── SEO ───────────────────────────────────────────────────────────────────
     meta_description = models.TextField("Meta description", max_length=160, blank=True)
     meta_keywords    = models.CharField("Mots-clés", max_length=255, blank=True)

@@ -41,6 +41,11 @@ urlpatterns = [
     
     # Robots.txt
     path('robots.txt', TemplateView.as_view(template_name='robots.txt', content_type='text/plain')),
+    # ✅ Google Search Console — vérification propriété
+    path('googlef954842a7ede02af.html', TemplateView.as_view(
+        template_name='googlef954842a7ede02af.html',
+        content_type='text/html'
+    )),
 ]
 # Serve media files in development
 if settings.DEBUG:

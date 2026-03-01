@@ -32,13 +32,17 @@
     />
     {% endif %} 
     {% endblock %} 
-    {% block meta_extra %}{% endblock %}
+    {% block meta_extra %}
+      {% if station_settings and station_settings.google_site_verification %}
+      <meta name="google-site-verification" 
+            content="{{ station_settings.google_site_verification }}" />
+      {% endif %}
+    {% endblock %}
 
     <meta name="twitter:card" content="summary_large_image" />
 
     <title>
-      {% block title %}{% if station_settings %}{{ station_settings.name }} - {{
-      station_settings.frequency }}{% endif %}{% endblock %}
+      {% block title %}{% if station_settings %}{{ station_settings.name }} - {{station_settings.frequency }}{% endif %}{% endblock %}
     </title>
 
     {% load static %}
