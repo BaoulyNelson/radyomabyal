@@ -335,7 +335,7 @@
       "title": "Les nouvelles du lundi 10 février",
       "slug": "matin-radyo-nouvelles-lundi-10-fevrier",
       "description": "Revue complète de l'actualité nationale et internationale. Au programme: économie, politique et faits divers.",
-      "audio_url": "https://example.com/audio/episode1.mp3",
+      "audio_url": "https://www.radyomabyalfm.com/audio/episode1.mp3",
       "published_date": "2025-02-10T06:00:00",
       "is_published": true,
       "is_featured": true,
@@ -352,7 +352,7 @@
       "title": "Spécial Carnaval 2025",
       "slug": "mizik-konpa-special-carnaval-2025",
       "description": "Une sélection des meilleurs hits du Konpa pour le Carnaval 2025. 2 heures de musique non-stop!",
-      "audio_url": "https://example.com/audio/episode2.mp3",
+      "audio_url": "https://www.radyomabyalfm.com/audio/episode2.mp3",
       "published_date": "2025-02-12T18:00:00",
       "is_published": true,
       "is_featured": true,
@@ -369,7 +369,7 @@
       "title": "Débat sur l'éducation en Haïti",
       "slug": "pale-franchman-debat-education-haiti",
       "description": "Discussion approfondie sur les défis du système éducatif haïtien. Avec la participation d'experts et d'auditeurs.",
-      "audio_url": "https://example.com/audio/episode3.mp3",
+      "audio_url": "https://www.radyomabyalfm.com/audio/episode3.mp3",
       "published_date": "2025-02-11T14:00:00",
       "is_published": true,
       "is_featured": false,
@@ -386,7 +386,7 @@
       "title": "Flash info du mardi 11 février",
       "slug": "matin-radyo-flash-info-mardi-11-fevrier",
       "description": "Votre revue matinale d'actualité avec Jean-Pierre Louis. Politique, économie, société et météo.",
-      "audio_url": "https://example.com/audio/episode4.mp3",
+      "audio_url": "https://www.radyomabyalfm.com/audio/episode4.mp3",
       "published_date": "2025-02-11T06:00:00",
       "is_published": true,
       "is_featured": false,
@@ -403,7 +403,7 @@
       "title": "Résultats du championnat national",
       "slug": "sport-chaud-resultats-championnat-national",
       "description": "Tous les résultats de la journée du championnat national de football. Analyses et réactions.",
-      "audio_url": "https://example.com/audio/episode5.mp3",
+      "audio_url": "https://www.radyomabyalfm.com/audio/episode5.mp3",
       "published_date": "2025-02-08T16:00:00",
       "is_published": true,
       "is_featured": false,
@@ -495,6 +495,4 @@
       "date_creation": "2024-04-01T09:00:00"
     }
   }
-  
-
 ]

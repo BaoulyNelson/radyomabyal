@@ -1,0 +1,426 @@
+{% extends 'base_radio.html' %}
+{% load static %}
+
+{% block title %}Faire un Don — RadyoMabyalFM{% endblock %}
+
+{% block extra_css %}
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  .don-hero {
+    background: linear-gradient(135deg, #0d0d0d 0%, #1a1d21 60%, #2c1010 100%);
+    color: #fff;
+    padding: 80px 0 60px;
+    position: relative;
+    overflow: hidden;
+  }
+  .don-hero::before {
+    content: "♥";
+    position: absolute;
+    font-size: 300px;
+    opacity: 0.04;
+    right: -40px;
+    top: -40px;
+    line-height: 1;
+  }
+  .don-hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.8rem;
+    font-weight: 900;
+  }
+  .don-hero h1 span { color: #e63946; }
+  .don-hero p.lead {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    opacity: 0.85;
+    max-width: 600px;
+  }
+
+  /* --- Montants suggérés --- */
+  .montant-card {
+    border: 2px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s;
+    background: #fff;
+  }
+  .montant-card:hover, .montant-card.active {
+    border-color: #e63946;
+    background: #fff5f5;
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(230,57,70,.15);
+  }
+  .montant-card .prix {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 900;
+    color: #e63946;
+  }
+  .montant-card .label {
+    font-size: 0.78rem;
+    color: #6c757d;
+    margin-top: 4px;
+  }
+
+  /* --- Utilisation des fonds --- */
+  .usage-card {
+    border-radius: 16px;
+    padding: 28px 24px;
+    background: #fff;
+    border-left: 4px solid #e63946;
+    box-shadow: 0 2px 12px rgba(0,0,0,.06);
+    height: 100%;
+    transition: transform 0.2s;
+  }
+  .usage-card:hover { transform: translateY(-4px); }
+  .usage-card .icon {
+    font-size: 2rem;
+    margin-bottom: 12px;
+  }
+  .usage-card h5 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 700;
+    color: #1a1d21;
+    margin-bottom: 8px;
+  }
+  .usage-card p {
+    font-size: 0.88rem;
+    color: #6c757d;
+    margin: 0;
+  }
+  .usage-card .pct {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #e63946;
+    float: right;
+    margin-top: -4px;
+  }
+
+  /* --- Boutons PayPal & Paiement --- */
+  .paypal-btn {
+    background: #0070ba;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 14px 30px;
+    font-size: 1rem;
+    font-weight: 600;
+    width: 100%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: background 0.2s;
+    text-decoration: none;
+  }
+  .paypal-btn:hover { background: #005ea6; color: #fff; }
+  .paypal-btn img { height: 22px; }
+
+  .don-form-box {
+    background: #fff;
+    border-radius: 20px;
+    box-shadow: 0 8px 40px rgba(0,0,0,.10);
+    padding: 40px 36px;
+  }
+
+  .input-montant {
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #1a1d21;
+    padding: 12px 16px;
+  }
+  .input-montant:focus {
+    border-color: #e63946;
+    box-shadow: 0 0 0 3px rgba(230,57,70,.12);
+  }
+
+  .divider-or {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #adb5bd;
+    font-size: 0.82rem;
+    margin: 16px 0;
+  }
+  .divider-or::before, .divider-or::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #e5e7eb;
+  }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    font-weight: 900;
+    color: #1a1d21;
+  }
+  .section-title span { color: #e63946; }
+
+  /* Barre de progression transparence */
+  .progress-label { font-size: 0.82rem; color: #6c757d; }
+  .progress { height: 8px; border-radius: 99px; }
+  .progress-bar { background: #e63946; }
+
+  /* Témoignage */
+  .temoignage {
+    background: #1a1d21;
+    color: #fff;
+    border-radius: 16px;
+    padding: 28px;
+  }
+  .temoignage .quote { font-size: 3rem; line-height: 0; opacity: .4; color: #e63946; }
+  .temoignage p { font-style: italic; opacity: .85; }
+  .temoignage .auteur { font-size: .82rem; opacity: .6; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- HERO -->
+<section class="don-hero">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <p class="text-uppercase text-danger fw-semibold mb-2" style="letter-spacing:.1em;font-size:.8rem">
+          <i class="bi bi-heart-fill"></i> Soutenez RadyoMabyalFM
+        </p>
+        <h1>Gardons <span>la voix</span><br>de la communauté vivante</h1>
+        <p class="lead mt-3">
+          RadyoMabyalFM est une radio indépendante financée par ses auditeurs.
+          Chaque don, petit ou grand, nous aide à continuer d'informer, divertir
+          et connecter notre communauté 24h/24.
+        </p>
+        <div class="d-flex gap-3 mt-4 flex-wrap">
+          <div class="text-center">
+            <div style="font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:#e63946">12 ans</div>
+            <div style="font-size:.78rem;opacity:.6">En ondes</div>
+          </div>
+          <div style="width:1px;background:rgba(255,255,255,.15)"></div>
+          <div class="text-center">
+            <div style="font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:#e63946">24/7</div>
+            <div style="font-size:.78rem;opacity:.6">Diffusion</div>
+          </div>
+          <div style="width:1px;background:rgba(255,255,255,.15)"></div>
+          <div class="text-center">
+            <div style="font-family:'Playfair Display',serif;font-size:1.8rem;font-weight:900;color:#e63946">100%</div>
+            <div style="font-size:.78rem;opacity:.6">Indépendante</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTENU PRINCIPAL -->
+<section class="py-5" style="background:#f8f9fa">
+  <div class="container">
+    <div class="row g-5">
+
+      <!-- COLONNE GAUCHE : Formulaire de don -->
+      <div class="col-lg-6">
+        <div class="don-form-box">
+          <h2 class="section-title mb-1">Faire un <span>Don</span></h2>
+          <p class="text-muted mb-4" style="font-size:.88rem">Choisissez un montant ou entrez le vôtre</p>
+
+          <!-- Montants suggérés -->
+          <div class="row g-2 mb-3" id="montants-grid">
+            <div class="col-4">
+              <div class="montant-card" onclick="selectMontant(this, 5)">
+                <div class="prix">5 $</div>
+                <div class="label">Café ☕</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="montant-card active" onclick="selectMontant(this, 10)">
+                <div class="prix">10 $</div>
+                <div class="label">Populaire ⭐</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="montant-card" onclick="selectMontant(this, 25)">
+                <div class="prix">25 $</div>
+                <div class="label">Généreux 🙌</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="montant-card" onclick="selectMontant(this, 50)">
+                <div class="prix">50 $</div>
+                <div class="label">Champion 🏆</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="montant-card" onclick="selectMontant(this, 100)">
+                <div class="prix">100 $</div>
+                <div class="label">Parrain 🎙️</div>
+              </div>
+            </div>
+            <div class="col-4">
+              <div class="montant-card" onclick="selectMontant(this, null)">
+                <div class="prix" style="font-size:1.1rem;padding-top:4px">Autre</div>
+                <div class="label">Montant libre ✏️</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Montant personnalisé -->
+          <div class="input-group mb-4" id="custom-montant" style="display:none!important">
+            <span class="input-group-text border-2" style="border-color:#e5e7eb">$</span>
+            <input type="number" id="montant-custom" class="form-control input-montant"
+                   placeholder="Votre montant" min="1">
+          </div>
+
+          <!-- Bouton PayPal -->
+          <a id="paypal-link" href="#" onclick="lancerPaypal(event)"
+             class="paypal-btn mb-3">
+            <img src="https://www.paypalobjects.com/webstatic/mktg/logo/pp_cc_mark_37x23.jpg" alt="PayPal">
+            Payer avec PayPal
+          </a>
+
+          <div class="divider-or">ou par virement bancaire / Mobile Money</div>
+
+          <!-- Autres moyens de paiement -->
+          <div class="row g-2">
+            <div class="col-6">
+              <a href="tel:+50900000000" class="btn btn-outline-secondary w-100 d-flex align-items-center gap-2">
+                <i class="bi bi-phone"></i> MonCash
+              </a>
+            </div>
+            <div class="col-6">
+              <a href="tel:+50900000000" class="btn btn-outline-secondary w-100 d-flex align-items-center gap-2">
+                <i class="bi bi-phone"></i> Natcash
+              </a>
+            </div>
+          </div>
+
+          <p class="text-muted mt-3 mb-0" style="font-size:.78rem;text-align:center">
+            <i class="bi bi-shield-lock-fill text-success"></i>
+            Paiement 100% sécurisé. Vos données sont protégées.
+          </p>
+        </div>
+      </div>
+
+      <!-- COLONNE DROITE : Utilisation des fonds -->
+      <div class="col-lg-6">
+        <h2 class="section-title mb-2">À quoi servent <span>vos dons ?</span></h2>
+        <p class="text-muted mb-4">Chaque dollar reçu est utilisé directement pour maintenir et améliorer la radio.</p>
+
+        <div class="row g-3">
+          <div class="col-12">
+            <div class="usage-card">
+              <div class="pct">35%</div>
+              <div class="icon">🖥️</div>
+              <h5>Serveurs & Infrastructure</h5>
+              <p>Hébergement web, serveurs de streaming, nom de domaine, sauvegardes — tout ce qui garde la radio en ligne 24h/24.</p>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="usage-card">
+              <div class="pct">30%</div>
+              <div class="icon">🎙️</div>
+              <h5>Équipement & Matériel</h5>
+              <p>Microphones, tables de mixage, casques, câbles, maintenance du studio. Un bon équipement garantit un son professionnel.</p>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="usage-card">
+              <div class="pct">25%</div>
+              <div class="icon">📰</div>
+              <h5>Journalistes & Animateurs</h5>
+              <p>Rémunération des correspondants, déplacements pour reportages, formation des animateurs et coûts de production.</p>
+            </div>
+          </div>
+          <div class="col-12">
+            <div class="usage-card">
+              <div class="pct">10%</div>
+              <div class="icon">📱</div>
+              <h5>Développement & Innovation</h5>
+              <p>Application mobile, site web, nouvelles fonctionnalités pour améliorer l'expérience de nos auditeurs.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Témoignage -->
+        <div class="temoignage mt-4">
+          <div class="quote">"</div>
+          <p class="mt-2">Grâce aux dons de notre communauté, nous avons pu renouveler notre équipement et offrir une qualité de son bien meilleure. Merci à chacun d'entre vous !</p>
+          <div class="auteur">— L'équipe RadyoMabyalFM</div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Message de succès (affiché après paiement PayPal) -->
+{% if request.GET.don == 'succes' %}
+<div class="alert alert-success alert-dismissible text-center m-3" role="alert">
+  <i class="bi bi-heart-fill text-danger"></i>
+  <strong>Merci infiniment pour votre don !</strong> Vous faites partie de la famille RadyoMabyalFM. 🎙️
+  <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+</div>
+{% endif %}
+
+{% endblock %}
+
+
+{% block extra_js %}
+<script>
+  // ---- Sélection de montant ----
+  let montantActuel = 10;
+
+  function selectMontant(el, valeur) {
+    document.querySelectorAll('.montant-card').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+
+    const customDiv = document.getElementById('custom-montant');
+    if (valeur === null) {
+      customDiv.style.setProperty('display', 'flex', 'important');
+      montantActuel = null;
+      document.getElementById('montant-custom').focus();
+    } else {
+      customDiv.style.setProperty('display', 'none', 'important');
+      montantActuel = valeur;
+    }
+  }
+
+  document.getElementById('montant-custom').addEventListener('input', function() {
+    montantActuel = parseFloat(this.value) || null;
+  });
+
+  // ---- Lancer PayPal ----
+  function lancerPaypal(e) {
+    e.preventDefault();
+
+    // Récupère le montant custom si besoin
+    if (montantActuel === null) {
+      montantActuel = parseFloat(document.getElementById('montant-custom').value);
+    }
+
+    if (!montantActuel || montantActuel < 1) {
+      alert("Veuillez entrer un montant valide (minimum 1 $).");
+      return;
+    }
+
+    // ⚠️ Remplace YOUR_PAYPAL_EMAIL@example.com par votre vrai email PayPal
+    const email = "YOUR_PAYPAL_EMAIL@example.com";
+    const description = encodeURIComponent("Don RadyoMabyalFM");
+    const returnUrl = encodeURIComponent(window.location.origin + "{% url 'core:faire_don' %}?don=succes");
+    const cancelUrl = encodeURIComponent(window.location.origin + "{% url 'core:faire_don' %}");
+
+    const paypalUrl = `https://www.paypal.com/donate/?business=${email}`
+      + `&amount=${montantActuel}`
+      + `&currency_code=USD`
+      + `&item_name=${description}`
+      + `&return=${returnUrl}`
+      + `&cancel_return=${cancelUrl}`;
+
+    window.location.href = paypalUrl;
+  }
+</script>
+{% endblock %}

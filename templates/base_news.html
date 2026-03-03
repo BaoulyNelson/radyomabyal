@@ -41,6 +41,14 @@
     <meta property="og:image"
           content="{{ site_config.logo_url }}" />
     {% endif %}
+
+
+    {% block meta_extra %}
+      {% if site_config and site_config.google_site_verification %}
+      <meta name="google-site-verification" 
+            content="{{ site_config.google_site_verification }}" />
+      {% endif %}
+    {% endblock %}
   <!-- ── CSS ────────────────────────────────────────────────────────────── -->
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
@@ -215,6 +223,13 @@
               >
             </li>
             {% endfor %}
+              <li class="nav-item">
+              <a
+                class="nav-link {% if request.resolver_match.url_name == '/core/' %}active{% endif %}"
+                href="{% url 'core:home' %}"
+                >Radio</a
+              >
+            </li>
           </ul>
           <button class="search-btn d-lg-none" data-search-open>
             <i class="bi bi-search"></i>
@@ -275,6 +290,11 @@
               </a>
             </li>
             {% endfor %}
+            <li>
+              <a class="nav-link" href="{% url 'core:home' %}">
+                <i class="bi bi-broadcast me-2 text-danger"></i> Radio
+              </a>
+            </li>
           </ul>
         </nav>
         <!-- Social links -->

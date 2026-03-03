@@ -31,6 +31,7 @@
       content="{{ request.scheme }}://{{ request.get_host }}{{ station_settings.logo.url }}"
     />
     {% endif %} 
+    
     {% endblock %} 
     {% block meta_extra %}
       {% if station_settings and station_settings.google_site_verification %}
@@ -68,9 +69,14 @@
     <!-- ▶ Sticky Player CSS -->
     <link rel="stylesheet" href="{% static 'css/sticky-player.css' %}" />
 
-    {% block extra_css %}{% endblock %} {% if station_settings and station_settings.logo %}
+    {% block extra_css %}{% endblock %} 
+    {% if station_settings and station_settings.logo %}
     <link rel="icon" href="{{ station_settings.logo.url }}" type="image/png" />
-    {% endif %} {% if station_settings %}
+    {% else %}
+    <link rel="icon" href="{% static 'images/logo.jpg' %}" type="image/x-icon" />
+
+    {% endif %} 
+    {% if station_settings %}
     <style>
       :root {
           --primary-color: {{ station_settings.primary_color }};

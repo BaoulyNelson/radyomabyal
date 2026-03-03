@@ -35,6 +35,11 @@ class StationSettingsAdmin(admin.ModelAdmin):
             'fields': ('meta_description', 'meta_keywords'),
             'classes': ('collapse',)
         }),
+        # ✅ Nouveau fieldset Google
+        ('🌐 Google Search Console', {
+            'fields': ('google_site_verification',),
+            'description': 'Collez uniquement le code (ex: f954842a7ede02af), sans guillemets ni balise HTML.'
+        }),
     )
 
     list_display = ('name', 'frequency', 'start_year', 'updated_at')
@@ -45,9 +50,67 @@ class StationSettingsAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         return False
     
-    
  
+from django.contrib import admin, messages
+from django.utils.html import format_html
+from .models import Don
 
+# ─── Actions groupées ───────────────────────────────────────────
+
+@admin.action(description="✅ Valider les dons sélectionnés")
+def valider_dons(modeladmin, request, queryset):
+    nb = queryset.filter(statut='en_attente').update(statut='valide')
+    messages.success(request, f"{nb} don(s) validé(s) avec succès.")
+
+@admin.action(description="❌ Rejeter les dons sélectionnés")
+def rejeter_dons(modeladmin, request, queryset):
+    nb = queryset.filter(statut='en_attente').update(statut='rejete')
+    messages.warning(request, f"{nb} don(s) rejeté(s).")
+
+@admin.action(description="🔄 Remettre en attente les dons sélectionnés")
+def remettre_en_attente(modeladmin, request, queryset):
+    nb = queryset.exclude(statut='en_attente').update(statut='en_attente')
+    messages.info(request, f"{nb} don(s) remis en attente.")
+
+# ─── Admin ──────────────────────────────────────────────────────
+
+@admin.register(Don)
+class DonAdmin(admin.ModelAdmin):
+    list_display   = ('nom_envoyeur', 'montant', 'methode', 'statut_badge', 'date_soumis', 'apercu_preuve')
+    list_filter    = ('statut', 'methode', 'date_soumis')
+    search_fields  = ('nom_envoyeur', 'methode')
+    actions        = [valider_dons, rejeter_dons, remettre_en_attente]  # ← ici
+    readonly_fields = ('nom_envoyeur', 'montant', 'methode', 'date_soumis', 'apercu_preuve_detail')
+    fields         = ('nom_envoyeur', 'montant', 'methode', 'date_soumis', 'apercu_preuve_detail', 'statut', 'note_admin')
+
+    def statut_badge(self, obj):
+        couleurs = {
+            'en_attente': '#f0ad4e',
+            'valide':     '#5cb85c',
+            'rejete':     '#d9534f',
+        }
+        couleur = couleurs.get(obj.statut, '#999')
+        return format_html(
+            '<span style="background:{};color:#fff;padding:3px 10px;border-radius:4px;font-weight:bold;">{}</span>',
+            couleur,
+            obj.get_statut_display()
+        )
+    statut_badge.short_description = 'Statut'
+
+    def apercu_preuve(self, obj):
+        if obj.preuve:
+            return format_html('<a href="{}" target="_blank">Voir</a>', obj.preuve.url)
+        return '—'
+    apercu_preuve.short_description = 'Preuve'
+
+    def apercu_preuve_detail(self, obj):
+        if obj.preuve:
+            return format_html(
+                '<a href="{0}" target="_blank"><img src="{0}" style="max-width:400px;border-radius:6px;"/></a>',
+                obj.preuve.url
+            )
+        return '—'
+    apercu_preuve_detail.short_description = 'Preuve de dépôt'
 
 
 @admin.register(Animateur)

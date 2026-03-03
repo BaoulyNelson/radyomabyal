@@ -126,3 +126,29 @@ class Parrain(models.Model):
     def __str__(self):
         return self.nom
 
+
+
+from django.db import models
+
+class Don(models.Model):
+    STATUT_CHOICES = [
+        ('en_attente', 'En attente'),
+        ('valide',     'Validé'),
+        ('rejete',     'Rejeté'),
+    ]
+
+    methode      = models.CharField(max_length=50)
+    montant      = models.DecimalField(max_digits=10, decimal_places=2)
+    nom_envoyeur = models.CharField(max_length=150)
+    preuve       = models.ImageField(upload_to='preuves_dons/%Y/%m/')
+    statut       = models.CharField(max_length=20, choices=STATUT_CHOICES, default='en_attente')
+    date_soumis  = models.DateTimeField(auto_now_add=True)
+    note_admin   = models.TextField(blank=True, null=True)
+
+    class Meta:
+        ordering = ['-date_soumis']
+        verbose_name = 'Don'
+        verbose_name_plural = 'Dons'
+
+    def __str__(self):
+        return f"{self.nom_envoyeur} — {self.montant} USD ({self.methode}) — {self.get_statut_display()}"

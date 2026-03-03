@@ -139,8 +139,8 @@ LOGOUT_REDIRECT_URL = 'core:home'     # après déconnexion
 
 SILENCED_SYSTEM_CHECKS = ["ckeditor.W001"]
 # Media files
-MEDIA_URL = 'media/'
-MEDIA_ROOT = BASE_DIR / 'media'
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / '/media/'
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
@@ -165,7 +165,7 @@ WHATSAPP_NUMBER = config('WHATSAPP_NUMBER', default='50947686825')
 
 # Icecast Stream
 ICECAST_STREAM_URL = config('ICECAST_STREAM_URL', default='http://localhost:8000/stream')
-
+PREPEND_WWW = False
 # File Upload Settings
 FILE_UPLOAD_MAX_MEMORY_SIZE = 52428800  # 50MB
 DATA_UPLOAD_MAX_MEMORY_SIZE = 52428800  # 50MB
@@ -179,7 +179,14 @@ if not DEBUG:
     SECURE_CONTENT_TYPE_NOSNIFF = True
     X_FRAME_OPTIONS = 'DENY'
 
+# MonCash
+MONCASH_CLIENT_ID = config('MONCASH_CLIENT_ID')
+MONCASH_SECRET_ID = config('MONCASH_SECRET_ID')
+MONCASH_DEBUG = config('MONCASH_DEBUG', default=True, cast=bool)
 
+PAYPAL_EMAIL = config('PAYPAL_EMAIL')
+# URL de base du site (pour les redirections PayPal)
+SITE_URL = 'https://radyomabyalfm.com'   # sans slash final
 # ---------------------------------------------------------------------------
 # Durée de session par défaut (en secondes) — 2 semaines
 # Peut être surchargée dans la vue via request.session.set_expiry()
@@ -235,5 +242,4 @@ CKEDITOR_CONFIGS = {
     },
 }
 
-# ─── X-Frame-Options (pour éviter les erreurs d'iframe YouTube) ──────────────
-X_FRAME_OPTIONS = 'SAMEORIGIN'
+
