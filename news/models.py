@@ -3,9 +3,10 @@ from django.contrib.auth.models import User
 from django.utils.text import slugify
 from django.urls import reverse
 from ckeditor_uploader.fields import RichTextUploadingField
-
+from django.utils.text import Truncator
 import uuid
-
+from django.utils.html import strip_tags
+import html
 
 class Category(models.Model):
     name        = models.CharField("Nom", max_length=100, unique=True)
@@ -139,8 +140,15 @@ class Article(models.Model):
         import re
         words = len(re.findall(r'\w+', self.content or ''))
         self.reading_time = max(1, words // 200)
-        super().save(*args, **kwargs)
 
+        
+        # Résumé automatique si vide
+        if not self.excerpt and self.content:
+            texte_propre = html.unescape(strip_tags(self.content))  # supprime les balises + décode les entités HTML
+            self.excerpt = Truncator(texte_propre).chars(150)
+        super().save(*args, **kwargs)  # ← ne jamais oublier cette ligne
+        
+        
     def get_absolute_url(self):
         return reverse('news:article_detail', kwargs={'slug': self.slug})
 

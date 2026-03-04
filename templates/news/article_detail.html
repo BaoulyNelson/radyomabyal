@@ -69,20 +69,20 @@
             <span><i class="bi bi-eye me-1"></i>{{ article.views|intcomma }} vue{{ article.views|pluralize }}</span>
 
             <!-- Share buttons -->
-            <div class="ms-auto d-flex gap-2">
-              <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}"
-                 target="_blank" class="social-btn" style="width:30px;height:30px;font-size:.8rem;border-color:var(--border)">
-                <i class="bi bi-facebook"></i>
-              </a>
-              <a href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}&text={{ article.title|urlencode }}"
-                 target="_blank" class="social-btn" style="width:30px;height:30px;font-size:.8rem;border-color:var(--border)">
-                <i class="bi bi-twitter-x"></i>
-              </a>
-              <a href="https://wa.me/?text={{ article.title|urlencode }}%20{{ request.build_absolute_uri|urlencode }}"
-                 target="_blank" class="social-btn" style="width:30px;height:30px;font-size:.8rem;border-color:var(--border)">
-                <i class="bi bi-whatsapp"></i>
-              </a>
-            </div>
+          <div class="ms-auto d-flex gap-2">
+            <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}"
+              target="_blank" class="social-btn" style="width:30px;height:30px;font-size:.8rem;border-color:var(--border)">
+              <i class="bi bi-facebook" style="color: var(--gold);"></i>
+            </a>
+            <a href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}&text={{ article.title|urlencode }}"
+              target="_blank" class="social-btn" style="width:30px;height:30px;font-size:.8rem;border-color:var(--border)">
+              <i class="bi bi-twitter-x" style="color: var(--gold);"></i>
+            </a>
+            <a href="https://wa.me/?text={{ article.title|urlencode }}%20{{ request.build_absolute_uri|urlencode }}"
+              target="_blank" class="social-btn" style="width:30px;height:30px;font-size:.8rem;border-color:var(--border)">
+              <i class="bi bi-whatsapp" style="color: var(--gold);"></i>
+            </a>
+          </div>
           </div>
         </div>
 

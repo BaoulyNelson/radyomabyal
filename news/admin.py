@@ -3,7 +3,7 @@ from django.utils.html import format_html
 from django.utils import timezone
 from .models import (Article, ArticleImage, Category, Tag,
                      Comment, Newsletter)
-
+from django.utils.text import Truncator
 
 class ArticleImageInline(admin.TabularInline):
     model   = ArticleImage
@@ -40,7 +40,7 @@ class ArticleAdmin(admin.ModelAdmin):
     list_filter   = ('status', 'is_breaking', 'category', 'published_at')
     search_fields = ('title', 'excerpt', 'content')
     prepopulated_fields = {'slug': ('title',)}
-    raw_id_fields = ('author',)
+    autocomplete_fields = ('author',)
     filter_horizontal = ('tags',)
     date_hierarchy = 'published_at'
     inlines       = [ArticleImageInline]
@@ -70,6 +70,12 @@ class ArticleAdmin(admin.ModelAdmin):
         }),
     )
 
+
+    def save_model(self, request, obj, form, change):
+        # Génération automatique du résumé si vide
+        super().save_model(request, obj, form, change)
+        
+        
     def title_col(self, obj):
         return format_html('<strong>{}</strong>', obj.title[:60])
     title_col.short_description = "Titre"
