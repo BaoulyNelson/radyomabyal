@@ -77,7 +77,8 @@ class LoginView(View):
                     request.session.set_expiry(0)
                 else:
                     request.session.set_expiry(60 * 60 * 24 * 30)
-                name = escape(user.first_name or user.username)
+                full_name = f"{user.first_name} {user.last_name}".strip() or user.username
+                name = escape(full_name)
                 messages.success(request, mark_safe(
                     f"Bienvenue, <strong>{name}</strong> ! "
                     "Vous êtes connecté avec succès."
@@ -127,7 +128,8 @@ class RegisterView(View):
             user = form.save()
             UserProfile.objects.get_or_create(user=user)
             login(request, user)
-            name = escape(user.first_name or user.username)
+            full_name = f"{user.first_name} {user.last_name}".strip() or user.username
+            name = escape(full_name)
             messages.success(request, mark_safe(
                 f"Bienvenue, <strong>{name}</strong> ! "
                 "Votre compte a été créé avec succès."

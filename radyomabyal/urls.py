@@ -26,7 +26,7 @@ from core.sitemaps import sitemaps  # ← importer les sitemaps définis dans co
 
 
 urlpatterns = [
-    path('admin/', admin.site.urls),
+    path('mfm/', admin.site.urls),
     path('', include('core.urls')),          # ← page d'accueil radio
     path('live/', include('live.urls')),
     path('shows/', include('shows.urls')),

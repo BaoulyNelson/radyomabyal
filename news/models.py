@@ -7,6 +7,8 @@ from django.utils.text import Truncator
 import uuid
 from django.utils.html import strip_tags
 import html
+from django.utils import timezone
+
 
 class Category(models.Model):
     name        = models.CharField("Nom", max_length=100, unique=True)
@@ -146,6 +148,10 @@ class Article(models.Model):
         if not self.excerpt and self.content:
             texte_propre = html.unescape(strip_tags(self.content))  # supprime les balises + décode les entités HTML
             self.excerpt = Truncator(texte_propre).chars(150)
+            
+        # 🔥 Gestion automatique de la date de publication
+        if self.status in ['published', 'featured'] and not self.published_at:
+            self.published_at = timezone.now()        
         super().save(*args, **kwargs)  # ← ne jamais oublier cette ligne
         
         

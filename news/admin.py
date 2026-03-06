@@ -3,8 +3,7 @@ from django.utils.html import format_html
 from django.utils import timezone
 from .models import (Article, ArticleImage, Category, Tag,
                      Comment, Newsletter)
-from django.utils.text import Truncator
-
+from django.contrib.auth import get_user_model
 class ArticleImageInline(admin.TabularInline):
     model   = ArticleImage
     extra   = 2
@@ -40,7 +39,7 @@ class ArticleAdmin(admin.ModelAdmin):
     list_filter   = ('status', 'is_breaking', 'category', 'published_at')
     search_fields = ('title', 'excerpt', 'content')
     prepopulated_fields = {'slug': ('title',)}
-    autocomplete_fields = ('author',)
+    # autocomplete_fields = ('author',)
     filter_horizontal = ('tags',)
     date_hierarchy = 'published_at'
     inlines       = [ArticleImageInline]
@@ -62,7 +61,7 @@ class ArticleAdmin(admin.ModelAdmin):
             'description': "Choisissez le type de vidéo puis renseignez le champ correspondant."
         }),
         ('📊 Publication', {
-            'fields': ('status', 'is_breaking', 'published_at')
+            'fields': ('status', 'is_breaking')
         }),
         ('🔍 SEO', {
             'fields': ('meta_title', 'meta_description'),
@@ -111,7 +110,21 @@ class ArticleAdmin(admin.ModelAdmin):
         self.message_user(request, f"{qs.count()} article(s) repassé(s) en brouillon.")
     draft_articles.short_description = "📋 Repasser en brouillon"
 
-
+    def get_form(self, request, obj=None, **kwargs):
+        form = super().get_form(request, obj, **kwargs)
+        User = get_user_model()
+        if request.user.is_superuser:
+            form.base_fields['author'].queryset = User.objects.all()
+        elif hasattr(request.user, 'profile') and request.user.profile.role in ('station_manager', 'admin'):
+            # Voit tous les journalistes et éditeurs
+            form.base_fields['author'].queryset = User.objects.filter(
+                profile__role__in=('journalist', 'content_editor', 'station_manager', 'admin')
+            )
+        else:
+            # Journaliste/éditeur ne voit que lui-même
+            form.base_fields['author'].queryset = User.objects.filter(pk=request.user.pk)
+        return form
+    
 @admin.register(Comment)
 class CommentAdmin(admin.ModelAdmin):
     list_display  = ('name', 'article', 'approved', 'created_at')

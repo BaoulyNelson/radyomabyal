@@ -81,7 +81,31 @@ class EpisodeAdmin(admin.ModelAdmin):
             '<span style="color: #dc3545;">○ Brouillon</span>'
         )
     published_badge.short_description = 'Statut'
-    
+
+
+
+    actions = ['publish_episodes', 'unpublish_episodes', 'feature_episodes', 'unfeature_episodes']
+
+    def publish_episodes(self, request, qs):
+        qs.update(is_published=True)
+        self.message_user(request, f"{qs.count()} épisode(s) publié(s).")
+    publish_episodes.short_description = "✅ Publier les épisodes sélectionnés"
+
+    def unpublish_episodes(self, request, qs):
+        qs.update(is_published=False)
+        self.message_user(request, f"{qs.count()} épisode(s) dépublié(s).")
+    unpublish_episodes.short_description = "📋 Dépublier les épisodes sélectionnés"
+
+    def feature_episodes(self, request, qs):
+        qs.update(is_featured=True)
+        self.message_user(request, f"{qs.count()} épisode(s) mis en avant.")
+    feature_episodes.short_description = "⭐ Mettre en avant"
+
+    def unfeature_episodes(self, request, qs):
+        qs.update(is_featured=False)
+        self.message_user(request, f"{qs.count()} épisode(s) retirés de la mise en avant.")
+    unfeature_episodes.short_description = "➖ Retirer de la mise en avant"
+
     def save_model(self, request, obj, form, change):
         """Auto-calculate file size when saving"""
         if obj.audio_file and not obj.file_size:
