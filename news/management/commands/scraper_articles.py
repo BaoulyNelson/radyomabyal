@@ -10,11 +10,17 @@ Tâche planifiée PythonAnywhere (Daily) :
     python manage.py scraper_articles
     python manage.py scraper_articles --source="Passion Infos Plus"
     python manage.py scraper_articles --source="Ayibopost"
-    python manage.py scraper_articles --source="ReliefWeb"
+    python manage.py scraper_articles --source="Gazette Haïti - International"
     python manage.py scraper_articles --source="Haiti24"
     python manage.py scraper_articles --source="La Croix"
     python manage.py scraper_articles --source="Le Nouvelliste"
     python manage.py scraper_articles --source="Metropole Haiti"
+    python manage.py scraper_articles --source="La Croix - Sport"
+    python manage.py scraper_articles --source="La Croix - Économie"
+    python manage.py scraper_articles --source="01net"
+    python manage.py scraper_articles --source="Numerama"
+    python manage.py scraper_articles --source="Le Nouvelliste - Sport"
+    python manage.py scraper_articles --source="Le Nouvelliste - Culture"
 """
 
 import logging
@@ -29,6 +35,11 @@ from bs4 import BeautifulSoup
 from news.models import Article, Category
 from core.models import StationSettings
 from django.contrib.auth import get_user_model
+from django.utils.timezone import now, make_naive
+import pytz
+from datetime import timedelta
+from langdetect import detect, LangDetectException
+
 
 # ── Optionnel : newspaper3k pour extraction propre ───────────────────────────
 try:
@@ -45,73 +56,126 @@ logger = logging.getLogger(__name__)
 # ════════════════════════════════════════════════════════════════════════════
 SOURCES = [
     {
-        "name":            "Le Nouvelliste",
+        "name":            "Le Nouvelliste - Politique",
         "url":             "https://lenouvelliste.com/",
         "rss":             None,
         "scrape_selector": "a[href^='/article/']",
         "language":        "fr",
         "category":        "Politique",
         "ticker":          False,
-        "fetch_image":      True,  # ← ajoute cette ligne
-
+        "fetch_image":     True,
     },
     {
-        "name":     "Ayibopost",
-        "url":      "https://ayibopost.com/",
-        "rss":      "https://ayibopost.com/feed/",
-        "language": "fr",
-        "category": "Société",
-        "ticker":   False,
-        "fetch_image":      True,  # ← ajoute cette ligne
-
+        "name":            "Le Nouvelliste - Sport",
+        "url":             "https://lenouvelliste.com/sport",
+        "rss":             None,
+        "scrape_selector": "a[href^='/article/']",
+        "language":        "fr",
+        "category":        "Sport",
+        "ticker":          False,
+        "fetch_image":     True,
     },
     {
-        "name":     "ReliefWeb",
-        "url":      "https://reliefweb.int/",
-        "rss":      "https://reliefweb.int/updates/rss.xml?primary_country=haiti&format=rss",
-        "language": "fr",
-        "category": "International",
-        "ticker":   False,
-        "fetch_image":      True,  # ← ajoute cette ligne
-
+        "name":            "Le Nouvelliste - Culture",
+        "url":             "https://lenouvelliste.com/culture",
+        "rss":             None,
+        "scrape_selector": "a[href^='/article/']",
+        "language":        "fr",
+        "category":        "Culture",
+        "ticker":          False,
+        "fetch_image":     True,
     },
     {
-        "name":     "Haiti24",
-        "url":      "https://haiti24.net/",
-        "rss":      "https://haiti24.net/feed/",
-        "language": "fr",
-        "category": "Politique",
-        "ticker":   False,
-        "fetch_image":      True,  # ← ajoute cette ligne
+        "name":        "Ayibopost",
+        "rss":         "https://ayibopost.com/feed/",
+        "exclude_url": "non_fr",   # ← valeur quelconque, sert juste à activer le filtre
+        "lang_filter": True,       # ← plus explicite
+        "language":    "fr",
+        "category":    "Société",
+        "ticker":      False,
+        "fetch_image": True,
+    },
 
+        {
+        "name":            "Gazette Haïti - International",
+        "url":             "https://gazettehaiti.com/taxonomy/term/9",
+        "rss":             None,
+        "scrape_selector": "a[href*='/node/']",
+        "language":        "fr",
+        "category":        "International",
+        "ticker":          False,
+        "fetch_image":     True,
     },
     {
-        "name":             "Metropole Haiti",
-        "url":              "https://www.metropolehaiti.com/",
-        "rss":              None,
-        "scrape_selector":  "h2 a, h3 a, .titre a, .entry-title a",
-        "language":         "fr",
-        "category":         "Société",
-        "ticker":           False,
-        "fetch_image":      True,  # ← ajoute cette ligne
-
+        "name":        "Haiti24",
+        "url":         "https://haiti24.net/",
+        "rss":         "https://haiti24.net/feed/",
+        "language":    "fr",
+        "category":    "Politique",
+        "ticker":      False,
+        "fetch_image": True,
     },
     {
-        "name":     "La Croix",
-        "url":      "https://www.la-croix.com/",
-        "rss":      "https://www.la-croix.com/rss/monde",
-        "language": "fr",
-        "category": "International",
-        "ticker":   False,
-        "fetch_image":      True,  # ← ajoute cette ligne
-
+        "name":            "Metropole Haiti",
+        "url":             "https://www.metropolehaiti.com/",
+        "rss":             None,
+        "scrape_selector": "h2 a, h3 a, .titre a, .entry-title a",
+        "language":        "fr",
+        "category":        "Société",
+        "ticker":          False,
+        "fetch_image":     True,
+    },
+    {
+        "name":        "La Croix - International",
+        "url":         "https://www.la-croix.com/",
+        "rss":         "https://www.la-croix.com/rss/monde",
+        "language":    "fr",
+        "category":    "International",
+        "ticker":      False,
+        "fetch_image": True,
+    },
+    {
+        "name":        "La Croix - Sport",
+        "url":         "https://www.la-croix.com/sport",
+        "rss":         "https://www.la-croix.com/rss/sport",
+        "language":    "fr",
+        "category":    "Sport",
+        "ticker":      False,
+        "fetch_image": True,
+    },
+    {
+        "name":        "La Croix - Économie",
+        "url":         "https://www.la-croix.com/economie",
+        "rss":         "https://www.la-croix.com/rss/economie",
+        "language":    "fr",
+        "category":    "Économie",
+        "ticker":      False,
+        "fetch_image": True,
+    },
+    {
+        "name":        "01net",
+        "url":         "https://www.01net.com/",
+        "rss":         "https://www.01net.com/rss/",
+        "language":    "fr",
+        "category":    "Technologie",
+        "ticker":      False,
+        "fetch_image": True,
+    },
+    {
+        "name":        "Numerama",
+        "url":         "https://www.numerama.com/",
+        "rss":         "https://www.numerama.com/feed/",
+        "language":    "fr",
+        "category":    "Technologie",
+        "ticker":      False,
+        "fetch_image": True,
     },
     {
         "name":        "Passion Infos Plus",
         "url":         "https://passioninfosplus.com/category/actualite/",
         "rss":         "https://passioninfosplus.com/feed/",
         "language":    "fr",
-        "category":    "Société",
+        "category":    "Politique",
         "ticker":      True,
         "fetch_image": True,
     },
@@ -138,20 +202,20 @@ HEADERS = {
 def get_or_create_category(name: str):
     cat, _ = Category.objects.get_or_create(
         name=name,
-        defaults={"slug": slugify(name), "color": "#6c757d"},
+        defaults={"slug": slugify(name), "color": "#dd3409"},
     )
     return cat
 
 
 def get_bot_user():
     user, _ = User.objects.get_or_create(
-        username="scraper_bot",
-        defaults={"first_name": "Scraper", "last_name": "Bot", "is_active": True},
+        username="radyomabyalfm",
+        defaults={"first_name": "Radio", "last_name": "MarbialFM", "is_active": True},
     )
     return user
 
 
-def parse_rss(rss_url: str, limit: int = ARTICLES_PAR_SOURCE) -> list:
+def parse_rss(rss_url: str, limit: int = ARTICLES_PAR_SOURCE, exclude_url: str = None) -> list:
     """Récupère les N premiers articles d'un flux RSS."""
     try:
         resp = requests.get(rss_url, headers=HEADERS, timeout=15)
@@ -161,7 +225,7 @@ def parse_rss(rss_url: str, limit: int = ARTICLES_PAR_SOURCE) -> list:
         return []
 
     soup  = BeautifulSoup(resp.content, "xml")
-    items = soup.find_all("item")[:limit]
+    items = soup.find_all("item")  # ← retire [:limit] ici, on trie d'abord
 
     results = []
     for item in items:
@@ -175,23 +239,36 @@ def parse_rss(rss_url: str, limit: int = ARTICLES_PAR_SOURCE) -> list:
         if not title or not link:
             continue
 
-        pub_date = timezone.now()
+        # ── Exclut les URLs contenant un motif donné (ex: articles anglais) ──
+        link_url = link.text.strip()
+
+        # ── Filtre par langue ────────────────────────────────────────────
+        if exclude_url:  # on réutilise le paramètre pour activer le filtre langue
+            try:
+                langue = detect(title.text.strip())
+                if langue != "fr":
+                    continue  # ignore les articles non-français
+            except LangDetectException:
+                pass  # si détection impossible, on garde l'article
+
+        pub_date = now().replace(tzinfo=None)
         if pub:
             for fmt in ["%a, %d %b %Y %H:%M:%S %z", "%a, %d %b %Y %H:%M:%S GMT"]:
                 try:
                     pub_date = datetime.strptime(pub.text.strip(), fmt)
+                    if pub_date.tzinfo is not None:
+                        pub_date = pub_date.replace(tzinfo=None)
                     break
                 except ValueError:
                     continue
 
-        # Récupération de l'image depuis le RSS
+        # ── Récupération de l'image depuis le RSS ────────────────────────────
         image_url = ""
         if encl and encl.get("type", "").startswith("image"):
             image_url = encl.get("url", "")
         elif media and media.get("url"):
             image_url = media.get("url", "")
         elif desc:
-            # Cherche une balise <img> dans la description HTML
             desc_soup = BeautifulSoup(desc.text, "html.parser")
             img = desc_soup.find("img")
             if img:
@@ -199,14 +276,16 @@ def parse_rss(rss_url: str, limit: int = ARTICLES_PAR_SOURCE) -> list:
 
         results.append({
             "title":          title.text.strip(),
-            "url":            link.text.strip(),
+            "url":            link_url,
             "published_date": pub_date,
             "excerpt":        BeautifulSoup(desc.text, "html.parser").get_text()[:300]
                               if desc else "",
             "image_url":      image_url,
         })
-    return results
 
+    # Trie par date décroissante (plus récent en premier)
+    results.sort(key=lambda x: x["published_date"], reverse=True)
+    return results[:limit]
 
 def scrape_direct(site_url: str, selector: str, limit: int = ARTICLES_PAR_SOURCE) -> list:
     """Scrape la page d'accueil quand il n'y a pas de RSS."""
@@ -218,11 +297,27 @@ def scrape_direct(site_url: str, selector: str, limit: int = ARTICLES_PAR_SOURCE
         links = []
 
         for a in soup.select(selector):
-            href  = a.get("href", "").strip()
-            title = a.get_text(strip=True)
+            href = a.get("href", "").strip()
+
+            # ── Extraction intelligente du titre ────────────────────────────
+            heading = a.find(["h1", "h2", "h3", "h4"])
+            if heading:
+                # Priorité : balise titre enfant (cas Le Nouvelliste)
+                title = heading.get_text(strip=True)
+            else:
+                # Fallback : premier nœud texte direct (évite de concaténer
+                # badge + titre + chapeau)
+                title = next(
+                    (t.strip() for t in a.strings if t.strip() and len(t.strip()) > 5),
+                    a.get_text(strip=True)
+                )
 
             if not href or not title or len(title) < 10:
                 continue
+
+            # ── Titre trop long = c'est probablement du texte parasite ──────
+            if len(title) > 250:
+                title = title[:250]
 
             if href.startswith("/"):
                 from urllib.parse import urlparse
@@ -238,7 +333,7 @@ def scrape_direct(site_url: str, selector: str, limit: int = ARTICLES_PAR_SOURCE
             links.append({
                 "title":          title,
                 "url":            href,
-                "published_date": timezone.now(),
+                "published_date": datetime.now(),
                 "excerpt":        "",
                 "image_url":      "",
             })
@@ -248,6 +343,7 @@ def scrape_direct(site_url: str, selector: str, limit: int = ARTICLES_PAR_SOURCE
 
         return links
 
+
     except Exception as exc:
         logger.warning("Scraping direct échoué %s : %s", site_url, exc)
         return []
@@ -255,8 +351,9 @@ def scrape_direct(site_url: str, selector: str, limit: int = ARTICLES_PAR_SOURCE
 
 def fetch_full_content(url: str, language: str = "fr") -> tuple:
     """
-    Retourne (content, image_url).
+    Retourne (content_html, image_url).
     Utilise newspaper3k si disponible, sinon BeautifulSoup.
+    Le contenu retourné est du HTML avec balises <p>, <strong>, etc.
     """
     image_url = ""
 
@@ -266,7 +363,14 @@ def fetch_full_content(url: str, language: str = "fr") -> tuple:
             art.download()
             art.parse()
             if art.text:
-                return art.text, (art.top_image or "")
+                # Enveloppe chaque paragraphe dans une balise <p>
+                paragraphs = [
+                    f"<p>{p.strip()}</p>"
+                    for p in art.text.split("\n\n")
+                    if p.strip()
+                ]
+                html_content = "\n".join(paragraphs)
+                return html_content, (art.top_image or "")
         except Exception as exc:
             logger.warning("newspaper3k failed for %s : %s", url, exc)
 
@@ -285,21 +389,65 @@ def fetch_full_content(url: str, language: str = "fr") -> tuple:
             if img:
                 image_url = img["src"]
 
+        # Supprime les balises inutiles
         for tag in soup(["nav", "header", "footer", "aside", "script", "style"]):
             tag.decompose()
 
+        # Conserve le HTML des <p> valides (texte > 40 chars)
         paragraphs = soup.find_all("p")
-        content = "\n\n".join(
-            p.get_text(strip=True)
-            for p in paragraphs
-            if len(p.get_text(strip=True)) > 40
-        )
-        return content, image_url
+        html_parts = []
+        for p in paragraphs:
+            text = p.get_text(strip=True)
+            if len(text) > 40:
+                # Garde uniquement les balises inline utiles pour CKEditor
+                for tag in p.find_all(True):
+                    if tag.name not in ["strong", "em", "a", "br", "span"]:
+                        tag.unwrap()
+                html_parts.append(str(p))
+
+        html_content = "\n".join(html_parts)
+        return html_content, image_url
 
     except Exception as exc:
         logger.warning("BS4 fetch failed for %s : %s", url, exc)
         return "", ""
+    
+    
+def clean_content(content: str) -> str:
+    """Supprime les répétitions et messages indésirables."""
+    # Supprime à partir des messages de connexion
+    unwanted = [
+        "Si vous avez déjà créé un compte",
+        "Connectez-vous",
+        "Pas encore de compte",
+        "Inscrivez-vous",
+         # Numerama
+    "Zéro publicité, fonctions avancées",
+    "Découvrez les nombreux avantages de Numerama+",
+    "Vous avez lu 0 articles sur Numerama",
+    "Tout le monde n'a pas les moyens de payer",
+    "voici trois bonnes raisons de soutenir",
+    "Ajoutez Numerama à votre écran d'accueil",
+    "Pour ne rien manquer de l'actualité, suivez Numerama",
+    "Crédit photo de la une",
+    "Bénéficiez de nombreux avantages en devenant",
+    # The Conversation
+    "Cet article est republié à partir de The Conversation",
 
+    ]
+    for phrase in unwanted:
+        if phrase in content:
+            content = content[:content.index(phrase)]
+
+    # Supprime les paragraphes dupliqués
+    paragraphs = content.split("\n\n")
+    seen = set()
+    unique = []
+    for p in paragraphs:
+        if p.strip() and p.strip() not in seen:
+            seen.add(p.strip())
+            unique.append(p)
+    return "\n\n".join(unique).strip()
 
 def make_unique_slug(base_slug: str) -> str:
     slug = base_slug[:240]
@@ -363,7 +511,7 @@ class Command(BaseCommand):
 
             # ── Récupération des articles ───────────────────────────────────
             if source.get("rss"):
-                items = parse_rss(source["rss"])
+                items = parse_rss(source["rss"], exclude_url=source.get("exclude_url"))
             else:
                 items = scrape_direct(
                     source["url"],
@@ -377,9 +525,14 @@ class Command(BaseCommand):
             created  = 0
 
             for item in items:
+     
                 url   = item["url"]
-                title = item["title"]
-
+                title = item["title"][:249]  # ← ajoute [:249] ici
+                # ── Ignore les articles trop vieux (plus de 7 jours) ───────────────
+                age_limite = datetime.now() - timedelta(days=10)
+                if item["published_date"] and item["published_date"] < age_limite:
+                    self.stdout.write(f"  ⏭  Trop ancien : {title[:60]}")
+                    continue
                 # ── Fil d'alerte ────────────────────────────────────────────
                 if source.get("ticker"):
                     ticker_titles.append(title)
@@ -392,6 +545,7 @@ class Command(BaseCommand):
 
                 # ── Contenu complet + image ─────────────────────────────────
                 content, image_url = fetch_full_content(url, source["language"])
+                content = clean_content(content) 
 
                 # Priorité : image du RSS > image extraite du contenu
                 if not image_url:
@@ -405,7 +559,7 @@ class Command(BaseCommand):
                 source_mention = (
                     f"\n\n---\n"
                     f"*Source : [{source['name']}]({url})*\n"
-                    f"*Importé automatiquement le {timezone.now().strftime('%d/%m/%Y')}*"
+                    f"*Importé automatiquement le {datetime.now().strftime('%d/%m/%Y')}*"
                 )
                 full_content = content + source_mention
 
@@ -420,7 +574,7 @@ class Command(BaseCommand):
                     author       = bot,
                     category     = category,
                     status       = status,
-                    published_at = item["published_date"] if publish else None,
+                    published_at = item["published_date"].replace(tzinfo=None) if publish else None,
                 )
 
                 # Ajoute l'URL de l'image si le modèle a le champ cover_image_url

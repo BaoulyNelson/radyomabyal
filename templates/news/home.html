@@ -110,11 +110,11 @@
                 {% if art.cover %}
                   <img src="{{ art.cover }}" alt="{{ art.title }}"
                        class="article-card__img" loading="lazy">
-                {% else %}
-                  <div class="article-card__img-placeholder">
-                    <i class="bi {% if art.category %}{{ art.category.icon }}{% else %}bi-newspaper{% endif %}"></i>
-                  </div>
-                {% endif %}
+                    {% else %}
+                      <div class="article-card__img-placeholder">
+                        <img src="{% static 'images/logo.png' %}" alt="logo" class="placeholder-logo" loading="lazy">
+                      </div>
+                    {% endif %}
               </a>
               <div class="article-card__body">
                 {% if art.category %}

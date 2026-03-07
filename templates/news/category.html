@@ -38,9 +38,10 @@
                 {% if art.cover %}
                   <img src="{{ art.cover }}" alt="{{ art.title }}" class="article-card__img" loading="lazy">
                 {% else %}
-                  <div class="article-card__img-placeholder">
-                    <i class="{{ category.icon }}"></i>
-                  </div>
+                <div class="article-card__img-placeholder">
+                  <img src="{% static 'images/logo.png' %}" alt="logo" 
+                      class="placeholder-logo" loading="lazy">
+                </div>
                 {% endif %}
               </a>
               <div class="article-card__body">

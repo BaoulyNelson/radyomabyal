@@ -91,6 +91,10 @@
         <div class="article-main__cover">
           <img src="{{ article.cover }}" alt="{{ article.title }}" loading="eager">
         </div>
+        {% else %}
+        <div class="article-main__cover">
+          <img src="{% static 'images/logo.png' %}" alt="logo" loading="lazy">
+        </div>
         {% endif %}
 
         <!-- Content -->
