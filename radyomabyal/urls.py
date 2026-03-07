@@ -33,6 +33,7 @@ urlpatterns = [
     path('podcasts/', include('podcasts.urls')),
     path('contact/', include('contact.urls')),
     path('registration/', include('registration.urls')),
+    path('accounts/', include('allauth.urls')),  # ← Google OAuth
     path('ckeditor/', include('ckeditor_uploader.urls')),
     path('actualites/', include('news.urls')),   # ← préfixe clair
     

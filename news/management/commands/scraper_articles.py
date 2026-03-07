@@ -21,6 +21,7 @@ Tâche planifiée PythonAnywhere (Daily) :
     python manage.py scraper_articles --source="Numerama"
     python manage.py scraper_articles --source="Le Nouvelliste - Sport"
     python manage.py scraper_articles --source="Le Nouvelliste - Culture"
+    python manage.py scraper_articles --source="Haiti Channel Network - Sécurité"
 """
 
 import logging
@@ -179,6 +180,17 @@ SOURCES = [
         "ticker":      True,
         "fetch_image": True,
     },
+    {
+    "name":        "Haiti Channel Network - Sécurité",
+    "url":         "https://haitichannelnetwork.com/category/securite-insecurite/",
+    "rss":         "https://haitichannelnetwork.com/category/securite-insecurite/feed/",
+    "language":    "fr",
+    "category":    "Sécurité",
+    "ticker":      False,
+    "fetch_image": True,
+},
+    
+    
 ]
 
 ARTICLES_PAR_SOURCE  = 5
