@@ -109,4 +109,4 @@ venv.bak/
 dmypy.json
 
 # Pyre type checker
-.pyre/
+.pyre/"client_secret_*.json" 
