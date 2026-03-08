@@ -1,0 +1,34 @@
+.eq-bars {
+  display: flex;          /* retire d-md-flex du HTML et mets ça */
+  align-items: flex-end;
+  gap: 3px;
+  height: 28px;
+  padding: 0 1px;
+  flex-shrink: 0;         /* ← empêche l'écrasement dans un flex parent */
+  min-width: 28px;        /* ← garantit l'espace */
+}
+
+.eq-bar {
+  display: block;         /* ← CRUCIAL : force le rendu */
+  width: 3px;
+  flex-shrink: 0;
+  border-radius: 2px 2px 1px 1px;
+  transform-origin: bottom center;
+  background: linear-gradient(to top, var(--red) 0%, color-mix(in srgb, var(--red) 70%, #fff) 100%);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--red) 70%, transparent);
+  animation: eq-bounce cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite alternate;
+}
+
+/* Hauteurs FIXES (plus de %) */
+.eq-bar:nth-child(1) { height: 10px; animation-duration: 0.55s; animation-delay: 0.00s; }
+.eq-bar:nth-child(2) { height: 18px; animation-duration: 0.72s; animation-delay: 0.10s; }
+.eq-bar:nth-child(3) { height: 26px; animation-duration: 0.43s; animation-delay: 0.05s; }
+.eq-bar:nth-child(4) { height: 16px; animation-duration: 0.61s; animation-delay: 0.15s; }
+.eq-bar:nth-child(5) { height: 11px; animation-duration: 0.80s; animation-delay: 0.08s; }
+.eq-bar:nth-child(6) { height: 21px; animation-duration: 0.52s; animation-delay: 0.20s; }
+.eq-bar:nth-child(7) { height: 14px; animation-duration: 0.67s; animation-delay: 0.03s; }
+
+@keyframes eq-bounce {
+  0%   { transform: scaleY(0.2); opacity: 0.55; }
+  100% { transform: scaleY(1);   opacity: 1; }
+}

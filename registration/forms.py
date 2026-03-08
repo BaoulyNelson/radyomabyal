@@ -91,7 +91,7 @@ class FMRegisterForm(UserCreationForm):
     )
     newsletter = forms.BooleanField(
         required=False, initial=True,
-        label="Recevoir la newsletter Radyo ManyalFM"
+        label="Recevoir la newsletter Radyo MabyalFM"
     )
     terms = forms.BooleanField(
         label="J'accepte les conditions d'utilisation",

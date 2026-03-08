@@ -142,6 +142,19 @@ SOCIALACCOUNT_PROVIDERS = {
         },
     }
 }
+
+# ── Allauth moderne (nouvelle syntaxe) ──────────────────────────────────────
+ACCOUNT_LOGIN_METHODS = {'username', 'email'}
+ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
+
+# ── Google OAuth ─────────────────────────────────────────────────────────────
+SOCIALACCOUNT_LOGIN_ON_GET = True
+SOCIALACCOUNT_AUTO_SIGNUP = True
+SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
+SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
+
+# ── Adapter custom pour générer le username automatiquement ──────────────────
+SOCIALACCOUNT_ADAPTER = 'registration.adapter.CustomSocialAccountAdapter'
 # Internationalization
 LANGUAGE_CODE = "fr-fr"
 TIME_ZONE = "America/Port-au-Prince"
