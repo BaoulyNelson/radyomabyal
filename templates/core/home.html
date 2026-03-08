@@ -42,16 +42,37 @@ Haïti{% endblock %} {% block content %}
       </div>
       <div class="col-lg-6 text-center">
         <div class="hero-visual">
-          {% include 'components/wave_animation.html' %} {% if on_air_status and on_air_status.is_live %}
-          <div class="on-air-badge mt-4">
-            <span class="badge bg-danger pulse-animation fs-5 px-4 py-3">
-              ● EN DIRECT
-            </span>
-            <p class="text-white mt-3">
-              <strong>{{ on_air_status.get_display_message }}</strong>
-            </p>
-          </div>
-          {% endif %}
+          {% include 'components/wave_animation.html' %} 
+      {% if on_air_status and on_air_status.is_live %}
+      <div class="on-air-badge mt-4">
+        <span class="badge bg-danger pulse-animation fs-5 px-4 py-3">
+          ● EN DIRECT
+        </span>
+        {% if current_show %}
+        <p class="text-white mt-3">
+          <strong>🎙️ En ce moment : {{ current_show.title }}</strong>
+        </p>
+              {% if current_show.cover_image %}
+              <img 
+                src="{{ current_show.cover_image.url }}" 
+                alt="{{ current_show.title }}"
+                class="rounded mt-2"
+                style="width:80px; height:80px; object-fit:cover;"
+              >
+              {% endif %}
+              {% if current_show.host.exists %}
+              <p class="text-white-50 mt-1">
+                <small>avec {{ current_show.host.all|join:", " }}</small>
+              </p>
+              {% endif %}
+              {% else %}
+              <p class="text-white mt-3">
+                <strong>{{ on_air_status.get_display_message }}</strong>
+              </p>
+              {% endif %}
+            </div>
+            {% endif %}
+
         </div>
       </div>
     </div>
@@ -193,48 +214,4 @@ Haïti{% endblock %} {% block content %}
 
 {% endif %}
 
-<!-- CTA Section -->
-{% comment %} <section class="cta-section py-5 bg-dark text-white">
-  <div class="container text-center">
-    <h2 class="display-5 text-brand mb-4">Restez connecté</h2>
-    <p class="lead mb-4">
-      Suivez-nous sur les réseaux sociaux pour ne rien manquer
-    </p>
-    <div class="social-links d-flex gap-4 justify-content-center fs-1">
-      {% if station_settings %} {% if station_settings.facebook_url %}
-      <a
-        href="{{ station_settings.facebook_url }}"
-        target="_blank"
-        class="text-white"
-      >
-        <i class="bi bi-facebook"></i>
-      </a>
-      {% endif %} {% if station_settings.twitter_url %}
-      <a
-        href="{{ station_settings.twitter_url }}"
-        target="_blank"
-        class="text-white"
-      >
-        <i class="bi bi-twitter-x"></i>
-      </a>
-      {% endif %} {% if station_settings.instagram_url %}
-      <a
-        href="{{ station_settings.instagram_url }}"
-        target="_blank"
-        class="text-white"
-      >
-        <i class="bi bi-instagram"></i>
-      </a>
-      {% endif %} {% if station_settings.youtube_url %}
-      <a
-        href="{{ station_settings.youtube_url }}"
-        target="_blank"
-        class="text-white"
-      >
-        <i class="bi bi-youtube"></i>
-      </a>
-      {% endif %} {% endif %}
-    </div>
-  </div>
-</section> {% endcomment %}
 {% endblock %}

@@ -111,9 +111,18 @@ En Direct | {{ station_settings.name }}
           </div>
 
           <!-- Now Playing -->
+          <!-- Now Playing -->
           <div class="now-playing-widget" id="now-playing">
             <div class="now-playing-icon">
-              <i class="bi bi-music-note"></i>
+              {% if current_show and current_show.cover_image %}
+                <img 
+                  src="{{ current_show.cover_image.url }}" 
+                  alt="{{ current_show.title }}"
+                  style="width:50px; height:50px; object-fit:cover; border-radius:50%;"
+                >
+              {% else %}
+                <i class="bi bi-music-note"></i>
+              {% endif %}
             </div>
             <div class="now-playing-info">
               <div class="now-playing-label">
@@ -123,7 +132,12 @@ En Direct | {{ station_settings.name }}
                   Prêt à écouter
                 {% endif %}
               </div>
-              {% if on_air_status and on_air_status.is_live %}
+              {% if current_show %}
+                <div class="now-playing-title">🎙️ {{ current_show.title }}</div>
+                {% if current_show.host.exists %}
+                  <div class="text-muted small">avec {{ current_show.host.all|join:", " }}</div>
+                {% endif %}
+              {% elif on_air_status and on_air_status.is_live %}
                 <div class="now-playing-title">{{ on_air_status.get_display_message }}</div>
               {% endif %}
             </div>

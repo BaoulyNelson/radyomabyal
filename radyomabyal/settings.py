@@ -155,6 +155,9 @@ SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 
 # ── Adapter custom pour générer le username automatiquement ──────────────────
 SOCIALACCOUNT_ADAPTER = 'registration.adapter.CustomSocialAccountAdapter'
+# Allauth ne gère pas les superusers
+ACCOUNT_ALLOW_REGISTRATION = True
+HEADLESS_ONLY = False
 # Internationalization
 LANGUAGE_CODE = "fr-fr"
 TIME_ZONE = "America/Port-au-Prince"
@@ -174,7 +177,7 @@ LOGOUT_REDIRECT_URL = "core:home"  # après déconnexion
 SILENCED_SYSTEM_CHECKS = ["ckeditor.W001"]
 # Media files
 MEDIA_URL = "/media/"
-MEDIA_ROOT = BASE_DIR / "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
 
 # Default primary key field type
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"

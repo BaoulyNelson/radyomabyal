@@ -72,7 +72,9 @@ class LoginView(View):
             user = _authenticate_by_email_or_username(identifier, password)
 
             if user is not None:
-                login(request, user)
+                # ✅ Après
+                login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+
                 if not form.cleaned_data.get('remember_me'):
                     request.session.set_expiry(0)
                 else:
@@ -127,7 +129,9 @@ class RegisterView(View):
         if form.is_valid():
             user = form.save()
             UserProfile.objects.get_or_create(user=user)
-            login(request, user)
+            # ✅ Après
+            login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+
             full_name = f"{user.first_name} {user.last_name}".strip() or user.username
             name = escape(full_name)
             messages.success(request, mark_safe(

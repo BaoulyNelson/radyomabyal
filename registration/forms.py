@@ -5,7 +5,9 @@ from django.contrib.auth.forms import (
     PasswordResetForm, SetPasswordForm, PasswordChangeForm
 )
 from .models import UserProfile
-
+from allauth.socialaccount.models import SocialAccount
+from django import forms
+from django.contrib.auth.forms import PasswordResetForm
 
 # ── Widget helper ────────────────────────────────────────────────────────────
 class FMInput(forms.TextInput):
@@ -124,6 +126,8 @@ class FMRegisterForm(UserCreationForm):
 
 
 # ── Mot de passe oublié ───────────────────────────────────────────────────────
+
+
 class FMPasswordResetForm(PasswordResetForm):
     email = forms.EmailField(
         label="Adresse e-mail",
@@ -134,6 +138,33 @@ class FMPasswordResetForm(PasswordResetForm):
         })
     )
 
+    def clean_email(self):
+        email = self.cleaned_data.get('email')
+
+        try:
+            user = User.objects.get(email__iexact=email, is_active=True)
+            # Vérifie si c'est un compte Google sans mot de passe local
+            is_google_only = (
+                SocialAccount.objects.filter(user=user, provider='google').exists()
+                and not user.has_usable_password()
+            )
+            if is_google_only:
+                raise forms.ValidationError(
+                    "Ce compte utilise la connexion Google. "
+                    "Connectez-vous directement avec Google."
+                )
+        except User.DoesNotExist:
+            pass  # Django gère silencieusement les emails inexistants
+
+        return email
+
+ 
+        
+    def get_users(self, email):
+        return User.objects.filter(
+            email__iexact=email,
+            is_active=True,
+        ).exclude(password__startswith='!')  # ← exclude au lieu de filter
 
 # ── Nouveau mot de passe ──────────────────────────────────────────────────────
 class FMSetPasswordForm(SetPasswordForm):
