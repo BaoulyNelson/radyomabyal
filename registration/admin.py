@@ -7,6 +7,7 @@ from django.contrib.auth.admin import UserAdmin
 from django.contrib.auth.models import User
 from django.utils.html import format_html
 from .models import UserProfile
+from django.contrib.auth.models import Group
 
 
 # ── Actions groupées ─────────────────────────────────────────────────────────
@@ -34,13 +35,32 @@ assign_editor     = make_role_action('editor',     'Éditeur')
 assign_admin      = make_role_action('admin',      'Administrateur')
 
 
-# ── UserAdmin étendu ──────────────────────────────────────────────────────────
+def make_add_to_group_action(group_name):
+    def action(modeladmin, request, queryset):
+        try:
+            group = Group.objects.get(name=group_name)
+            for user in queryset:
+                user.groups.add(group)
+            modeladmin.message_user(
+                request,
+                f"{queryset.count()} utilisateur(s) ajouté(s) au groupe « {group_name} »."
+            )
+        except Group.DoesNotExist:
+            modeladmin.message_user(request, f"Groupe « {group_name} » introuvable.", level='error')
+    action.short_description = f"Ajouter au groupe : {group_name}"
+    action.__name__ = f"add_to_group_{group_name.lower().replace(' ', '_')}"
+    return action
+
 
 class CustomUserAdmin(UserAdmin):
-    actions = [*UserAdmin.actions, assign_reader, assign_journalist,
-               assign_editor, assign_admin]
+    actions = [
+        *UserAdmin.actions,
+        assign_reader, assign_journalist, assign_editor, assign_admin,
+        make_add_to_group_action("Éditeurs"),
+        make_add_to_group_action("Journalistes"),
+        make_add_to_group_action("Modérateurs"),
+    ]
 
-    # Colonne "Rôle" directement dans la liste des users
     list_display = (*UserAdmin.list_display, 'profile_role')
 
     def profile_role(self, obj):
@@ -69,6 +89,11 @@ admin.site.register(User, CustomUserAdmin)
 
 
 
+
+
+
+    
+    
 @admin.register(UserProfile)
 class UserProfileAdmin(admin.ModelAdmin):
     list_display  = ('avatar_preview', 'full_name', 'role_badge', 'newsletter',

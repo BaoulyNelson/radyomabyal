@@ -22,6 +22,14 @@ Tâche planifiée PythonAnywhere (Daily) :
     python manage.py scraper_articles --source="Le Nouvelliste - Sport"
     python manage.py scraper_articles --source="Le Nouvelliste - Culture"
     python manage.py scraper_articles --source="Haiti Channel Network - Sécurité"
+    python manage.py scraper_articles --source="GPL Media - Culture"
+    python manage.py scraper_articles --source="GPL Media - Économie"
+    python manage.py scraper_articles --source="GPL Media - Société"
+    python manage.py scraper_articles --source="Regi Magazine - Économie"
+    python manage.py scraper_articles --source="Regi Magazine - Politique"
+    python manage.py scraper_articles --source="Regi Magazine - Sport"
+    python manage.py scraper_articles --source="Regi Magazine - International"
+    python manage.py scraper_articles --source="Regi Magazine - Culture"
 """
 
 import logging
@@ -85,6 +93,33 @@ SOURCES = [
         "category":        "Culture",
         "ticker":          False,
         "fetch_image":     True,
+    },
+    {
+        "name":        "GPL Media - Culture",
+        "url":         "https://gplmedialibre.com/category/culture/",
+        "rss":         "https://gplmedialibre.com/category/culture/feed/",
+        "language":    "fr",
+        "category":    "Culture",
+        "ticker":      False,
+        "fetch_image": True,
+    },
+    {
+        "name":        "GPL Media - Économie",
+        "url":         "https://gplmedialibre.com/category/economie/",
+        "rss":         "https://gplmedialibre.com/category/economie/feed/",
+        "language":    "fr",
+        "category":    "Économie",
+        "ticker":      False,
+        "fetch_image": True,
+    },
+    {
+        "name":        "GPL Media - Société",
+        "url":         "https://gplmedialibre.com/category/societe/",
+        "rss":         "https://gplmedialibre.com/category/societe/feed/",
+        "language":    "fr",
+        "category":    "Société",
+        "ticker":      False,
+        "fetch_image": True,
     },
     {
         "name":        "Ayibopost",
@@ -153,6 +188,7 @@ SOURCES = [
         "ticker":      False,
         "fetch_image": True,
     },
+
     {
         "name":        "01net",
         "url":         "https://www.01net.com/",
@@ -190,7 +226,51 @@ SOURCES = [
     "fetch_image": True,
 },
     
-    
+{
+    "name":        "Regi Magazine - Économie",
+    "url":         "https://regimagazine.com/category/economie/",
+    "rss":         "https://regimagazine.com/category/economie/feed/",
+    "language":    "fr",
+    "category":    "Économie",
+    "ticker":      False,
+    "fetch_image": True,
+},
+{
+    "name":        "Regi Magazine - Politique",
+    "url":         "https://regimagazine.com/category/politique/",
+    "rss":         "https://regimagazine.com/category/politique/feed/",
+    "language":    "fr",
+    "category":    "Politique",
+    "ticker":      False,
+    "fetch_image": True,
+},
+{
+    "name":        "Regi Magazine - Sport",
+    "url":         "https://regimagazine.com/category/sport/",
+    "rss":         "https://regimagazine.com/category/sport/feed/",
+    "language":    "fr",
+    "category":    "Sport",
+    "ticker":      False,
+    "fetch_image": True,
+},
+{
+    "name":        "Regi Magazine - International",
+    "url":         "https://regimagazine.com/category/international/",
+    "rss":         "https://regimagazine.com/category/international/feed/",
+    "language":    "fr",
+    "category":    "International",
+    "ticker":      False,
+    "fetch_image": True,
+},
+{
+    "name":        "Regi Magazine - Culture",
+    "url":         "https://regimagazine.com/category/culture/",
+    "rss":         "https://regimagazine.com/category/culture/feed/",
+    "language":    "fr",
+    "category":    "Culture",
+    "ticker":      False,
+    "fetch_image": True,
+},
 ]
 
 ARTICLES_PAR_SOURCE  = 5
@@ -360,6 +440,93 @@ def scrape_direct(site_url: str, selector: str, limit: int = ARTICLES_PAR_SOURCE
         logger.warning("Scraping direct échoué %s : %s", site_url, exc)
         return []
 
+def fetch_numerama_content(url: str) -> tuple:
+    """
+    Extrait le contenu d'un article Numerama (WordPress).
+    Retourne (content_html, image_url).
+    """
+    # Paragraphes à supprimer (blocs parasites insérés dans l'article)
+
+    # Paragraphes à supprimer (blocs parasites insérés dans l'article)
+    SKIP_PARAGRAPHS = [
+        "Résumé par IA, vérifié par Numerama",
+        "Nous générons pour vous un résumé",
+            # bloc cookies / youtube
+        "Ce contenu est bloqué car vous n’avez pas accepté les cookies",
+        "Ce contenu est fourni par YouTube",
+        "Pour pouvoir le visualiser, vous devez accepter l’usage",
+        "vos données qui pourront être utilisées",
+        "vous permettre de visualiser et de partager des contenus",
+        "favoriser le développement et l’amélioration des produits",
+        "vous afficher des publicités personnalisées",
+        "vous définir un profil publicitaire personnalisé",
+        "mesurer la performance des publicités",
+        "mesurer l’audience de ce site",
+        "En cliquant sur « J’accepte tout »",
+        "Ce contenu est bloqué car vous n'avez pas accepté les cookies et autres traceurs.",
+        "Ce contenu est fourni par YouTube.",
+        "Vous gardez la possibilité de retirer votre consentement",
+        "Recevez tous les soirs un résumé",         # newsletter
+        "Toute l'actu tech en un clin d'œil",       # promo app
+        "Ajoutez Numerama à votre écran d'accueil", # déjà dans CUT_AFTER mais sécurité
+        "Crédit photo de la une",
+       
+    ]
+    CUT_AFTER_LOCAL = [
+        "Zéro publicité, fonctions avancées",
+        "Découvrez les nombreux avantages de Numerama+",
+        "Vous avez lu",                              # "Vous avez lu 0 articles..."
+        "Tout le monde n'a pas les moyens de payer",
+        "voici trois bonnes raisons de soutenir",
+        "Merci à nos Fondateurs",
+    ]
+
+    try:
+        resp = requests.get(url, headers=HEADERS, timeout=20)
+        resp.raise_for_status()
+        soup = BeautifulSoup(resp.content, "html.parser")
+
+        # ── Image : og:image est fiable, ld+json retourne un @id inutilisable ──
+        image_url = ""
+        og_img = soup.find("meta", property="og:image")
+        if og_img:
+            image_url = og_img.get("content", "")
+
+        # ── Contenu : <article> contient tout ───────────────────────────────
+        article = soup.find("article")
+        if not article:
+            logger.warning("Numerama : pas de <article> pour %s", url)
+            return "", ""
+
+        html_parts = []
+        for p in article.find_all("p"):
+            text = p.get_text(strip=True)
+
+            if not text or len(text) < 40:
+                continue
+
+            # Stop définitif dès qu'on atteint le mur Numerama+
+            if any(marker in text for marker in CUT_AFTER_LOCAL):
+                break
+
+            # Saute les blocs parasites (IA summary, cookies, newsletter)
+            if any(marker in text for marker in SKIP_PARAGRAPHS):
+                continue
+
+            # Saute les titres d'articles liés (courts, sans verbe, souvent > 80 chars
+            # mais sans ponctuation → heuristique : pas de point/virgule/deux-points)
+            if len(text) < 120 and not any(c in text for c in ".,:;!?"):
+                continue
+
+            html_parts.append(str(p))
+
+        logger.info("Numerama : %d paragraphe(s) — %s", len(html_parts), url)
+        return "\n".join(html_parts), image_url
+
+    except Exception as exc:
+        logger.warning("fetch_numerama_content échoué %s : %s", url, exc)
+        return "", ""
+        
 
 def fetch_full_content(url: str, language: str = "fr") -> tuple:
     """
@@ -367,6 +534,8 @@ def fetch_full_content(url: str, language: str = "fr") -> tuple:
     Utilise newspaper3k si disponible, sinon BeautifulSoup.
     Le contenu retourné est du HTML avec balises <p>, <strong>, etc.
     """
+    if "numerama.com" in url:
+        return fetch_numerama_content(url)
     image_url = ""
 
     if HAS_NEWSPAPER:
@@ -427,39 +596,67 @@ def fetch_full_content(url: str, language: str = "fr") -> tuple:
     
 def clean_content(content: str) -> str:
     """Supprime les répétitions et messages indésirables."""
-    # Supprime à partir des messages de connexion
-    unwanted = [
+
+    # ── Phrases à SUPPRIMER sans couper le reste
+    #    (apparaissent au début ou au milieu de l'article)
+    remove_only = [
+        # Numerama — bannière newsletter en haut
+        "Recevez tous les soirs un résumé de l\u2019actu importante avec Le Récap\u2019",
+        "Résumé par IA, vérifié par Numerama",
         "Si vous avez déjà créé un compte",
         "Connectez-vous",
         "Pas encore de compte",
         "Inscrivez-vous",
-         # Numerama
-    "Zéro publicité, fonctions avancées",
-    "Découvrez les nombreux avantages de Numerama+",
-    "Vous avez lu 0 articles sur Numerama",
-    "Tout le monde n'a pas les moyens de payer",
-    "voici trois bonnes raisons de soutenir",
-    "Ajoutez Numerama à votre écran d'accueil",
-    "Pour ne rien manquer de l'actualité, suivez Numerama",
-    "Crédit photo de la une",
-    "Bénéficiez de nombreux avantages en devenant",
-    # The Conversation
-    "Cet article est republié à partir de The Conversation",
-
+        # 01net — bandeau en haut
+        "👉🏻 Suivez l'actualité tech en temps réel : ajoutez 01net à vos sources sur Google, et abonnez-vous à notre canal WhatsApp.",
     ]
+
+    # ── Phrases qui SIGNALENT LA FIN du contenu utile
+    #    (tout ce qui suit est du bruit : login, pub, commentaires...)
+    unwanted = [
+        # Le Nouvelliste
+        "Si vous avez déjà créé un compte",
+        "Pas encore de compte",
+        # Numerama
+        "Zéro publicité, fonctions avancées",
+        "Découvrez les nombreux avantages de Numerama+",
+        "Vous avez lu 0 articles sur Numerama",
+        "Tout le monde n'a pas les moyens de payer",
+        "voici trois bonnes raisons de soutenir",
+        "Ajoutez Numerama à votre écran d'accueil",
+        "Pour ne rien manquer de l'actualité, suivez Numerama",
+        "Crédit photo de la une",
+        "Bénéficiez de nombreux avantages en devenant",
+        # The Conversation
+        "Cet article est republié à partir de The Conversation",
+        # 01net — section commentaires
+        "Votre adresse e-mail ne sera pas publiée. Les champs obligatoires sont indiqués avec *",
+        "En publiant votre commentaire, vous acceptez que vos données soient utilisées conformément à notre politique de confidentialité.",
+        "Enregistrer mon nom, mon e-mail et mon site dans le navigateur pour mon prochain commentaire.",
+    ]
+
+    # 1️⃣ Supprime les phrases parasites sans couper le contenu
+    for phrase in remove_only:
+        content = content.replace(phrase, "")
+
+    # 2️⃣ Coupe au premier signal de fin d'article
     for phrase in unwanted:
         if phrase in content:
             content = content[:content.index(phrase)]
 
-    # Supprime les paragraphes dupliqués
-    paragraphs = content.split("\n\n")
+    # 3️⃣ Supprime les paragraphes <p> dupliqués (HTML)
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup(content, "html.parser")
     seen = set()
-    unique = []
-    for p in paragraphs:
-        if p.strip() and p.strip() not in seen:
-            seen.add(p.strip())
-            unique.append(p)
-    return "\n\n".join(unique).strip()
+    for tag in soup.find_all("p"):
+        text = tag.get_text(strip=True)
+        if text in seen:
+            tag.decompose()
+        elif text:
+            seen.add(text)
+
+    return str(soup).strip()
+
 
 def make_unique_slug(base_slug: str) -> str:
     slug = base_slug[:240]

@@ -53,15 +53,40 @@ class OnAirStatus(models.Model):
             return f"En antenne: {self.current_show.title}"
         return "Statut antenne"
 
+    # @classmethod
+    # def get_current(cls):
+    #     try:
+    #         return cls.objects.get(pk=1)
+    #     except cls.DoesNotExist:
+    #         # Crée sans passer par save() pour contourner le clean()
+    #         return cls.objects.create(pk=1, is_live=False)
+        
     @classmethod
     def get_current(cls):
         try:
-            return cls.objects.get(pk=1)
+            status = cls.objects.get(pk=1)
         except cls.DoesNotExist:
-            # Crée sans passer par save() pour contourner le clean()
-            return cls.objects.create(pk=1, is_live=False)
-        
+            status = cls.objects.create(pk=1, is_live=False)
 
+        # Si mode automatique, détermine l'émission selon la programmation
+        if status.use_automatic:
+            from datetime import datetime
+            from shows.models import ScheduleBlock
+            now = datetime.now()
+            block = ScheduleBlock.objects.filter(
+                is_active=True,
+                day_of_week=now.weekday(),
+                start_time__lte=now.time(),
+                end_time__gte=now.time(),
+            ).select_related('show').first()
+
+            if block:
+                # Créneau trouvé → on remplace
+                status.is_live = True
+                status.current_show = block.show
+            # Sinon → on garde les valeurs manuelles de l'admin
+
+        return status
     
     def get_display_message(self):
         """Get the message to display"""
