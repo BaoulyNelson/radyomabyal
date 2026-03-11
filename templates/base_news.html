@@ -636,5 +636,35 @@
       }
     </style>
     {% block extra_js %}{% endblock %}
+    <!-- base.html, juste avant </body> -->
+
+{% if not request.user.is_authenticated %}
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
+<div id="g_id_onload"
+     data-client_id="{{ GOOGLE_CLIENT_ID }}"
+     data-callback="handleGoogleOneTap"
+     data-auto_prompt="true">
+</div>
+
+<script>
+function handleGoogleOneTap(response) {
+    fetch("/registration/google-onetap/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": "{{ csrf_token }}",
+        },
+        body: JSON.stringify({ credential: response.credential }),
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            window.location.href = data.redirect;
+        }
+    });
+}
+</script>
+{% endif %}
   </body>
 </html>

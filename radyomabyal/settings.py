@@ -75,6 +75,8 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "core.context_processors.station_settings",
+                 'registration.context_processors.google_client_id',  # ← ajoute ça
+
             ],
         },
     },
