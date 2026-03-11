@@ -13,6 +13,7 @@
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
     />
+
     <link rel="stylesheet" href="{% static 'css/news.css' %}" />
     <link rel="stylesheet" href="{% static 'css/style.css' %}" />
     <style>
@@ -432,6 +433,13 @@
     </style>
   </head>
   <body>
+    <!-- Juste après le <body> -->
+<div id="g_id_onload"
+     data-client_id="{{ GOOGLE_CLIENT_ID }}"
+     data-callback="handleGoogleOneTap"
+     data-auto_prompt="true"
+     data-moment_callback="notificationMoment">
+</div>
     <div class="auth-page">
       <!-- ═══ PANNEAU VISUEL GAUCHE ════════════════════════════════════════════ -->
       <div class="auth-panel">
@@ -539,5 +547,38 @@
       }
     </script>
     {% block extra_js %}{% endblock %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    
+    <div id="g_id_onload"
+         data-client_id="TON_GOOGLE_CLIENT_ID"
+         data-callback="handleGoogleOneTap"
+         data-auto_prompt="true">
+    </div>
+
+    <script>
+    function switchView(name) { ... }
+    function togglePwd(id) { ... }
+    function handleGoogleOneTap(response) {
+        fetch("/registration/google-onetap/", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRFToken": "{{ csrf_token }}",
+            },
+            body: JSON.stringify({ credential: response.credential }),
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                window.location.href = data.redirect;
+            }
+        });
+    }
+    </script>
+
+</body>
   </body>
 </html>

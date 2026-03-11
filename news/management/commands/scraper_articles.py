@@ -353,6 +353,10 @@ def parse_rss(rss_url: str, limit: int = ARTICLES_PAR_SOURCE, exclude_url: str =
                     break
                 except ValueError:
                     continue
+        # ── Jamais dans le futur (décalage UTC/Europe) ───────────────────
+        if pub_date > datetime.now():
+            pub_date = datetime.now()          # ← AJOUTER
+
 
         # ── Récupération de l'image depuis le RSS ────────────────────────────
         image_url = ""

@@ -113,6 +113,9 @@ def parse_rss_numerama(rss_url: str, since: datetime) -> list:
                     break
                 except ValueError:
                     continue
+        # ── Jamais dans le futur (décalage UTC/Europe) ───────────────────
+        if pub_date > datetime.now():
+            pub_date = datetime.now()          # ← AJOUTER
 
         if pub_date is None:
             pub_date = datetime.now()

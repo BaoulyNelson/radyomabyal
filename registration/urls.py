@@ -6,6 +6,7 @@ app_name = "registration"
 urlpatterns = [
     # ── Connexion / Déconnexion ───────────────────────────────────────────────
     path("connexion/", views.LoginView.as_view(), name="login"),
+    path("google-onetap/", views.google_onetap, name="google_onetap"),
     path("deconnexion/", views.logout_view, name="logout"),
     path("deconnexion/confirm/", views.logout_confirm_view, name="logout_confirm"),
     # ── Inscription ───────────────────────────────────────────────────────────

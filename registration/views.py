@@ -13,8 +13,9 @@ from django.contrib.auth.views import (
 from django.contrib import messages
 from django.utils.safestring import mark_safe
 from django.utils.html import escape
-from django.urls import reverse_lazy
+from django.urls import reverse, reverse_lazy
 from django.views.generic import View
+from django.conf import settings
 
 from .forms import (
     FMLoginForm, FMRegisterForm,
@@ -23,7 +24,11 @@ from .forms import (
 )
 from .models import UserProfile
 from news.models import Article
-
+import json
+from django.http import JsonResponse
+from django.contrib.auth import login
+from google.oauth2 import id_token
+from google.auth.transport import requests as google_requests
 
 # =============================================================================
 # HELPER : Authentification par email OU username (depuis la radio)
@@ -60,8 +65,11 @@ class LoginView(View):
             return redirect('registration:profile')
         form = FMLoginForm(request)
         next_url = request.GET.get('next', '')
-        return render(request, self.template_name, {'form': form, 'next': next_url})
-
+        return render(request, self.template_name, {
+            'form': form,
+            'next': next_url,
+            'GOOGLE_CLIENT_ID': settings.GOOGLE_CLIENT_ID,  # ← ajoute ça
+        })
     def post(self, request):
         form = FMLoginForm(request, data=request.POST)
         next_url = request.POST.get('next', '')
@@ -92,6 +100,42 @@ class LoginView(View):
         return render(request, self.template_name, {'form': form, 'next': next_url})
 
 
+
+def google_onetap(request):
+    if request.method == "POST":
+        data       = json.loads(request.body)
+        credential = data.get("credential")
+        
+        try:
+            # Vérifie le token avec Google
+            idinfo = id_token.verify_oauth2_token(
+                credential,
+                google_requests.Request(),
+                settings.GOOGLE_CLIENT_ID   # ← lit depuis ton .env
+            )
+            email      = idinfo["email"]
+            first_name = idinfo.get("given_name", "")
+            last_name  = idinfo.get("family_name", "")
+
+            # Crée ou récupère l'utilisateur
+            user, created = User.objects.get_or_create(
+                username=email,
+                defaults={
+                    "email":      email,
+                    "first_name": first_name,
+                    "last_name":  last_name,
+                }
+            )
+            login(request, user, backend="django.contrib.auth.backends.ModelBackend")
+            return JsonResponse({
+            "success": True, 
+            "redirect": reverse("news:home")
+        })
+
+        except ValueError:
+            return JsonResponse({"success": False, "error": "Token invalide"}, status=400)
+        
+        
 # =============================================================================
 # DÉCONNEXION
 # =============================================================================
