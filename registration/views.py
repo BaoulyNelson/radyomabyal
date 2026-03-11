@@ -16,6 +16,7 @@ from django.utils.html import escape
 from django.urls import reverse, reverse_lazy
 from django.views.generic import View
 from django.conf import settings
+from django.views.decorators.csrf import csrf_exempt
 
 from .forms import (
     FMLoginForm, FMRegisterForm,
@@ -100,7 +101,7 @@ class LoginView(View):
         return render(request, self.template_name, {'form': form, 'next': next_url})
 
 
-
+@csrf_exempt
 def google_onetap(request):
     if request.method == "POST":
         data       = json.loads(request.body)
