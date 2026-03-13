@@ -28,12 +28,12 @@ logger = logging.getLogger(__name__)
 #  Sections Numerama disponibles (chacune a son propre flux RSS)
 # ════════════════════════════════════════════════════════════════════════════
 NUMERAMA_SECTIONS = {
-    "tech":     "https://www.numerama.com/tech/feed/",
+    "tech": "https://www.numerama.com/tech/feed/",
     "sciences": "https://www.numerama.com/sciences/feed/",
-    "pop":      "https://www.numerama.com/pop-culture/feed/",
+    "pop": "https://www.numerama.com/pop-culture/feed/",
     "business": "https://www.numerama.com/business/feed/",
-    "politique":"https://www.numerama.com/politique/feed/",
-    "all":      "https://www.numerama.com/feed/",   # flux général
+    "politique": "https://www.numerama.com/politique/feed/",
+    "all": "https://www.numerama.com/feed/",  # flux général
 }
 
 HEADERS = {
@@ -49,6 +49,7 @@ HEADERS = {
 # ════════════════════════════════════════════════════════════════════════════
 #  Helpers
 # ════════════════════════════════════════════════════════════════════════════
+
 
 def get_or_create_category(name: str):
     cat, _ = Category.objects.get_or_create(
@@ -81,22 +82,22 @@ def parse_rss_numerama(rss_url: str, since: datetime) -> list:
     Pas de limite artificielle — on prend tout ce qui est dans la fenêtre.
     """
     try:
-        resp = requests.get(rss_url, headers=HEADERS, timeout=15)
+        resp = requests.get(rss_url, headers=HEADERS, timeout=30)
         resp.raise_for_status()
     except Exception as exc:
         logger.warning("RSS inaccessible %s : %s", rss_url, exc)
         return []
 
-    soup  = BeautifulSoup(resp.content, "xml")
+    soup = BeautifulSoup(resp.content, "xml")
     items = soup.find_all("item")
     results = []
 
     for item in items:
         title = item.find("title")
-        link  = item.find("link")
-        desc  = item.find("description")
-        pub   = item.find("pubDate")
-        encl  = item.find("enclosure")
+        link = item.find("link")
+        desc = item.find("description")
+        pub = item.find("pubDate")
+        encl = item.find("enclosure")
         media = item.find("media:content")
 
         if not title or not link:
@@ -115,14 +116,14 @@ def parse_rss_numerama(rss_url: str, since: datetime) -> list:
                     continue
         # ── Jamais dans le futur (décalage UTC/Europe) ───────────────────
         if pub_date > datetime.now():
-            pub_date = datetime.now()          # ← AJOUTER
+            pub_date = datetime.now()  # ← AJOUTER
 
         if pub_date is None:
             pub_date = datetime.now()
 
         # ── Filtre par date ──────────────────────────────────────────────
         if pub_date < since:
-            continue   # article trop ancien, on arrête pas (le RSS n'est pas tjrs trié)
+            continue  # article trop ancien, on arrête pas (le RSS n'est pas tjrs trié)
 
         # ── Image depuis le RSS ──────────────────────────────────────────
         image_url = ""
@@ -136,16 +137,23 @@ def parse_rss_numerama(rss_url: str, since: datetime) -> list:
             if img:
                 image_url = img.get("src", "")
 
-        results.append({
-            "title":          title.text.strip(),
-            "url":            link.text.strip(),
-            "published_date": pub_date,
-            "excerpt":        BeautifulSoup(desc.text, "html.parser").get_text()[:300] if desc else "",
-            "image_url":      image_url,
-        })
+        results.append(
+            {
+                "title": title.text.strip(),
+                "url": link.text.strip(),
+                "published_date": pub_date,
+                "excerpt": (
+                    BeautifulSoup(desc.text, "html.parser").get_text()[:300]
+                    if desc
+                    else ""
+                ),
+                "image_url": image_url,
+            }
+        )
 
     results.sort(key=lambda x: x["published_date"], reverse=True)
     return results
+
 
 def fetch_numerama_content(url: str) -> tuple:
     """
@@ -156,7 +164,7 @@ def fetch_numerama_content(url: str) -> tuple:
     SKIP_PARAGRAPHS = [
         "Résumé par IA, vérifié par Numerama",
         "Nous générons pour vous un résumé",
-            # bloc cookies / youtube
+        # bloc cookies / youtube
         "Ce contenu est bloqué car vous n’avez pas accepté les cookies",
         "Ce contenu est fourni par YouTube",
         "Pour pouvoir le visualiser, vous devez accepter l’usage",
@@ -171,17 +179,16 @@ def fetch_numerama_content(url: str) -> tuple:
         "Ce contenu est bloqué car vous n'avez pas accepté les cookies et autres traceurs.",
         "Ce contenu est fourni par YouTube.",
         "Vous gardez la possibilité de retirer votre consentement",
-        "Recevez tous les soirs un résumé",         # newsletter
-        "Toute l'actu tech en un clin d'œil",       # promo app
-        "Ajoutez Numerama à votre écran d'accueil", # déjà dans CUT_AFTER mais sécurité
+        "Recevez tous les soirs un résumé",  # newsletter
+        "Toute l'actu tech en un clin d'œil",  # promo app
+        "Ajoutez Numerama à votre écran d'accueil",  # déjà dans CUT_AFTER mais sécurité
         "Crédit photo de la une",
-       
     ]
 
     CUT_AFTER_LOCAL = [
         "Zéro publicité, fonctions avancées",
         "Découvrez les nombreux avantages de Numerama+",
-        "Vous avez lu",                              # "Vous avez lu 0 articles..."
+        "Vous avez lu",  # "Vous avez lu 0 articles..."
         "Tout le monde n'a pas les moyens de payer",
         "voici trois bonnes raisons de soutenir",
         "Merci à nos Fondateurs",
@@ -232,7 +239,6 @@ def fetch_numerama_content(url: str) -> tuple:
     except Exception as exc:
         logger.warning("fetch_numerama_content échoué %s : %s", url, exc)
         return "", ""
-        
 
 
 def clean_content(content: str) -> str:
@@ -259,7 +265,7 @@ def clean_content(content: str) -> str:
 
     for phrase in cut_after:
         if phrase in content:
-            content = content[:content.index(phrase)]
+            content = content[: content.index(phrase)]
 
     # Dédoublonnage des <p>
     soup = BeautifulSoup(content, "html.parser")
@@ -277,6 +283,7 @@ def clean_content(content: str) -> str:
 # ════════════════════════════════════════════════════════════════════════════
 #  Commande Django
 # ════════════════════════════════════════════════════════════════════════════
+
 
 class Command(BaseCommand):
     help = "Rattrapage Numerama : importe tous les articles des N derniers jours."
@@ -302,12 +309,12 @@ class Command(BaseCommand):
         )
 
     def handle(self, *args, **options):
-        days    = options["days"]
+        days = options["days"]
         section = options["section"]
         publish = options["publish"]
-        status  = "published" if publish else "draft"
+        status = "published" if publish else "draft"
 
-        since   = datetime.now() - timedelta(days=days)
+        since = datetime.now() - timedelta(days=days)
         rss_url = NUMERAMA_SECTIONS[section]
 
         self.stdout.write(
@@ -322,14 +329,14 @@ class Command(BaseCommand):
             self.stdout.write(self.style.WARNING("Aucun article dans la fenêtre."))
             return
 
-        bot      = get_bot_user()
+        bot = get_bot_user()
         category = get_or_create_category("Technologie")
-        created  = 0
-        skipped  = 0
+        created = 0
+        skipped = 0
 
         for item in items:
             title = item["title"][:249]
-            url   = item["url"]
+            url = item["url"]
 
             # ── Doublon ──────────────────────────────────────────────────
             if Article.objects.filter(content__icontains=url).exists():
@@ -356,15 +363,15 @@ class Command(BaseCommand):
             )
 
             Article.objects.create(
-                title        = title,
-                slug         = make_unique_slug(slugify(title)),
-                excerpt      = item["excerpt"],
-                content      = content + source_mention,
-                author       = bot,
-                category     = category,
-                status       = status,
-                published_at = item["published_date"] if publish else None,
-                cover_image_url = image_url,
+                title=title,
+                slug=make_unique_slug(slugify(title)),
+                excerpt=item["excerpt"],
+                content=content + source_mention,
+                author=bot,
+                category=category,
+                status=status,
+                published_at=item["published_date"] if publish else None,
+                cover_image_url=image_url,
             )
 
             img_info = " 🖼️" if image_url else ""

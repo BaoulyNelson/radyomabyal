@@ -211,7 +211,7 @@ ICECAST_STREAM_URL = config(
 GOOGLE_CLIENT_ID = config("GOOGLE_CLIENT_ID")
 GOOGLE_CLIENT_SECRET = config("GOOGLE_CLIENT_SECRET")
 GOOGLE_REDIRECT_URI = config("GOOGLE_REDIRECT_URI")
-PREPEND_WWW = False
+PREPEND_WWW = True
 # File Upload Settings
 FILE_UPLOAD_MAX_MEMORY_SIZE = 52428800  # 50MB
 DATA_UPLOAD_MAX_MEMORY_SIZE = 52428800  # 50MB
@@ -246,7 +246,10 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 # SESSION_COOKIE_SECURE = True  # <-- décommenter en HTTPS/production
-
+CSRF_TRUSTED_ORIGINS = [
+    'https://www.radyomabyalfm.com',
+    'https://radyomabyalfm.com',
+]
 # ---------------------------------------------------------------------------
 # Hasher de mots de passe — Django utilise Argon2 en priorité si disponible,
 # sinon PBKDF2 (défaut). Pour activer Argon2 :

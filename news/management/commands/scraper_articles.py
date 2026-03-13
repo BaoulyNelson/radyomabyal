@@ -310,7 +310,7 @@ def get_bot_user():
 def parse_rss(rss_url: str, limit: int = ARTICLES_PAR_SOURCE, exclude_url: str = None) -> list:
     """Récupère les N premiers articles d'un flux RSS."""
     try:
-        resp = requests.get(rss_url, headers=HEADERS, timeout=15)
+        resp = requests.get(rss_url, headers=HEADERS, timeout=30)
         resp.raise_for_status()
     except Exception as exc:
         logger.warning("RSS inaccessible %s : %s", rss_url, exc)
@@ -386,7 +386,7 @@ def parse_rss(rss_url: str, limit: int = ARTICLES_PAR_SOURCE, exclude_url: str =
 def scrape_direct(site_url: str, selector: str, limit: int = ARTICLES_PAR_SOURCE) -> list:
     """Scrape la page d'accueil quand il n'y a pas de RSS."""
     try:
-        resp = requests.get(site_url, headers=HEADERS, timeout=15)
+        resp = requests.get(site_url, headers=HEADERS, timeout=30)
         resp.raise_for_status()
         soup  = BeautifulSoup(resp.content, "html.parser")
         seen  = set()
@@ -611,6 +611,16 @@ def clean_content(content: str) -> str:
         "Connectez-vous",
         "Pas encore de compte",
         "Inscrivez-vous",
+        # ← ajouter ces lignes
+        ", connectez-vous pour lire la suite de cet article. ?",
+        "connectez-vous pour lire la suite de cet article. ?",
+        "connectez-vous pour lire la suite de cet article.",
+        "pour lire la suite de cet article",
+        "connectez-vous pour lire la suite de cet article. ?",
+        "► AyiboPost s’engage à diffuser des informations précises. Si vous repérez une faute ou une erreur quelconque, merci de nous en informer à l’adresse suivante : hey@ayibopost.com",
+        "Toutes Les Dernières Informations Du Monde Avec Passion Info Plus , Pour toute Offre promotionnelle veuiller nous Contacter.",
+        "Ne ratez aucune information importante ! Suivez dès maintenant notre chaîne WhatsApp.",
+        "Your email address will not be published. Required fields are marked with *",
         # 01net — bandeau en haut
         "👉🏻 Suivez l'actualité tech en temps réel : ajoutez 01net à vos sources sur Google, et abonnez-vous à notre canal WhatsApp.",
     ]
@@ -625,14 +635,17 @@ def clean_content(content: str) -> str:
         "Zéro publicité, fonctions avancées",
         "Découvrez les nombreux avantages de Numerama+",
         "Vous avez lu 0 articles sur Numerama",
+        "pour lire la suite de cet article",
         "Tout le monde n'a pas les moyens de payer",
         "voici trois bonnes raisons de soutenir",
+        "► AyiboPost s’engage à diffuser des informations précises. Si vous repérez une faute ou une erreur quelconque, merci de nous en informer à l’adresse suivante : hey@ayibopost.com",
         "Ajoutez Numerama à votre écran d'accueil",
         "Pour ne rien manquer de l'actualité, suivez Numerama",
         "Crédit photo de la une",
         "Bénéficiez de nombreux avantages en devenant",
         # The Conversation
         "Cet article est republié à partir de The Conversation",
+        "Your email address will not be published. Required fields are marked with *",
         # 01net — section commentaires
         "Votre adresse e-mail ne sera pas publiée. Les champs obligatoires sont indiqués avec *",
         "En publiant votre commentaire, vous acceptez que vos données soient utilisées conformément à notre politique de confidentialité.",
@@ -791,8 +804,9 @@ class Command(BaseCommand):
                 )
 
                 # Ajoute l'URL de l'image si le modèle a le champ cover_image_url
+          
                 if image_url and source.get("fetch_image"):
-                    article_data["cover_image_url"] = image_url
+                    article_data["cover_image_url"] = image_url[:500]  # ← tronquer à 500 chars
 
                 Article.objects.create(**article_data)
 

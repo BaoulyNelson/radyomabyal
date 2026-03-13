@@ -91,7 +91,7 @@ class Article(models.Model):
     # ─── Image de couverture ──────────────────────────────────────────────────
     cover_image    = models.ImageField("Image de couverture (upload)",
                                        upload_to=article_cover_path, blank=True, null=True)
-    cover_image_url= models.URLField("Image de couverture (URL externe)", blank=True,
+    cover_image_url= models.URLField("Image de couverture (URL externe)",max_length=1000, blank=True,
                                      help_text="Si renseignée, elle remplace l'image uploadée.")
 
     # ─── Contenu éditorial ────────────────────────────────────────────────────

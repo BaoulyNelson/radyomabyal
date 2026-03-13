@@ -292,6 +292,7 @@
 
 <script>
 function handleGoogleOneTap(response) {
+    console.log("✅ Callback Google appelé"); // ← debug
     fetch("/registration/google-onetap/", {
         method: "POST",
         headers: {
@@ -302,10 +303,12 @@ function handleGoogleOneTap(response) {
     })
     .then(res => res.json())
     .then(data => {
+        console.log("✅ Réponse serveur:", data); // ← debug
         if (data.success) {
             window.location.href = data.redirect;
         }
-    });
+    })
+    .catch(err => console.error("❌ Erreur:", err));
 }
 </script>
 {% endif %}

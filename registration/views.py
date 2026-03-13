@@ -27,7 +27,6 @@ from .models import UserProfile
 from news.models import Article
 import json
 from django.http import JsonResponse
-from django.contrib.auth import login
 from google.oauth2 import id_token
 from google.auth.transport import requests as google_requests
 
@@ -106,37 +105,49 @@ def google_onetap(request):
     if request.method == "POST":
         data       = json.loads(request.body)
         credential = data.get("credential")
-        
+
         try:
-            # Vérifie le token avec Google
             idinfo = id_token.verify_oauth2_token(
                 credential,
                 google_requests.Request(),
-                settings.GOOGLE_CLIENT_ID   # ← lit depuis ton .env
+                settings.GOOGLE_CLIENT_ID,
+                clock_skew_in_seconds=60
             )
             email      = idinfo["email"]
             first_name = idinfo.get("given_name", "")
             last_name  = idinfo.get("family_name", "")
+            
+            # Cherche par email d'abord
+            try:
+                user = User.objects.get(email__iexact=email)
+            except User.DoesNotExist:
+                # Générer un username propre comme l'adapter allauth
+                base_username = email.split('@')[0]
+                username = base_username
+                suffix_counter = 1
+                while User.objects.filter(username=username).exists():
+                    username = f"{base_username}{suffix_counter}"
+                    suffix_counter += 1
 
-            # Crée ou récupère l'utilisateur
-            user, created = User.objects.get_or_create(
-                username=email,
-                defaults={
-                    "email":      email,
-                    "first_name": first_name,
-                    "last_name":  last_name,
-                }
-            )
+                user = User.objects.create_user(
+                    username=username,   # ← arislaine, pas arislainenelson69@gmail.com
+                    email=email,
+                    first_name=first_name,
+                    last_name=last_name,
+                )
+                user.set_unusable_password()
+                user.save()
+
             login(request, user, backend="django.contrib.auth.backends.ModelBackend")
             return JsonResponse({
-            "success": True, 
-            "redirect": reverse("news:home")
-        })
+                "success": True,
+                "redirect": reverse("news:home")
+            })
 
-        except ValueError:
-            return JsonResponse({"success": False, "error": "Token invalide"}, status=400)
-        
-        
+        except ValueError as e:
+            print("❌ ERREUR TOKEN:", str(e))
+            return JsonResponse({"success": False, "error": str(e)}, status=400)
+
 # =============================================================================
 # DÉCONNEXION
 # =============================================================================

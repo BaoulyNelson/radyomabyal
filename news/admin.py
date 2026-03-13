@@ -45,7 +45,7 @@ class ArticleAdmin(admin.ModelAdmin):
     inlines       = [ArticleImageInline]
     save_on_top   = True
     list_per_page = 25
-    actions       = ['publish_articles', 'feature_articles', 'draft_articles']
+    actions       = ['publish_articles', 'feature_articles', 'draft_articles', 'mark_breaking', 'unmark_breaking']
 
     fieldsets = (
         ('📝 Contenu principal', {
@@ -109,6 +109,16 @@ class ArticleAdmin(admin.ModelAdmin):
         qs.update(status='draft')
         self.message_user(request, f"{qs.count()} article(s) repassé(s) en brouillon.")
     draft_articles.short_description = "📋 Repasser en brouillon"
+    
+    def mark_breaking(self, request, qs):
+        qs.update(is_breaking=True)
+        self.message_user(request, f"{qs.count()} article(s) marqué(s) comme Breaking News.")
+    mark_breaking.short_description = "🔴 Marquer comme Breaking News"
+
+    def unmark_breaking(self, request, qs):
+        qs.update(is_breaking=False)
+        self.message_user(request, f"{qs.count()} article(s) retiré(s) du Breaking News.")
+    unmark_breaking.short_description = "⬜ Retirer du Breaking News"
 
     def get_form(self, request, obj=None, **kwargs):
         form = super().get_form(request, obj, **kwargs)
