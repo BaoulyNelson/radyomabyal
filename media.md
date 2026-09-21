@@ -15,7 +15,7 @@ focus_media/
 │   ├── settings.py          # Configuration MySQL/XAMPP
 │   ├── urls.py
 │   └── wsgi.py
-├── news/
+├── actualites/
 │   ├── models.py            # Article, Category, Tag, Comment, Newsletter, SiteConfig
 │   ├── views.py
 │   ├── urls.py
@@ -23,14 +23,14 @@ focus_media/
 │   ├── apps.py
 │   ├── context_processors.py
 │   ├── templatetags/
-│   │   └── news_tags.py
+│   │   └── actualites_tags.py
 │   └── fixtures/
 │       └── initial_data.json
 ├── templates/
 │   ├── base.html            # Layout principal
 │   ├── admin/
 │   │   └── base_site.html   # Admin personnalisé
-│   └── news/
+│   └── actualites/
 │       ├── home.html
 │       ├── article_detail.html
 │       ├── category.html
@@ -100,7 +100,7 @@ python manage.py migrate
 ### 6. Données initiales (catégories + config site)
 
 ```bash
-python manage.py loaddata news/fixtures/initial_data.json
+python manage.py loaddata actualites/fixtures/initial_data.json
 ```
 
 ### 7. Superutilisateur
@@ -137,7 +137,7 @@ python manage.py runserver
 - Temps de lecture calculé automatiquement
 - Compteur de vues
 - Statuts : Brouillon / Publié / À la une
-- Breaking News flag
+- Indicateur d'actualité urgente
 - Tags / Étiquettes
 - SEO : meta title + meta description
 
@@ -150,7 +150,7 @@ ce qui évite toutes les erreurs de type "Regarder sur YouTube / Erreur 153".
 - Page article en **2 colonnes (70/30)** sur desktop, 1 colonne sur mobile
 - Menu sidebar **offcanvas** sur mobile (pas de hamburger classique)
 - Overlay de recherche global (Ctrl+K)
-- Fil ticker Breaking News animé
+- Fil d'actualités urgentes animé
 - Pagination
 - Commentaires modérés
 - Newsletter AJAX

@@ -1,6 +1,6 @@
-# 🎛️ Dashboard Client - Fonctionnalités Complètes
+# 🎛️ Tableau de bord client - Fonctionnalités complètes
 
-Toutes les fonctionnalités du nouveau dashboard personnalisé pour RadyoMabyalFM.
+Toutes les fonctionnalités du nouveau tableau de bord personnalisé pour RadyoMabyalFM.
 
 ## 🎯 Objectif
 
@@ -10,7 +10,7 @@ Fournir au client une interface moderne et intuitive pour gérer sa station de r
 
 ### Comment ça Fonctionne
 
-1. **Middleware de Protection** (`dashboard.middleware.RestrictAdminMiddleware`)
+1. **Intergiciel de protection** (`dashboard.middleware.RestrictAdminMiddleware`)
    - Intercepte toutes les requêtes vers `/admin/`
    - ✅ **Superuser** → Accès autorisé à `/admin/`
    - ❌ **Utilisateur normal** → Redirection vers `/dashboard/login/`
@@ -18,7 +18,7 @@ Fournir au client une interface moderne et intuitive pour gérer sa station de r
 
 2. **Système de Permissions**
    - Décorateurs : `@dashboard_required` et `@station_manager_required`
-   - Rôles : Station Manager, Content Editor
+   - Rôles : responsable de station, éditeur de contenu
    - Vérification automatique du profil utilisateur
 
 3. **Séparation des Interfaces**
@@ -93,7 +93,7 @@ Fournir au client une interface moderne et intuitive pour gérer sa station de r
 
 ## 🎙️ Gestion des Émissions
 
-**URL** : `/dashboard/shows/`
+**URL** : `/dashboard/emissions/`
 
 ### Fonctionnalités
 
@@ -275,7 +275,7 @@ Fournir au client une interface moderne et intuitive pour gérer sa station de r
 - Synchronisé en temps réel
 
 ### Intégration Site Public
-- Page `/live/` → Badge "EN DIRECT" + message
+- Page `/direct/` → Badge "EN DIRECT" + message
 - Page accueil → Widget statut antenne
 
 ## 🔐 Authentification
@@ -397,7 +397,7 @@ dashboard/
     ├── base_dashboard.html    # Template de base
     ├── login.html             # Page connexion
     ├── index.html             # Tableau de bord
-    ├── shows/                 # Templates émissions
+    ├── emissions/                 # Templates émissions
     ├── schedule/              # Templates programmation
     ├── episodes/              # Templates épisodes
     ├── tags/                  # Templates tags

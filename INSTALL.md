@@ -83,9 +83,9 @@ python manage.py runserver
 
 1. ✅ Page d'accueil : http://localhost:8000
 2. ✅ Admin : http://localhost:8000/admin (login avec votre superuser)
-3. ✅ Émissions : http://localhost:8000/shows/
+3. ✅ Émissions : http://localhost:8000/emissions/
 4. ✅ Podcasts : http://localhost:8000/podcasts/
-5. ✅ Live : http://localhost:8000/live/
+5. ✅ Direct : http://localhost:8000/direct/
 
 ## 🐛 Problèmes Courants
 

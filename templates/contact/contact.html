@@ -1,5 +1,5 @@
-{% extends 'base_radio.html' %} {% load static %} {% block title %}Contact | {{
-station_settings.name }}{% endblock %} {% block content %}
+{% extends 'base_radio.html' %} {% load static %} {% block title %}Contact | 
+{{ parametres_station.nom }}{% endblock %} {% block content %}
 <section class="page-header py-5 bg-light">
   <div class="container text-center">
     <h1 class="display-4 text-brand mb-3">Contactez-nous</h1>
@@ -31,38 +31,38 @@ station_settings.name }}{% endblock %} {% block content %}
             <form method="post">
               {% csrf_token %}
               <div class="mb-3">
-                <label for="{{ form.name.id_for_label }}" class="form-label"
+                <label for="{{ form.nom.id_for_label }}" class="form-label"
                   >Nom complet *</label
                 >
-                {{ form.name }} {% if form.name.errors %}
-                <div class="text-danger small">{{ form.name.errors }}</div>
+                {{ form.nom }} {% if form.nom.errors %}
+                <div class="text-danger small">{{ form.nom.errors }}</div>
                 {% endif %}
               </div>
 
               <div class="mb-3">
-                <label for="{{ form.email.id_for_label }}" class="form-label"
+                <label for="{{ form.courriel.id_for_label }}" class="form-label"
                   >Email *</label
                 >
-                {{ form.email }} {% if form.email.errors %}
-                <div class="text-danger small">{{ form.email.errors }}</div>
+                {{ form.courriel }} {% if form.courriel.errors %}
+                <div class="text-danger small">{{ form.courriel.errors }}</div>
                 {% endif %}
               </div>
 
               <div class="mb-3">
-                <label for="{{ form.subject.id_for_label }}" class="form-label"
+                <label for="{{ form.sujet.id_for_label }}" class="form-label"
                   >Sujet</label
                 >
-                {{ form.subject }} {% if form.subject.errors %}
-                <div class="text-danger small">{{ form.subject.errors }}</div>
+                {{ form.sujet }} {% if form.sujet.errors %}
+                <div class="text-danger small">{{ form.sujet.errors }}</div>
                 {% endif %}
               </div>
 
               <div class="mb-3">
-                <label for="{{ form.message.id_for_label }}" class="form-label"
+                <label for="{{ form.contenu.id_for_label }}" class="form-label"
                   >Message *</label
                 >
-                {{ form.message }} {% if form.message.errors %}
-                <div class="text-danger small">{{ form.message.errors }}</div>
+                {{ form.contenu }} {% if form.contenu.errors %}
+                <div class="text-danger small">{{ form.contenu.errors }}</div>
                 {% endif %}
               </div>
 
@@ -78,27 +78,27 @@ station_settings.name }}{% endblock %} {% block content %}
         <div class="card border-0 shadow-sm mb-4">
           <div class="card-body">
             <h3 class="h5 mb-3">Informations de contact</h3>
-            {% if station_settings %}
+            {% if parametres_station %}
             <ul class="list-unstyled">
-              {% if station_settings.phone %}
+              {% if parametres_station.telephone %}
               <li class="mb-3">
                 <i class="bi bi-telephone text-primary"></i>
                 <strong>Téléphone</strong><br />
-                <span class="text-muted">{{ station_settings.phone }}</span>
+                <span class="text-muted">{{ parametres_station.telephone }}</span>
               </li>
-              {% endif %} {% if station_settings.email %}
+              {% endif %} {% if parametres_station.courriel %}
               <li class="mb-3">
                 <i class="bi bi-envelope text-primary"></i>
                 <strong>Email</strong><br />
-                <a href="mailto:{{ station_settings.email }}" class="text-muted"
-                  >{{ station_settings.email }}</a
+                <a href="mailto:{{ parametres_station.courriel }}" class="text-muted"
+                  >{{ parametres_station.courriel }}</a
                 >
               </li>
-              {% endif %} {% if station_settings.address %}
+              {% endif %} {% if parametres_station.adresse %}
               <li class="mb-3">
                 <i class="bi bi-geo-alt text-primary"></i>
                 <strong>Adresse</strong><br />
-                <span class="text-muted">{{ station_settings.address }}</span>
+                <span class="text-muted">{{ parametres_station.adresse }}</span>
               </li>
               {% endif %}
             </ul>
@@ -111,7 +111,7 @@ station_settings.name }}{% endblock %} {% block content %}
             <h3 class="h5 mb-3"><i class="bi bi-whatsapp"></i> WhatsApp</h3>
             <p class="small mb-3">Contactez-nous sur WhatsApp</p>
             <a
-              href="https://wa.me/{{ whatsapp_number }}"
+              href="https://wa.me/{{ numero_whatsapp }}"
               target="_blank"
               class="btn btn-light"
             >

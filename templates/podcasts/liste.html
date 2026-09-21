@@ -1,0 +1,90 @@
+{% extends 'base_radio.html' %} {% load static %} {% block title %}Podcasts | 
+{{ parametres_station.nom }}{% endblock %} 
+{% block content %}
+<section class="page-header py-5 bg-light">
+  <div class="container text-center">
+    <h1 class="display-4 text-brand mb-3">Podcasts & Replays</h1>
+    <p class="lead text-muted">Écoutez nos émissions en différé</p>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row mb-4">
+      <div class="col-md-6 mb-3">
+        <form method="get" class="search-form">
+          <div class="input-group">
+            <input
+              type="text"
+              name="q"
+              class="form-control"
+              placeholder="Rechercher..."
+              value="{{ search_query }}"
+            />
+            <button class="btn btn-primary" type="submit">
+              <i class="bi bi-search"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+      <div class="col-md-6 mb-3">
+        <div class="filter-tags">
+          {% for tag in tags %}
+          <a
+            href="?tag={{ tag.slug }}"
+            class="badge bg-secondary me-2 mb-2 text-decoration-none"
+          >
+            {{ tag.name }}
+          </a>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 mb-5">
+      {% for episode in episodes %}
+      <div class="col-lg-4 col-md-6">
+        {% include 'components/carte_episode.html' %}
+      </div>
+      {% empty %}
+      <div class="col-12 text-center">
+        <p class="text-muted">Aucun épisode disponible.</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+    <nav aria-label="Pagination">
+      <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a
+            class="page-link"
+            href="?page={{ page_obj.previous_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_tag %}&tag={{ current_tag }}{% endif %}"
+            >Précédent</a
+          >
+        </li>
+        {% endif %}
+
+        <li class="page-item active">
+          <span class="page-link"
+            >Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages
+            }}</span
+          >
+        </li>
+
+        {% if page_obj.has_next %}
+        <li class="page-item">
+          <a
+            class="page-link"
+            href="?page={{ page_obj.next_page_number }}{% if search_query %}&q={{ search_query }}{% endif %}{% if current_tag %}&tag={{ current_tag }}{% endif %}"
+            >Suivant</a
+          >
+        </li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

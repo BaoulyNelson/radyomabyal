@@ -19,6 +19,9 @@ body {
   font-family: "Inter", sans-serif;
   color: var(--text-dark);
   line-height: 1.6;
+  background: linear-gradient(135deg, var(--secondary-color) 0%, #2c2c2c 100%)
+    fixed;
+  min-height: 100vh;
 }
 
 h1,
@@ -125,7 +128,9 @@ h6,
 
 /* === Cards === */
 .card {
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
   border-radius: 10px;
   overflow: hidden;
 }
@@ -278,6 +283,37 @@ audio::-webkit-media-controls-panel {
 /* === Page Header === */
 .page-header {
   background: linear-gradient(135deg, var(--bg-light) 0%, #e9ecef 100%);
+}
+
+.about-content,
+.privacy-content,
+.terms-content {
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--text-dark);
+  padding: 2rem 2.2rem;
+  border-radius: 16px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+.about-content p,
+.privacy-content p,
+.terms-content p,
+.about-content li,
+.privacy-content li,
+.terms-content li,
+.about-content h2,
+.privacy-content h2,
+.terms-content h2,
+.about-content h3,
+.privacy-content h3,
+.terms-content h3 {
+  color: var(--text-dark);
+}
+
+.about-content a,
+.privacy-content a,
+.terms-content a {
+  color: var(--primary-color);
 }
 
 /* === Schedule Table === */

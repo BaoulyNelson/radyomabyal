@@ -1,0 +1,98 @@
+{% extends 'base_actualites.html' %}
+{% load humanize %}
+
+{% block title %}Recherche : {{ recherche }}{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <!-- Formulaire de recherche -->
+    <div class="row justify-content-center mb-5">
+      <div class="col-lg-7 text-center">
+        <h1 class="font-display fw-900 mb-4">
+          {% if recherche %}Résultats pour «&nbsp;<span class="text-danger">{{ recherche }}</span>&nbsp;»
+          {% else %}Recherche{% endif %}
+        </h1>
+        <form action="{% url 'actualites:recherche' %}" method="get" class="d-flex gap-2">
+          <input type="text" name="recherche" value="{{ recherche }}" class="form-control form-control-lg"
+                 placeholder="Tapez votre recherche…" autofocus>
+          <button type="submit" class="btn btn-danger btn-lg px-4">
+            <i class="bi bi-search"></i>
+          </button>
+        </form>
+        {% if recherche %}
+        <p class="text-muted mt-3">
+          {{ page_articles.paginator.count }} résultat{{ page_articles.paginator.count|pluralize }} trouvé{{ page_articles.paginator.count|pluralize }}
+        </p>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Résultats -->
+    {% if recherche %}
+    <div class="row g-3">
+      {% for art in page_articles %}
+      <div class="col-12">
+        <div class="article-card flex-row overflow-hidden" style="flex-direction:row!important;min-height:120px">
+          {% if art.couverture %}
+          <a href="{{ art.obtenir_url_absolue }}" style="flex-shrink:0;width:180px">
+            <img src="{{ art.couverture }}" alt="{{ art.titre }}"
+                 style="width:180px;height:120px;object-fit:cover" loading="lazy">
+          </a>
+          {% endif %}
+          <div class="article-card__body" style="flex-direction:column">
+            <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+              {% if art.categorie %}
+              <span class="cat-badge" style="background:{{ art.categorie.couleur }}">{{ art.categorie.nom }}</span>
+              {% endif %}
+              <span class="text-muted small">{{ art.publie_le|naturaltime|default:"—" }}</span>
+            </div>
+            <h3 class="article-card__title">
+              <a href="{{ art.obtenir_url_absolue }}">{{ art.titre }}</a>
+            </h3>
+            {% if art.extrait %}
+            <p class="article-card__excerpt">{{ art.extrait }}</p>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="col-12 text-center py-5">
+        <i class="bi bi-search display-3 text-muted"></i>
+        <h3 class="text-muted mt-3">Aucun résultat trouvé</h3>
+        <p class="text-muted">Essayez d'autres mots-clés.</p>
+      </div>
+      {% endfor %}
+    </div>
+
+    {% if page_articles.has_other_pages %}
+    <nav class="mt-4">
+      <ul class="pagination fm-pagination justify-content-center gap-1">
+        {% if page_articles.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?recherche={{ recherche }}&page={{ page_articles.previous_page_number }}">
+            <i class="bi bi-chevron-left"></i>
+          </a>
+        </li>
+        {% endif %}
+        {% for n in page_articles.paginator.page_range %}
+          {% if n == page_articles.number %}
+          <li class="page-item active"><span class="page-link">{{ n }}</span></li>
+          {% elif n >= page_articles.number|add:"-3" and n <= page_articles.number|add:"3" %}
+          <li class="page-item"><a class="page-link" href="?recherche={{ recherche }}&page={{ n }}">{{ n }}</a></li>
+          {% endif %}
+        {% endfor %}
+        {% if page_articles.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?recherche={{ recherche }}&page={{ page_articles.next_page_number }}">
+            <i class="bi bi-chevron-right"></i>
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

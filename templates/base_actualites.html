@@ -1,0 +1,746 @@
+{% load static %} {% load humanize %} {% load actualites_tags %}
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>{% block title %}{{ parametres_station.nom }}{% endblock %} — {{ parametres_station.slogan }}</title>
+    <meta name="description" content="{% block meta_description %}{{ parametres_station.slogan }}{% endblock %}" />
+    <meta name="keywords"    content="{% block meta_keywords %}{{ parametres_station.mots_cles_meta }}{% endblock %}" />
+    <meta name="author"      content="{{ parametres_station.nom }}" />
+    <meta name="robots"      content="index, follow" />
+    <link rel="canonical"    href="{% block canonical %}{{ request.build_absolute_uri }}{% endblock %}" />
+
+    <!-- ── Open Graph ─────────────────────────────────────────────────────── -->
+    <meta property="og:site_name"   content="{{ parametres_station.nom }}" />
+    <meta property="og:type"        content="{% block og_type %}website{% endblock %}" />
+    <meta property="og:title"       content="{% block og_title %}{{ parametres_station.nom }}{% endblock %}" />
+    <meta property="og:description" content="{% block og_description %}{{ parametres_station.slogan }}{% endblock %}" />
+    <meta property="og:url"         content="{{ request.build_absolute_uri }}" />
+    <meta property="og:image"       content="{% block og_image %}{% if parametres_station.logo %}{{ request.scheme }}://{{ request.get_host }}{{ parametres_station.logo.url }}{% elif parametres_station.url_logo %}{{ parametres_station.url_logo }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo.png' %}{% endif %}{% endblock %}" />
+    <meta property="og:image:width"  content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:locale"      content="fr_FR" />
+
+    <!-- ── Twitter Card ───────────────────────────────────────────────────── -->
+    <meta name="twitter:card"        content="summary_large_image" />
+    <meta name="twitter:site"        content="{% if parametres_station.url_twitter %}@{{ parametres_station.url_twitter|cut:'https://twitter.com/'|cut:'https://x.com/' }}{% endif %}" />
+    <meta name="twitter:title"       content="{% block twitter_title %}{{ parametres_station.nom }}{% endblock %}" />
+    <meta name="twitter:description" content="{% block twitter_description %}{{ parametres_station.slogan }}{% endblock %}" />
+    <meta name="twitter:image"       content="{% block twitter_image %}{% if parametres_station.url_logo %}{{ parametres_station.url_logo }}{% elif parametres_station.logo %}{{ request.scheme }}://{{ request.get_host }}{{ parametres_station.logo.url }}{% endif %}{% endblock %}" />
+
+    <!-- ── Favicon ────────────────────────────────────────────────────────── -->
+    <link rel="icon"             href="{% static 'images/logo.png' %}" type="image/png" />
+    <link rel="apple-touch-icon" href="{% static 'images/logo.png' %}" />
+
+    <!-- ── JSON-LD (logo Google) ──────────────────────────────────────────── -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Organization",
+      "name": "{{ parametres_station.nom }}",
+      "url": "{{ request.scheme }}://{{ request.get_host }}",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo.png' %}"
+      }
+    }
+    </script>
+
+    {% block meta_extra %}
+    {% if parametres_station and parametres_station.verification_google %}
+    <meta name="google-site-verification" content="{{ parametres_station.verification_google }}" />
+    {% endif %}
+    {% endblock %}
+
+    <!-- ── CSS ────────────────────────────────────────────────────────────── -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="{% static 'css/news.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/equaliser.css' %}" />
+    {% block extra_css %}{% endblock %}
+</head>
+  <body>
+    <!-- Barre de progression de lecture -->
+    <div id="progress-bar"></div>
+
+    <!-- ═══ FIL D'ACTUALITÉS URGENTES ═════════════════════════════════════════ -->
+    {% if parametres_station.fil_alerte %}
+    <div class="breaking-bar d-flex align-items-center">
+      <span class="breaking-bar__label"
+        ><i class="bi bi-lightning-fill me-1"></i>Alerte</span
+      >
+      <div class="breaking-bar__track ms-3">
+        <div class="breaking-bar__inner">
+          {% for item in parametres_station.fil_alerte|separer:"|" %}
+          <span>{{ item|retirer_espaces|striptags }}</span>
+          <span class="breaking-bar__sep">•</span>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- ═══ MASTHEAD ═══════════════════════════════════════════════════════════ -->
+    <header class="masthead">
+      <div class="container">
+        <div class="d-flex align-items-center justify-content-between">
+          <!-- Logo -->
+          <a href="{% url 'noyau:home' %}" class="d-block text-decoration-none">
+            {% if parametres_station.logo %}
+            <img
+              src="{{ parametres_station.logo.url }}"
+              alt="{{ parametres_station.nom }}"
+              height="48"
+            />
+            {% elif parametres_station.url_logo %}
+            <img
+              src="{{ parametres_station.url_logo }}"
+              alt="{{ parametres_station.nom }}"
+              height="48"
+            />
+            {% else %}
+            <div class="masthead__logo">Radyo<span>MabyalFM</span></div>
+            <div class="masthead__tagline">{{ parametres_station.slogan }}</div>
+            {% endif %}
+          </a>
+          <!-- Equalizer animé -->
+          <div class="eq-bars d-md-flex">
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+            <span class="eq-bar"></span>
+          </div>
+          <!-- Date + actions -->
+          <div class="d-flex align-items-center gap-3">
+            <span class="masthead__date d-none d-md-block">
+              <i class="bi bi-calendar3 me-1"></i>
+              {% now "l j F Y" %}
+            </span>
+            <!-- Bouton de recherche (ordinateur) -->
+            <button
+              class="search-btn d-none d-lg-flex align-items-center gap-2 text-dark"
+              data-search-open
+            >
+              <i class="bi bi-search"></i> Rechercher {% comment %}
+              <kbd class="ms-1 opacity-50">Ctrl K</kbd> {% endcomment %}
+            </button>
+            <!-- Auth button -->
+            {% if request.user.is_authenticated %}
+            <a
+              href="{% url 'inscription:profile' %}"
+              class="profile-btn d-flex align-items-center gap-2 text-decoration-none"
+              title="{{ request.user.get_full_name|default:request.user.username }}"
+            >
+              {% if request.user.profile.photo_profil %}
+              <img
+                src="{{ request.user.profile.photo_profil.url }}"
+                alt="Avatar"
+                style="
+                  width: 34px;
+                  height: 34px;
+                  border-radius: 50%;
+                  object-fit: cover;
+                  border: 2px solid var(--border);
+                "
+              />
+              {% else %}
+              <div
+                style="
+                  width: 34px;
+                  height: 34px;
+                  border-radius: 50%;
+                  background: var(--red);
+                  display: inline-flex;
+                  align-items: center;
+                  justify-content: center;
+                  font-family: var(--font-display);
+                  font-size: 0.85rem;
+                  font-weight: 900;
+                  color: #fff;
+                  flex-shrink: 0;
+                "
+              >
+                {{ request.user.profile.get_initials }}
+              </div>
+              {% endif %}
+              <span
+                class="d-none d-xl-block"
+                style="font-size: 0.8rem; font-weight: 600; color: var(--dark)"
+              >
+                {{ request.user.first_name|default:request.user.username }}
+              </span>
+            </a>
+            {% else %}
+            <a
+              href="{% url 'inscription:login' %}"
+              class="profile-btn d-flex align-items-center gap-1 text-decoration-none"
+              style="
+                font-size: 0.8rem;
+                font-weight: 600;
+                color: var(--dark);
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                padding: 0.3rem 0.75rem;
+                transition: all var(--transition);
+              "
+              onmouseover="
+                this.style.borderColor = 'var(--red)';
+                this.style.color = 'var(--red)';
+              "
+              onmouseout="
+                this.style.borderColor = 'var(--border)';
+                this.style.color = 'var(--dark)';
+              "
+            >
+              <i class="bi bi-person-circle fs-4"></i>
+              <span class="d-none d-md-inline">Connexion</span>
+            </a>
+            {% endif %}
+            <!-- Mobile hamburger -->
+            <button
+              class="btn btn-sm d-lg-none"
+              style="border: 1px solid #ddd"
+              data-bs-toggle="offcanvas"
+              data-bs-target="#mobileSidebar"
+              aria-controls="mobileSidebar"
+            >
+              <i class="bi bi-list fs-5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ═══ PRIMARY NAV (desktop) ═════════════════════════════════════════════ -->
+    <nav class="primary-nav d-none d-lg-block">
+      <div class="container">
+        <div class="d-flex align-items-center">
+          <ul class="nav me-auto">
+            <li class="nav-item">
+              <a
+                class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}"
+                href="{% url 'actualites:accueil' %}"
+                >Accueil</a
+              >
+            </li>
+            {% for cat in categories_navigation %}
+            <li class="nav-item">
+              <a
+                class="nav-link {% if request.resolver_match.kwargs.identifiant == cat.identifiant %}active{% endif %}"
+                href="{{ cat.obtenir_url_absolue }}"
+                >{{ cat.nom }}</a
+              >
+            </li>
+            {% endfor %}
+            <li class="nav-item">
+              <a
+                class="nav-link {% if request.resolver_match.url_name == '/noyau/' %}active{% endif %}"
+                href="{% url 'noyau:home' %}"
+                >Radio</a
+              >
+            </li>
+          </ul>
+          <button class="search-btn d-lg-none" data-search-open>
+            <i class="bi bi-search"></i>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ═══ MOBILE SIDEBAR ════════════════════════════════════════════════════ -->
+    <div
+      class="offcanvas offcanvas-start offcanvas-sidebar"
+      tabindex="-1"
+      id="mobileSidebar"
+    >
+      <div class="offcanvas-header">
+        <span class="offcanvas-title">Radyo<span>MabyalFM</span></span>
+        <button
+          type="button"
+          class="btn-close btn-close-white"
+          data-bs-dismiss="offcanvas"
+        ></button>
+      </div>
+      <div class="offcanvas-body p-0">
+        <!-- Search -->
+        <form
+          class="px-4 pt-3 pb-2"
+              action="{% url 'actualites:recherche' %}"
+          method="get"
+        >
+          <div class="input-group input-group-sm">
+                <input
+                  type="text"
+                  name="recherche"
+              class="form-control bg-dark border-secondary text-white"
+              placeholder="Rechercher…"
+              style="outline: none; box-shadow: none"
+            />
+            <button class="btn btn-danger" type="submit">
+              <i class="bi bi-search"></i>
+            </button>
+          </div>
+        </form>
+        <nav class="sidebar-nav mt-1">
+          <ul class="nav flex-column">
+            <li>
+              <a class="nav-link" href="{% url 'actualites:accueil' %}">
+                <i class="bi bi-house-fill me-2 text-danger"></i>Accueil</a
+              >
+            </li>
+            {% for cat in categories_navigation %}
+            <li>
+              <a class="nav-link" href="{{ cat.obtenir_url_absolue }}">
+                <span
+                  class="sidebar-category-dot"
+                  style="background:{{ cat.couleur }}"
+                ></span>
+                {{ cat.nom }}
+              </a>
+            </li>
+            {% endfor %}
+            <li>
+              <a class="nav-link" href="{% url 'noyau:home' %}">
+                <i class="bi bi-broadcast me-2 text-danger"></i> Radio
+              </a>
+            </li>
+          </ul>
+        </nav>
+        <!-- Social links -->
+        <div
+          class="px-4 py-3 mt-2 border-top"
+          style="border-color: rgba(255, 255, 255, 0.1) !important"
+        >
+          <div class="d-flex gap-2 flex-wrap">
+            {% if parametres_station.url_facebook %}
+            <a
+              href="{{ parametres_station.url_facebook }}"
+              target="_blank"
+              class="social-btn"
+            >
+              <i class="bi bi-facebook"></i
+            ></a>
+            {% endif %} {% if parametres_station.url_twitter %}
+            <a
+              href="{{ parametres_station.url_twitter }}"
+              target="_blank"
+              class="social-btn"
+            >
+              <i class="bi bi-twitter-x"></i
+            ></a>
+            {% endif %} {% if parametres_station.url_instagram %}
+            <a
+              href="{{ parametres_station.url_instagram }}"
+              target="_blank"
+              class="social-btn"
+            >
+              <i class="bi bi-instagram"></i
+            ></a>
+            {% endif %} {% if parametres_station.url_youtube %}
+            <a
+              href="{{ parametres_station.url_youtube }}"
+              target="_blank"
+              class="social-btn"
+            >
+              <i class="bi bi-youtube"></i
+            ></a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ MAIN CONTENT ══════════════════════════════════════════════════════ -->
+    <main>
+      {% if messages %}
+      <div class="messages-container">
+        {% for message in messages %}
+        <div class="alert {{ message.tags }} alert-dismissible" role="alert">
+          <i
+            class="fas {% if 'success' in message.tags %}fa-check-circle {% elif 'danger' in message.tags or 'error' in message.tags %}fa-exclamation-circle {% elif 'warning' in message.tags %}fa-exclamation-triangle {% else %}fa-info-circle {% endif %}"
+          ></i>
+          <span class="alert-message">{{ message }}</span>
+          <button type="button" class="btn-close" aria-label="Fermer">
+            <i class="fas fa-times"></i>
+          </button>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %} {% block content %}{% endblock %}
+    </main>
+
+    <!-- ═══ NEWSLETTER BANNER ═════════════════════════════════════════════════ -->
+    {% block newsletter %}
+    <section class="newsletter-banner">
+      <div class="container text-center">
+        <div class="row justify-content-center">
+          <div class="col-lg-6">
+            <h2>Restez informé en temps réel</h2>
+            <p>
+              Recevez les dernières actualités directement dans votre boîte
+              mail.
+            </p>
+            <form
+              class="newsletter-form d-flex"
+              action="{% url 'actualites:inscrire_infolettre' %}"
+              method="post"
+            >
+              {% csrf_token %}
+              <input
+                type="email"
+                name="courriel"
+                class="newsletter-input"
+                placeholder="votre@email.com"
+                required
+              />
+              <button type="submit" class="newsletter-btn">
+                S'abonner <i class="bi bi-arrow-right ms-1"></i>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+    {% endblock %}
+
+    <!-- ═══ FOOTER ════════════════════════════════════════════════════════════ -->
+    <footer class="site-footer">
+      <div class="container">
+        <div class="row g-4">
+          <div class="col-lg-4">
+            <div class="footer-logo mb-2">Radyo<span>MabyalFM</span></div>
+            <p style="font-size: 0.85rem; max-width: 280px">
+              {{ parametres_station.slogan }}
+            </p>
+            <div class="d-flex gap-2 mt-3">
+              {% if parametres_station.url_facebook %}
+              <a
+                href="{{ parametres_station.url_facebook }}"
+                target="_blank"
+                class="social-btn"
+                ><i class="bi bi-facebook"></i
+              ></a>
+              {% endif %} {% if parametres_station.url_twitter %}
+              <a
+                href="{{ parametres_station.url_twitter }}"
+                target="_blank"
+                class="social-btn"
+                ><i class="bi bi-twitter-x"></i
+              ></a>
+              {% endif %} {% if parametres_station.url_instagram %}
+              <a
+                href="{{ parametres_station.url_instagram }}"
+                target="_blank"
+                class="social-btn"
+                ><i class="bi bi-instagram"></i
+              ></a>
+              {% endif %} {% if parametres_station.url_youtube %}
+              <a
+                href="{{ parametres_station.url_youtube }}"
+                target="_blank"
+                class="social-btn"
+                ><i class="bi bi-youtube"></i
+              ></a>
+              {% endif %}
+            </div>
+          </div>
+          <div class="col-6 col-lg-2">
+            <h5>Rubriques</h5>
+            <ul class="list-unstyled" style="line-height: 2.2">
+              {% for cat in categories_navigation|slice:":6" %}
+              <li><a href="{{ cat.obtenir_url_absolue }}">{{ cat.nom }}</a></li>
+              {% endfor %}
+            </ul>
+          </div>
+          <div class="col-6 col-lg-2">
+            <h5>Le média</h5>
+            <ul class="list-unstyled" style="line-height: 2.2">
+              <li><a href="{% url 'noyau:about' %}">À propos</a></li>
+              <li><a href="{% url 'noyau:featured_animateurs' %}">Équipe</a></li>
+              <li><a href="{% url 'contact:contacter' %}">Contact</a></li>
+              <li><a href="{% url 'noyau:privacy' %}">Confidentialité</a></li>
+              <li><a href="{% url 'admin:index' %}">Administration</a></li>
+            </ul>
+            <div class="mt-4">
+              <a
+                href="{% url 'noyau:faire_don' %}"
+                class="btn btn-outline-light btn-sm"
+              >
+                <i class="bi bi-heart-fill"></i> Faire un Don
+              </a>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <h5>Newsletter</h5>
+            <p style="font-size: 0.82rem">
+              L'essentiel de l'actualité chaque matin.
+            </p>
+            <form
+              class="newsletter-form d-flex mt-2"
+              action="{% url 'actualites:inscrire_infolettre' %}"
+              method="post"
+            >
+              {% csrf_token %}
+              <input
+                type="email"
+                name="courriel"
+                class="newsletter-input"
+                placeholder="Courriel"
+                required
+                style="border-radius: var(--radius) 0 0 var(--radius)"
+              />
+              <button type="submit" class="newsletter-btn">OK</button>
+            </form>
+          </div>
+        </div>
+        <hr class="footer-divider" />
+        <div
+          class="d-flex flex-wrap justify-content-between align-items-center"
+          style="font-size: 0.78rem"
+        >
+          <span>{{ parametres_station.texte_pied_page }}</span>
+        <span>
+          Propulsé par
+          <strong style="color: rgba(255,255,255,0.8);">
+            <a href="https://facebook.com/BAOULYNELSON2218" target="_blank" rel="noopener" style="color:inherit;text-decoration:none;">
+              Baouly NELSON
+            </a>
+          </strong>
+        </span>
+        </div>
+      </div>
+    </footer>
+
+    <!-- ═══ SEARCH OVERLAY ════════════════════════════════════════════════════ -->
+    <div class="search-overlay" id="search-overlay">
+      <button class="search-overlay__close" id="search-overlay-close">
+        &times;
+      </button>
+      <div class="search-overlay__inner">
+        <p
+          class="text-white-50 mb-3"
+          style="
+            font-size: 0.8rem;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+          "
+        >
+          Recherche globale
+        </p>
+        <form action="{% url 'actualites:recherche' %}" method="get">
+          <input
+            type="text"
+            name="recherche"
+            id="search-overlay-input"
+            class="search-overlay__input"
+            placeholder="Tapez votre recherche…"
+            value="{{ request.GET.recherche|default:'' }}"
+            autocomplete="off"
+          />
+          <p class="mt-3 text-white-50" style="font-size: 0.78rem">
+            Appuyez sur <kbd>Entrée</kbd> pour rechercher •
+            <kbd>Échap</kbd> pour fermer
+          </p>
+        </form>
+      </div>
+    </div>
+
+    <!-- ═══ LIGHTBOX ══════════════════════════════════════════════════════════ -->
+    <div class="lightbox-overlay" id="lightbox">
+      <button class="lightbox-close" id="lightbox-close">&times;</button>
+      <img class="lightbox-img" id="lightbox-img" src="" alt="" />
+    </div>
+
+    <!-- Back to top -->
+    <button id="back-to-top" title="Retour en haut">
+      <i class="bi bi-arrow-up"></i>
+    </button>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Radyo Mabyal FM  JS -->
+    <script src="{% static 'js/main.js' %}"></script>
+
+    <script>
+      /* ── Alertes avec barre de progression ── */
+      document.addEventListener("DOMContentLoaded", function () {
+        const alerts = document.querySelectorAll(".alert");
+        const duration = 5000;
+        alerts.forEach(function (alert) {
+          const progressBar = document.createElement("div");
+          progressBar.className = "alert-progress";
+          progressBar.style.cssText = `
+                position:absolute;bottom:0;left:0;height:3px;width:100%;
+                background:rgba(255,255,255,0.4);transform-origin:left;
+                animation:progress ${duration}ms linear;`;
+          alert.appendChild(progressBar);
+          const timer = setTimeout(() => closeAlert(alert), duration);
+          alert.addEventListener("mouseenter", () => {
+            progressBar.style.animationPlayState = "paused";
+            clearTimeout(timer);
+          });
+          alert.addEventListener("mouseleave", () => {
+            progressBar.style.animationPlayState = "running";
+            setTimeout(() => closeAlert(alert), 2000);
+          });
+          const closeBtn = alert.querySelector(".btn-close");
+          if (closeBtn)
+            closeBtn.onclick = () => {
+              clearTimeout(timer);
+              closeAlert(alert);
+            };
+        });
+        function closeAlert(a) {
+          a.classList.add("fade-out");
+          setTimeout(() => a.remove(), 500);
+        }
+      });
+
+      /* ── Aperçu d’images uploadées ── */
+      document.addEventListener("DOMContentLoaded", function () {
+        const imageInputs = document.querySelectorAll('input[type="file"]');
+
+        imageInputs.forEach(function (input) {
+          const accept = (input.getAttribute("accept") || "").toLowerCase();
+          const isImageInput = accept.includes("image") || accept.includes(".jpg") || accept.includes(".png") || accept.includes(".jpeg") || accept.includes(".webp");
+
+          if (!isImageInput) return;
+
+          if (input.parentNode && input.parentNode.querySelector(".image-upload-preview")) {
+            return;
+          }
+
+          const preview = document.createElement("div");
+          preview.className = "image-upload-preview";
+          preview.style.display = "none";
+          preview.style.marginTop = "0.75rem";
+          preview.style.border = "1px solid rgba(0,0,0,0.08)";
+          preview.style.borderRadius = "12px";
+          preview.style.background = "#fafafa";
+          preview.style.padding = "0.5rem";
+          preview.style.maxWidth = "220px";
+          preview.style.boxShadow = "0 3px 10px rgba(0,0,0,0.04)";
+
+          const img = document.createElement("img");
+          img.alt = "Aperçu de l’image";
+          img.style.width = "100%";
+          img.style.height = "160px";
+          img.style.objectFit = "cover";
+          img.style.borderRadius = "10px";
+          img.style.display = "block";
+          preview.appendChild(img);
+
+          input.parentNode.insertBefore(preview, input.nextSibling);
+
+          input.addEventListener("change", function () {
+            const file = this.files && this.files[0];
+            if (!file || !file.type.startsWith("image/")) {
+              preview.style.display = "none";
+              img.removeAttribute("src");
+              return;
+            }
+
+            const objectUrl = URL.createObjectURL(file);
+            img.src = objectUrl;
+            preview.style.display = "block";
+
+            if (input.dataset.previewUrl) {
+              URL.revokeObjectURL(input.dataset.previewUrl);
+            }
+            input.dataset.previewUrl = objectUrl;
+          });
+        });
+      });
+    </script>
+
+    <style>
+      @keyframes progress {
+        from {
+          transform: scaleX(1);
+        }
+        to {
+          transform: scaleX(0);
+        }
+      }
+      .alert {
+        position: relative;
+        overflow: hidden;
+      }
+      .messages-container {
+        position: fixed;
+        top: 1rem;
+        right: 1rem;
+        z-index: 9999;
+        width: 380px;
+        max-width: calc(100vw - 2rem);
+      }
+      .fade-out {
+        opacity: 0;
+        transition: opacity 0.5s ease;
+      }
+      .messages-container .alert {
+        border-radius: 8px;
+        font-size: 0.85rem;
+        padding: 0.75rem 1rem;
+        border: none;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      }
+      .image-upload-preview {
+        display: none;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        background: #fafafa;
+        border-radius: 12px;
+        padding: 0.5rem;
+        margin-top: 0.75rem;
+        max-width: 220px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+      }
+      .image-upload-preview img {
+        width: 100%;
+        height: 160px;
+        object-fit: cover;
+        border-radius: 10px;
+        display: block;
+      }
+    </style>
+    {% block extra_js %}{% endblock %}
+    <!-- base.html, juste avant </body> -->
+
+{% if not request.user.is_authenticated %}
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
+<div id="g_id_onload"
+     data-client_id="{{ GOOGLE_CLIENT_ID }}"
+     data-callback="handleGoogleOneTap"
+     data-auto_prompt="true">
+</div>
+
+<script>
+function handleGoogleOneTap(response) {
+    console.log("✅ Callback Google appelé"); // ← debug
+    fetch("/inscription/google-onetap/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": "{{ csrf_token }}",
+        },
+        body: JSON.stringify({ credential: response.credential }),
+    })
+    .then(res => res.json())
+    .then(data => {
+        console.log("✅ Réponse serveur:", data); // ← debug
+        if (data.success) {
+            window.location.href = data.redirect;
+        }
+    })
+    .catch(err => console.error("❌ Erreur:", err));
+}
+</script>
+{% endif %}
+  </body>
+</html>

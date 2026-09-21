@@ -15,7 +15,7 @@ Le système interroge automatiquement votre serveur Icecast et affiche :
 
 ### 📍 Où voir les stats ?
 
-1. **Page Live publique** (`/live/`)
+1. **Page Live publique** (`/direct/`)
    - Widget avec nombre d'auditeurs
    - Titre en cours de lecture
    - Statut en temps réel
@@ -83,13 +83,13 @@ Vous devriez voir du JSON comme :
 
 ### Backend (Django)
 
-**Service : `live/icecast_service.py`**
+**Service : `direct/icecast_service.py`**
 - Classe `IcecastService` qui interroge Icecast
 - Cache des stats pendant 10 secondes
 - Parsing des données JSON
 - Gestion des erreurs
 
-**API : `GET /live/api/icecast-stats/`**
+**API : `GET /direct/api/icecast-stats/`**
 ```json
 {
   "success": true,
@@ -119,7 +119,7 @@ Vous devriez voir du JSON comme :
 **Usage:**
 ```javascript
 const widget = new IcecastStatsWidget({
-    apiUrl: '/live/api/icecast-stats/',
+    apiUrl: '/direct/api/icecast-stats/',
     refreshInterval: 10000,
     onUpdate: function(stats) {
         console.log('Stats:', stats);
@@ -163,7 +163,7 @@ setInterval(async function() { ... }, 10000); // 10 secondes
 
 ### Ajouter d'autres métriques
 
-Modifier `live/icecast_service.py` :
+Modifier `direct/icecast_service.py` :
 
 ```python
 def _parse_json_stats(self, data: Dict) -> Dict:
@@ -227,7 +227,7 @@ Si vous voulez le protéger :
 </mount>
 ```
 
-Puis dans `live/icecast_service.py`, ajouter l'authentification :
+Puis dans `direct/icecast_service.py`, ajouter l'authentification :
 
 ```python
 response = requests.get(
@@ -269,7 +269,7 @@ curl http://votre-serveur:8000/status-json.xsl
 
 # Vérifier les logs Django
 python manage.py shell
->>> from live.icecast_service import icecast_service
+>>> from applications.direct.icecast_service import icecast_service
 >>> stats = icecast_service.fetch_stats()
 >>> print(stats)
 ```
@@ -298,7 +298,7 @@ window.icecastWidget.fetchStats(); // Test manuel
 
 **Vérifier l'API :**
 ```bash
-curl http://localhost:8000/live/api/icecast-stats/
+curl http://localhost:8000/direct/api/icecast-stats/
 ```
 
 ### CORS errors
@@ -318,14 +318,14 @@ Si Icecast est sur un domaine différent, ajouter dans `icecast.xml` :
 Sauvegarder les stats dans la DB :
 
 ```python
-# live/models.py
+# direct/models.py
 class ListenerHistory(models.Model):
     timestamp = models.DateTimeField(auto_now_add=True)
     listeners = models.IntegerField()
     
 # Cron job ou Celery task
-from live.models import ListenerHistory
-from live.icecast_service import icecast_service
+from applications.direct.models import ListenerHistory
+from applications.direct.icecast_service import icecast_service
 
 def save_listener_stats():
     stats = icecast_service.fetch_stats()
@@ -367,7 +367,7 @@ Remplacer le polling JavaScript par WebSocket :
 
 Actuellement : cache pendant 10 secondes
 
-Ajuster dans `live/icecast_service.py` :
+Ajuster dans `direct/icecast_service.py` :
 
 ```python
 CACHE_TIMEOUT = 30  # 30 secondes au lieu de 10
@@ -381,7 +381,7 @@ Mettre `static/js/icecast-stats.js` sur un CDN pour améliorer la vitesse.
 
 - [ ] Serveur Icecast configuré et accessible
 - [ ] URL Icecast dans Django configurée
-- [ ] Test de l'endpoint `/live/api/icecast-stats/`
+- [ ] Test de l'endpoint `/direct/api/icecast-stats/`
 - [ ] Métadonnées configurées (Now Playing)
 - [ ] Cache activé (Redis ou Memcached recommandé)
 - [ ] HTTPS configuré (Icecast + Django)

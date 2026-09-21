@@ -31,20 +31,20 @@ INSTALLED_APPS = [
     "django.contrib.humanize",
     "django.contrib.sitemaps",
     "django.contrib.sites",
-    'allauth',
-    'allauth.account',
-    'allauth.socialaccount',
-    'allauth.socialaccount.providers.google',
+    "allauth",
+    "allauth.account",
+    "allauth.socialaccount",
+    "allauth.socialaccount.providers.google",
     # Third party apps
     "django_cleanup.apps.CleanupConfig",
     # Local apps
-    "core.apps.CoreConfig",
-    "live.apps.LiveConfig",
-    "shows.apps.ShowsConfig",
-    "podcasts.apps.PodcastsConfig",
-    "contact.apps.ContactConfig",
-    "registration.apps.RegistrationConfig",
-    "news.apps.NewsConfig",  # ← ajouter
+    "applications.noyau.apps.NoyauConfig",
+    "applications.direct.apps.DirectConfig",
+    "applications.emissions.apps.EmissionsConfig",
+    "applications.podcasts.apps.PodcastsConfig",
+    "applications.contact.apps.ContactConfig",
+    "applications.inscription.apps.InscriptionConfig",
+    "applications.actualites.apps.ActualitesConfig",
     "ckeditor",  # ← ajouter
     "ckeditor_uploader",  # ← ajouter
 ]
@@ -57,8 +57,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
-    'allauth.account.middleware.AccountMiddleware',  # ← ajoute à la fin
-
+    "allauth.account.middleware.AccountMiddleware",  # ← ajoute à la fin
 ]
 
 ROOT_URLCONF = "radyomabyal.urls"
@@ -74,9 +73,8 @@ TEMPLATES = [
                 "django.template.context_processors.request",
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
-                "core.context_processors.station_settings",
-                'registration.context_processors.google_client_id',  # ← ajoute ça
-
+                "applications.noyau.context_processors.parametres_station",
+                "applications.inscription.context_processors.google_client_id",
             ],
         },
     },
@@ -124,8 +122,8 @@ AUTH_PASSWORD_VALIDATORS = [
 ]
 
 AUTHENTICATION_BACKENDS = [
-    'django.contrib.auth.backends.ModelBackend',
-    'allauth.account.auth_backends.AuthenticationBackend',
+    "django.contrib.auth.backends.ModelBackend",
+    "allauth.account.auth_backends.AuthenticationBackend",
 ]
 
 SOCIALACCOUNT_PROVIDERS = {
@@ -146,8 +144,8 @@ SOCIALACCOUNT_PROVIDERS = {
 }
 
 # ── Allauth moderne (nouvelle syntaxe) ──────────────────────────────────────
-ACCOUNT_LOGIN_METHODS = {'username', 'email'}
-ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*']
+ACCOUNT_LOGIN_METHODS = {"username", "email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
 
 # ── Google OAuth ─────────────────────────────────────────────────────────────
 SOCIALACCOUNT_LOGIN_ON_GET = True
@@ -156,7 +154,7 @@ SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
 SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 
 # ── Adapter custom pour générer le username automatiquement ──────────────────
-SOCIALACCOUNT_ADAPTER = 'registration.adapter.CustomSocialAccountAdapter'
+SOCIALACCOUNT_ADAPTER = "registration.adapter.CustomSocialAccountAdapter"
 # Allauth ne gère pas les superusers
 ACCOUNT_ALLOW_REGISTRATION = True
 HEADLESS_ONLY = False
@@ -172,9 +170,9 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
 
-LOGIN_URL = "registration:login"  # redirige vers la page auth si @login_required
-LOGIN_REDIRECT_URL = "core:home"  # après connexion réussie (si pas de ?next=)
-LOGOUT_REDIRECT_URL = "core:home"  # après déconnexion
+LOGIN_URL = "inscription:login"  # redirige vers la page auth si @login_required
+LOGIN_REDIRECT_URL = "noyau:home"  # après connexion réussie (si pas de ?next=)
+LOGOUT_REDIRECT_URL = "noyau:home"  # après déconnexion
 
 SILENCED_SYSTEM_CHECKS = ["ckeditor.W001"]
 # Media files
@@ -211,7 +209,7 @@ ICECAST_STREAM_URL = config(
 GOOGLE_CLIENT_ID = config("GOOGLE_CLIENT_ID")
 GOOGLE_CLIENT_SECRET = config("GOOGLE_CLIENT_SECRET")
 GOOGLE_REDIRECT_URI = config("GOOGLE_REDIRECT_URI")
-PREPEND_WWW = True
+# PREPEND_WWW = True
 # File Upload Settings
 FILE_UPLOAD_MAX_MEMORY_SIZE = 52428800  # 50MB
 DATA_UPLOAD_MAX_MEMORY_SIZE = 52428800  # 50MB
@@ -224,6 +222,17 @@ if not DEBUG:
     SECURE_BROWSER_XSS_FILTER = True
     SECURE_CONTENT_TYPE_NOSNIFF = True
     X_FRAME_OPTIONS = "DENY"
+else:
+    # Local development: allow the browser to open the site via the admin link
+    # without being blocked by stricter frame security headers.
+    X_FRAME_OPTIONS = "SAMEORIGIN"
+
+CSRF_TRUSTED_ORIGINS = [
+    "http://localhost:8000",
+    "http://127.0.0.1:8000",
+    "https://www.radyomabyalfm.com",
+    "https://radyomabyalfm.com",
+]
 
 # MonCash
 MONCASH_CLIENT_ID = config("MONCASH_CLIENT_ID")
@@ -246,10 +255,6 @@ SESSION_EXPIRE_AT_BROWSER_CLOSE = False
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
 # SESSION_COOKIE_SECURE = True  # <-- décommenter en HTTPS/production
-CSRF_TRUSTED_ORIGINS = [
-    'https://www.radyomabyalfm.com',
-    'https://radyomabyalfm.com',
-]
 # ---------------------------------------------------------------------------
 # Hasher de mots de passe — Django utilise Argon2 en priorité si disponible,
 # sinon PBKDF2 (défaut). Pour activer Argon2 :

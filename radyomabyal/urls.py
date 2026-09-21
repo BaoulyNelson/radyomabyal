@@ -14,6 +14,7 @@ Including another URLconf
     1. Import the include() function: from django.urls import include, path
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
+
 from django.contrib import admin
 from django.urls import path, include
 from django.conf import settings
@@ -21,32 +22,38 @@ from django.conf.urls.static import static  # ← nécessaire pour les fichiers 
 from django.contrib.sitemaps.views import sitemap
 from django.contrib.sitemaps import Sitemap
 from django.views.generic import TemplateView  # ← nécessaire pour robots.txt
-from core.sitemaps import sitemaps  # ← importer les sitemaps définis dans core/sitemaps.py
-
-
+from applications.noyau.sitemaps import sitemaps as plan_du_site
 
 urlpatterns = [
-    path('mfm/', admin.site.urls),
-    path('', include('core.urls')),          # ← page d'accueil radio
-    path('live/', include('live.urls')),
-    path('shows/', include('shows.urls')),
-    path('podcasts/', include('podcasts.urls')),
-    path('contact/', include('contact.urls')),
-    path('registration/', include('registration.urls')),
-    path('accounts/', include('allauth.urls')),  # ← Google OAuth
-    path('ckeditor/', include('ckeditor_uploader.urls')),
-    path('actualites/', include('news.urls')),   # ← préfixe clair
-    
+    path("mfm/", admin.site.urls),
+    path("", include("applications.noyau.urls")),
+    path("direct/", include("applications.direct.urls")),
+    path("emissions/", include("applications.emissions.urls")),
+    path("podcasts/", include("applications.podcasts.urls")),
+    path("contact/", include("applications.contact.urls")),
+    path("inscription/", include("applications.inscription.urls")),
+    path("accounts/", include("allauth.urls")),  # ← Google OAuth
+    path("ckeditor/", include("ckeditor_uploader.urls")),
+    path("actualites/", include("applications.actualites.urls")),
     # Sitemap
-    path('sitemap.xml', sitemap, {'sitemaps': sitemaps}, name='django.contrib.sitemaps.views.sitemap'),
-    
+    path(
+        "sitemap.xml",
+        sitemap,
+        {"sitemaps": plan_du_site},
+        name="django.contrib.sitemaps.views.sitemap",
+    ),
     # Robots.txt
-    path('robots.txt', TemplateView.as_view(template_name='robots.txt', content_type='text/plain')),
+    path(
+        "robots.txt",
+        TemplateView.as_view(template_name="robots.txt", content_type="text/plain"),
+    ),
     # ✅ Google Search Console — vérification propriété
-    path('googlef954842a7ede02af.html', TemplateView.as_view(
-        template_name='googlef954842a7ede02af.html',
-        content_type='text/html'
-    )),
+    path(
+        "googlef954842a7ede02af.html",
+        TemplateView.as_view(
+            template_name="googlef954842a7ede02af.html", content_type="text/html"
+        ),
+    ),
 ]
 # Serve media files in development
 if settings.DEBUG:
@@ -56,6 +63,4 @@ if settings.DEBUG:
 # Customize admin site
 admin.site.site_header = "RadyoMabyalFM 99.5 Administration"
 admin.site.site_title = "RadyoMabyalFM Admin"
-admin.site.index_title = 'Bienvenue sur le panneau d\'administration'
-
-
+admin.site.index_title = "Bienvenue sur le panneau d'administration"

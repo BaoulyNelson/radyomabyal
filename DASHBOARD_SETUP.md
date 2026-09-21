@@ -1,15 +1,15 @@
-# 🎛️ Configuration du Dashboard Client
+# 🎛️ Configuration du tableau de bord client
 
 Guide complet pour activer le dashboard personnalisé et protéger l'interface Django admin.
 
 ## 📋 Vue d'ensemble
 
-Le dashboard personnalisé offre :
+Le tableau de bord personnalisé offre :
 - ✅ Interface moderne et intuitive pour le client
-- ✅ Protection de l'interface Django admin (accessible uniquement aux superusers)
+- ✅ Protection de l'interface d'administration Django (accessible uniquement aux superutilisateurs)
 - ✅ Gestion complète de la station (configuration, émissions, épisodes, messages)
-- ✅ Système de permissions (station manager)
-- ✅ Logs d'activité
+- ✅ Système d'autorisations (responsable de station)
+- ✅ Journal d'activité
 - ✅ Aucune mention de "Django" côté client
 
 ## 🔧 Étape 1 : Modifications de `settings.py`
@@ -34,11 +34,11 @@ INSTALLED_APPS = [
     'django_cleanup.apps.CleanupConfig',
     
     # Local apps
-    'core.apps.CoreConfig',
-    'live.apps.LiveConfig',
-    'shows.apps.ShowsConfig',
-    'podcasts.apps.PodcastsConfig',
-    'contact.apps.ContactConfig',
+    'applications.noyau.apps.NoyauConfig',
+    'applications.direct.apps.DirectConfig',
+    'applications.emissions.apps.EmissionsConfig',
+    'applications.podcasts.apps.PodcastsConfig',
+    'applications.contact.apps.ContactConfig',
     'dashboard.apps.DashboardConfig',  # ← AJOUTER CETTE LIGNE
 ]
 
@@ -73,9 +73,9 @@ Ouvrir `radyomabyal/urls.py` et ajouter :
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('dashboard/', include('dashboard.urls')),  # ← AJOUTER CETTE LIGNE
-    path('', include('core.urls')),
-    path('live/', include('live.urls')),
-    path('shows/', include('shows.urls')),
+    path('', include('noyau.urls')),
+    path('direct/', include('direct.urls')),
+    path('emissions/', include('emissions.urls')),
     path('podcasts/', include('podcasts.urls')),
     path('contact/', include('contact.urls')),
     
@@ -170,7 +170,7 @@ Les templates suivants doivent être créés dans `dashboard/templates/dashboard
 ✅ `base_dashboard.html` - Template de base
 ✅ `login.html` - Page de connexion
 ✅ `index.html` - Page d'accueil dashboard
-✅ `shows/list.html` - Liste des émissions
+✅ `emissions/list.html` - Liste des émissions
 
 ### Templates à créer (formulaires génériques) :
 
@@ -202,8 +202,8 @@ Créer un template générique pour tous les formulaires :
 ```
 
 Ensuite créer des symlinks ou copier ce template pour :
-- `shows/form.html`
-- `shows/delete_confirm.html`
+- `emissions/form.html`
+- `emissions/delete_confirm.html`
 - `schedule/list.html`
 - `schedule/form.html`
 - `schedule/delete_confirm.html`
@@ -380,9 +380,9 @@ chmod -R 755 media/
 
 | Interface | URL | Accès | Usage |
 |-----------|-----|-------|-------|
-| **Dashboard Client** | `/dashboard/` | Utilisateurs avec profil | Gestion quotidienne de la station |
-| **Django Admin** | `/admin/` | Superuser uniquement | Maintenance technique |
-| **Site Public** | `/` | Tout le monde | Visiteurs du site radio |
+| **Tableau de bord client** | `/dashboard/` | Utilisateurs avec profil | Gestion quotidienne de la station |
+| **Administration Django** | `/admin/` | Superutilisateur uniquement | Maintenance technique |
+| **Site public** | `/` | Tout le monde | Visiteurs du site radio |
 
 ## 🎯 Workflow recommandé
 

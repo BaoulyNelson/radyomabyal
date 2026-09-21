@@ -23,11 +23,11 @@ INSTALLED_APPS = [
     'django_cleanup.apps.CleanupConfig',
     
     # Local apps
-    'core.apps.CoreConfig',
-    'live.apps.LiveConfig',
-    'shows.apps.ShowsConfig',
-    'podcasts.apps.PodcastsConfig',
-    'contact.apps.ContactConfig',
+    'applications.noyau.apps.NoyauConfig',
+    'applications.direct.apps.DirectConfig',
+    'applications.emissions.apps.EmissionsConfig',
+    'applications.podcasts.apps.PodcastsConfig',
+    'applications.contact.apps.ContactConfig',
     'dashboard.apps.DashboardConfig',  # ← AJOUTER CETTE LIGNE
 ]
 ```
@@ -72,9 +72,9 @@ LOGOUT_REDIRECT_URL = 'dashboard:login'
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('dashboard/', include('dashboard.urls')),  # ← AJOUTER CETTE LIGNE
-    path('', include('core.urls')),
-    path('live/', include('live.urls')),
-    path('shows/', include('shows.urls')),
+    path('', include('noyau.urls')),
+    path('direct/', include('direct.urls')),
+    path('emissions/', include('emissions.urls')),
     path('podcasts/', include('podcasts.urls')),
     path('contact/', include('contact.urls')),
     

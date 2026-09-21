@@ -165,17 +165,17 @@ radyomabyal/
 │   ├── settings.py       # Paramètres
 │   ├── urls.py          # URLs principales
 │   └── wsgi.py          # WSGI
-├── core/                 # App principale
-├── live/                 # Streaming en direct
-├── shows/                # Gestion des émissions
+├── noyau/                 # App principale
+├── direct/                 # Streaming en direct
+├── emissions/                # Gestion des émissions
 ├── podcasts/            # Podcasts et replays
 ├── contact/             # Formulaire de contact
 ├── templates/           # Templates HTML
 │   ├── base.html
 │   ├── components/      # Composants réutilisables
-│   ├── core/
-│   ├── live/
-│   ├── shows/
+│   ├── noyau/
+│   ├── direct/
+│   ├── emissions/
 │   ├── podcasts/
 │   └── contact/
 ├── static/              # Fichiers statiques

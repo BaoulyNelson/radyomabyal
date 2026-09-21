@@ -6,22 +6,22 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
 
-    <title>{% block title %}{% if station_settings %}{{ station_settings.name }} - {{ station_settings.frequency }}{% endif %}{% endblock %}</title>
+    <title>{% block title %}{% if parametres_station %}{{ parametres_station.nom }} - {{ parametres_station.frequence }}{% endif %}{% endblock %}</title>
 
     <!-- ── SEO de base ─────────────────────────────────────────────────────── -->
     {% block meta %}
-    <meta name="description" content="{% if station_settings %}{{ station_settings.meta_description|default:'RadyoMabyalFM 99.5 FM - Votre station radio en Haïti' }}{% endif %}" />
-    <meta name="keywords"    content="{% if station_settings %}{{ station_settings.meta_keywords|default:'radio, haiti, 99.5 FM, musique, actualité' }}{% endif %}" />
+    <meta name="description" content="{% if parametres_station %}{{ parametres_station.description_meta|default:'RadyoMabyalFM 99.5 FM - Votre station radio en Haïti' }}{% endif %}" />
+    <meta name="keywords"    content="{% if parametres_station %}{{ parametres_station.mots_cles_meta|default:'radio, haiti, 99.5 FM, musique, actualité' }}{% endif %}" />
     {% endblock %}
 
     <!-- ── Open Graph ─────────────────────────────────────────────────────── -->
     {% block og_meta %}
-    <meta property="og:site_name"   content="{% if station_settings %}{{ station_settings.name }}{% endif %}" />
+    <meta property="og:site_name"   content="{% if parametres_station %}{{ parametres_station.nom }}{% endif %}" />
     <meta property="og:type"        content="{% block og_type %}website{% endblock %}" />
-    <meta property="og:title"       content="{% block og_title %}{% if station_settings %}{{ station_settings.name }}{% endif %}{% endblock %}" />
-    <meta property="og:description" content="{% block og_description %}{% if station_settings %}{{ station_settings.meta_description }}{% endif %}{% endblock %}" />
+    <meta property="og:title"       content="{% block og_title %}{% if parametres_station %}{{ parametres_station.nom }}{% endif %}{% endblock %}" />
+    <meta property="og:description" content="{% block og_description %}{% if parametres_station %}{{ parametres_station.description_meta }}{% endif %}{% endblock %}" />
     <meta property="og:url"         content="{{ request.build_absolute_uri }}" />
-    <meta property="og:image"       content="{% block og_image %}{% if station_settings and station_settings.logo %}{{ request.scheme }}://{{ request.get_host }}{{ station_settings.logo.url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo.png' %}{% endif %}{% endblock %}" />
+    <meta property="og:image"       content="{% block og_image %}{% if parametres_station and parametres_station.logo %}{{ request.scheme }}://{{ request.get_host }}{{ parametres_station.logo.url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo.png' %}{% endif %}{% endblock %}" />
     <meta property="og:image:width"  content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:locale"      content="fr_FR" />
@@ -29,14 +29,14 @@
 
     <!-- ── Twitter Card ───────────────────────────────────────────────────── -->
     <meta name="twitter:card"        content="summary_large_image" />
-    <meta name="twitter:title"       content="{% block twitter_title %}{% if station_settings %}{{ station_settings.name }}{% endif %}{% endblock %}" />
-    <meta name="twitter:description" content="{% block twitter_description %}{% if station_settings %}{{ station_settings.meta_description }}{% endif %}{% endblock %}" />
-    <meta name="twitter:image"       content="{% block twitter_image %}{% if station_settings and station_settings.logo %}{{ request.scheme }}://{{ request.get_host }}{{ station_settings.logo.url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo.png' %}{% endif %}{% endblock %}" />
+    <meta name="twitter:title"       content="{% block twitter_title %}{% if parametres_station %}{{ parametres_station.nom }}{% endif %}{% endblock %}" />
+    <meta name="twitter:description" content="{% block twitter_description %}{% if parametres_station %}{{ parametres_station.description_meta }}{% endif %}{% endblock %}" />
+    <meta name="twitter:image"       content="{% block twitter_image %}{% if parametres_station and parametres_station.logo %}{{ request.scheme }}://{{ request.get_host }}{{ parametres_station.logo.url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo.png' %}{% endif %}{% endblock %}" />
 
     <!-- ── Favicon ────────────────────────────────────────────────────────── -->
-    {% if station_settings and station_settings.logo %}
-    <link rel="icon"             href="{{ station_settings.logo.url }}" type="image/png" />
-    <link rel="apple-touch-icon" href="{{ station_settings.logo.url }}" />
+    {% if parametres_station and parametres_station.logo %}
+    <link rel="icon"             href="{{ parametres_station.logo.url }}" type="image/png" />
+    <link rel="apple-touch-icon" href="{{ parametres_station.logo.url }}" />
     {% else %}
     <link rel="icon"             href="{% static 'images/logo.png' %}" type="image/png" />
     <link rel="apple-touch-icon" href="{% static 'images/logo.png' %}" />
@@ -47,29 +47,29 @@
     {
       "@context": "https://schema.org",
       "@type": "Organization",
-      "name": "{% if station_settings %}{{ station_settings.name }}{% endif %}",
+      "name": "{% if parametres_station %}{{ parametres_station.nom }}{% endif %}",
       "url": "{{ request.scheme }}://{{ request.get_host }}",
       "logo": {
         "@type": "ImageObject",
-        "url": "{% if station_settings and station_settings.logo %}{{ request.scheme }}://{{ request.get_host }}{{ station_settings.logo.url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo.png' %}{% endif %}"
+        "url": "{% if parametres_station and parametres_station.logo %}{{ request.scheme }}://{{ request.get_host }}{{ parametres_station.logo.url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'images/logo.png' %}{% endif %}"
       }
     }
     </script>
 
     <!-- ── Google verification ────────────────────────────────────────────── -->
     {% block meta_extra %}
-    {% if station_settings and station_settings.google_site_verification %}
-    <meta name="google-site-verification" content="{{ station_settings.google_site_verification }}" />
+    {% if parametres_station and parametres_station.verification_google %}
+    <meta name="google-site-verification" content="{{ parametres_station.verification_google }}" />
     {% endif %}
     {% endblock %}
 
     <!-- ── Couleurs dynamiques ────────────────────────────────────────────── -->
-    {% if station_settings %}
+    {% if parametres_station %}
     <style>
       :root {
-        --primary-color:   {{ station_settings.primary_color }};
-        --secondary-color: {{ station_settings.secondary_color }};
-        --accent-color:    {{ station_settings.accent_color }};
+        --primary-color:   {{ parametres_station.couleur_primaire }};
+        --secondary-color: {{ parametres_station.couleur_secondaire }};
+        --accent-color:    {{ parametres_station.couleur_accent }};
       }
     </style>
     {% endif %}
@@ -87,7 +87,7 @@
     {% block extra_css %}{% endblock %}
 </head>
   <body>
-    {% include 'components/navbar.html' %} {% if messages %}
+    {% include 'components/barre_navigation.html' %} {% if messages %}
     <div class="messages-container">
       {% for message in messages %}
       <div class="alert {{ message.tags }} alert-dismissible" role="alert">
@@ -102,7 +102,7 @@
       {% endfor %}
     </div>
     {% endif %} {% block content %}{% endblock %} 
-    {% include 'components/footer.html' %}
+    {% include 'components/pied_page.html' %}
 
     <!-- ═══════════════════════════════════════════════════════════
          STICKY PLAYER — RadyoMabyalFM
@@ -128,15 +128,14 @@
       <!-- Infos + progression -->
       <div class="sp-info">
         <span class="sp-title" id="sp-title">
-          {% if station_settings %}{{ station_settings.name }}{%
-          else%}RadyoMabyalFM{% endif %}
+          {% if parametres_station %}{{ parametres_station.nom }}{% else%}RadyoMabyalFM{% endif %}
         </span>
         <span class="sp-subtitle" id="sp-subtitle">
-          {% if station_settings %}{{ station_settings.frequency }}{% else%}
+          {% if parametres_station %}{{ parametres_station.frequence }}{% else%}
           99.5 FM{% endif %}
         </span>
         <span class="sp-live-tag" id="sp-live-tag">
-          <span class="sp-live-dot"></span>LIVE
+          <span class="sp-live-dot"></span>EN DIRECT
         </span>
 
         <!-- Barre progression podcast -->
@@ -181,7 +180,7 @@
 
       <!-- Fréquence — UN SEUL span -->
       <span class="sp-freq">
-        {% if station_settings %}{{ station_settings.frequency }}{% else %}FM
+        {% if parametres_station %}{{ parametres_station.frequence }}{% else %}FM
         99.5{% endif %}
       </span>
 
@@ -193,12 +192,12 @@
     <!-- /sticky-player -->
 
     <!-- Données stream injectées depuis Django (context_processor) -->
-    {% if station_settings and station_settings.icecast_stream_url %}
+{% if parametres_station and parametres_station.url_flux_icecast %}
     <script>
       window.RMFM_LIVE = {
-        src: "{{ station_settings.icecast_stream_url|escapejs }}",
-        title: "{{ station_settings.name|escapejs }}",
-        subtitle: "{{ station_settings.frequency|escapejs }}",
+        src: "{{ parametres_station.url_flux_icecast|escapejs }}",
+        title: "{{ parametres_station.nom|escapejs }}",
+        subtitle: "{{ parametres_station.frequence|escapejs }}",
         type: "live",
       };
     </script>
@@ -293,7 +292,7 @@
 <script>
 function handleGoogleOneTap(response) {
     console.log("✅ Callback Google appelé"); // ← debug
-    fetch("/registration/google-onetap/", {
+    fetch("/inscription/google-onetap/", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -310,6 +309,32 @@ function handleGoogleOneTap(response) {
     })
     .catch(err => console.error("❌ Erreur:", err));
 }
+</script>
+
+
+
+
+
+
+<script>
+(function () {
+    const toggle = document.getElementById('userDropdownToggle');
+    const menu   = document.getElementById('userDropdownMenu');
+    if (!toggle || !menu) return;
+
+    toggle.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        const isOpen = menu.style.display === 'block';
+        menu.style.display = isOpen ? 'none' : 'block';
+    });
+
+    document.addEventListener('click', function (e) {
+        if (!toggle.contains(e.target) && !menu.contains(e.target)) {
+            menu.style.display = 'none';
+        }
+    });
+})();
 </script>
 {% endif %}
   </body>

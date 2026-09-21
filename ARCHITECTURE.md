@@ -9,9 +9,9 @@ Le projet suit l'architecture Django standard avec séparation des responsabilit
 ```
 radyomabyal/
 ├── radyomabyal/     # Configuration Django
-├── core/            # App principale (station, pages statiques)
-├── live/            # Streaming en direct
-├── shows/           # Gestion des émissions
+├── noyau/            # App principale (station, pages statiques)
+├── direct/            # Streaming en direct
+├── emissions/           # Gestion des émissions
 ├── podcasts/        # Podcasts et replays
 ├── contact/         # Formulaire de contact
 ├── templates/       # Templates HTML
@@ -45,7 +45,7 @@ radyomabyal/
 
 ---
 
-### 2. **live** - Diffusion en Direct
+### 2. **direct** - Diffusion en direct
 
 **Responsabilité** : Gestion du streaming en direct Icecast.
 
@@ -62,7 +62,7 @@ radyomabyal/
 - Lien vers la programmation
 
 **URLs** :
-- `/live/` : Page de streaming
+- `/direct/` : Page de streaming
 
 ---
 
@@ -85,9 +85,9 @@ radyomabyal/
 - Ordre personnalisable
 
 **URLs** :
-- `/shows/` : Liste des émissions
-- `/shows/schedule/` : Programmation
-- `/shows/<slug>/` : Détail d'une émission
+- `/emissions/` : Liste des émissions
+- `/emissions/schedule/` : Programmation
+- `/emissions/<slug>/` : Détail d'une émission
 
 ---
 
@@ -157,14 +157,14 @@ templates/
 │   ├── wave_animation.html
 │   ├── show_card.html
 │   └── episode_card.html
-├── core/
+├── noyau/
 │   ├── home.html
 │   ├── about.html
 │   ├── privacy.html
 │   └── terms.html
-├── live/
+├── direct/
 │   └── live.html
-├── shows/
+├── emissions/
 │   ├── show_list.html
 │   ├── show_detail.html
 │   └── schedule.html
@@ -253,9 +253,9 @@ Les modèles `StationSettings` et `OnAirStatus` utilisent le pattern singleton :
 ```python
 radyomabyal/urls.py (root)
 ├── admin/
-├── core.urls (/)
-├── live.urls (/live/)
-├── shows.urls (/shows/)
+├── noyau.urls (/)
+├── direct.urls (/direct/)
+├── emissions.urls (/emissions/)
 ├── podcasts.urls (/podcasts/)
 └── contact.urls (/contact/)
 ```
@@ -419,9 +419,9 @@ coverage report
 ### URLs Optimisées
 
 ```
-/shows/matin-radyo/          # Slug descriptif
+/emissions/matin-radyo/          # Slug descriptif
 /podcasts/episode-title/     # URL claire
-/shows/schedule/             # Hiérarchie logique
+/emissions/schedule/             # Hiérarchie logique
 ```
 
 ---

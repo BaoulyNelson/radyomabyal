@@ -11,7 +11,7 @@ BASE_DIR = 'dashboard/templates/dashboard'
 
 # Generic templates content
 TEMPLATES = {
-    'shows/form.html': '''{% extends 'dashboard/base_dashboard.html' %}
+    'emissions/form.html': '''{% extends 'dashboard/base_dashboard.html' %}
 {% block title %}{{ title }}{% endblock %}
 {% block page_title %}{{ title }}{% endblock %}
 {% block content %}
@@ -24,7 +24,7 @@ TEMPLATES = {
 </form></div></div></div></div>
 {% endblock %}''',
 
-    'shows/delete_confirm.html': '''{% extends 'dashboard/base_dashboard.html' %}
+    'emissions/delete_confirm.html': '''{% extends 'dashboard/base_dashboard.html' %}
 {% block title %}Supprimer{% endblock %}
 {% block page_title %}Confirmation de suppression{% endblock %}
 {% block content %}

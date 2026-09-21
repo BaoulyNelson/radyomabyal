@@ -1,0 +1,56 @@
+{% extends 'base_radio.html' %} {% load static %} {% block title %}Politique de
+confidentialité | {{ parametres_station.nom }}{% endblock %} {% block content %}
+<section class="page-header py-5 bg-light">
+  <div class="container text-center">
+    <h1 class="display-4 text-brand mb-3">Politique de confidentialité</h1>
+  </div>
+</section>
+
+<section class="py-5">
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-8 mx-auto">
+        <div class="privacy-content">
+          <p class="text-muted">Dernière mise à jour: {% now "d F Y" %}</p>
+
+          <h2 class="mt-4 mb-3">Introduction</h2>
+          <p>
+            {{ parametres_station.nom }} s'engage à protéger votre vie privée.
+            Cette politique de confidentialité explique comment nous collectons,
+            utilisons et protégeons vos informations personnelles.
+          </p>
+
+          <h2 class="mt-4 mb-3">Collecte d'informations</h2>
+          <p>
+            Nous collectons des informations lorsque vous nous contactez via
+            notre formulaire de contact, notamment votre nom, votre adresse
+            e-mail et votre message.
+          </p>
+
+          <h2 class="mt-4 mb-3">Utilisation des informations</h2>
+          <p>
+            Les informations que nous collectons sont utilisées uniquement pour
+            répondre à vos demandes et améliorer nos services.
+          </p>
+
+          <h2 class="mt-4 mb-3">Protection des données</h2>
+          <p>
+            Nous mettons en œuvre des mesures de sécurité appropriées pour
+            protéger vos informations personnelles contre tout accès non
+            autorisé.
+          </p>
+
+          <h2 class="mt-4 mb-3">Contact</h2>
+          <p>
+            Pour toute question concernant cette politique de confidentialité,
+            veuillez nous contacter à
+            <a href="mailto:{{ parametres_station.courriel }}"
+              >{{ parametres_station.courriel }}</a
+            >.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

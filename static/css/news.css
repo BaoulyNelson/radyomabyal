@@ -90,7 +90,7 @@ h6 {
   text-transform: uppercase;
 }
 
-/* ─── Breaking News Ticker ───────────────────────────────────────────────── */
+/* ─── Fil d'actualités urgentes ─────────────────────────────────────────── */
 .breaking-bar {
   background: var(--red);
   color: #fff;
@@ -426,7 +426,9 @@ h6 {
   border-radius: var(--radius);
   overflow: hidden;
   box-shadow: var(--shadow-sm);
-  transition: box-shadow var(--transition), transform var(--transition);
+  transition:
+    box-shadow var(--transition),
+    transform var(--transition);
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -898,7 +900,7 @@ h6 {
   color: var(--red);
 }
 
-/* ─── Reading Progress Bar ────────────────────────────────────────────────── */
+/* ─── Barre de progression de lecture ────────────────────────────────────── */
 #progress-bar {
   position: fixed;
   top: 0;
@@ -1055,7 +1057,6 @@ h6 {
   color: #fff;
 }
 
-
 /* ═══════════════════════════════════════════════════════════════════════════
    Focus Média — Composants UI (formulaires, auth, profil)
    Classes : fm-input, fm-label, fm-field, fm-btn-primary, fm-alert, etc.
@@ -1110,7 +1111,9 @@ h6 {
   font-family: var(--font-body);
   color: var(--black);
   outline: none;
-  transition: border-color var(--transition), box-shadow var(--transition);
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition);
   display: block;
 }
 
@@ -1202,7 +1205,6 @@ textarea.fm-input {
    CHECKBOX STYLISÉE
    ═══════════════════════════════════════════════════════════════════════════ */
 
-
 .fm-check {
   display: flex;
   align-items: center;
@@ -1210,7 +1212,7 @@ textarea.fm-input {
   cursor: pointer;
 
   -webkit-user-select: none; /* Safari */
-  user-select: none;         /* Standard */
+  user-select: none; /* Standard */
 }
 
 .fm-check input[type="checkbox"] {
@@ -1247,7 +1249,9 @@ textarea.fm-input {
   font-weight: 700;
   letter-spacing: 0.03em;
   cursor: pointer;
-  transition: background var(--transition), transform var(--transition),
+  transition:
+    background var(--transition),
+    transform var(--transition),
     box-shadow var(--transition);
   text-decoration: none;
 }
@@ -1509,7 +1513,9 @@ textarea.fm-input {
   border-radius: var(--radius);
   padding: 1.25rem;
   text-align: center;
-  transition: box-shadow var(--transition), transform var(--transition);
+  transition:
+    box-shadow var(--transition),
+    transform var(--transition);
 }
 
 .profile-stat-card:hover {
@@ -1600,7 +1606,9 @@ select.fm-input {
 .password-strength__bar {
   height: 100%;
   border-radius: 2px;
-  transition: width 0.3s ease, background 0.3s ease;
+  transition:
+    width 0.3s ease,
+    background 0.3s ease;
   width: 0%;
 }
 

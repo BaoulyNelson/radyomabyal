@@ -1,0 +1,437 @@
+{% load static %}
+
+<!-- ═══════════════════════════════════════════════════════════
+     NAVBAR DESKTOP (inchangée, masquée sur mobile)
+═══════════════════════════════════════════════════════════ -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top d-none d-lg-flex">
+    <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="{% url 'noyau:home' %}">
+            {% if parametres_station and parametres_station.logo %}
+            <img src="{{ parametres_station.logo.url }}" alt="{{ parametres_station.nom }}" height="40" class="me-2">
+            {% endif %}
+            <div class="brand-text">
+                <div class="brand-name">{% if parametres_station %}{{ parametres_station.nom }}{% endif %}</div>
+                <div class="brand-frequency">{% if parametres_station %}{{ parametres_station.frequence }}{% endif %}</div>
+            </div>
+        </a>
+
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path == '/' %}active{% endif %}" href="{% url 'noyau:home' %}">
+                        <i class="bi bi-house-door"></i> Accueil
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if '/direct/' in request.path %}active{% endif %}" href="{% url 'direct:live' %}">
+                        <i class="bi bi-broadcast"></i> En Direct
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if '/emissions/' in request.path %}active{% endif %}" href="{% url 'emissions:liste' %}">
+                        <i class="bi bi-mic"></i> Émissions
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link {% if '/podcasts/' in request.path %}active{% endif %}" href="{% url 'podcasts:liste_episodes' %}">
+                        <i class="bi bi-headphones"></i> Podcasts
+                    </a>
+                </li>
+                {% comment %} <li class="nav-item">
+                    <a class="nav-link {% if '/contact/' in request.path %}active{% endif %}" href="{% url 'contact:contacter' %}">
+                        <i class="bi bi-envelope"></i> Contact
+                    </a>
+                </li> {% endcomment %}
+                <li class="nav-item">
+                    <a class="nav-link {% if request.path == '/actualites/' %}active{% endif %}" 
+                    href="{% url 'actualites:accueil' %}">
+                        <i class="bi bi-file-earmark-text"></i> Articles
+                    </a>
+                </li>
+                <li class="nav-item ms-lg-2">
+                    <span class="d-none d-lg-block" style="width:1px;height:24px;background:rgba(255,255,255,0.15);"></span>
+                </li>
+                {% if user.is_authenticated %}
+                <li class="nav-item ms-lg-1" style="position:relative;">
+                    <a class="nav-link d-flex align-items-center gap-2 p-0" href="#"
+                    id="userDropdownToggle"
+                    style="cursor:pointer;">
+                        {% if user.profile.photo_profil %}
+                            <img src="{{ user.profile.photo_profil.url }}"
+                                alt="Avatar"
+                                style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,0.2);">
+                        {% else %}
+                            <span style="width:34px;height:34px;border-radius:50%;background:var(--primary-color);display:inline-flex;align-items:center;justify-content:center;font-family:'Bebas Neue',cursive;font-size:.85rem;color:#fff;line-height:1;flex-shrink:0;">
+                                {{ user.profile.get_initials }}
+                            </span>
+                        {% endif %}
+                        <span class="d-none d-lg-inline" style="font-size:.88rem;">
+                            {{ user.first_name|default:user.username }}
+                        </span>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end" id="userDropdownMenu"
+                        style="display:none;position:absolute;right:0;top:calc(100% + 8px);background:#1f1f1f;border:1px solid rgba(255,69,0,0.2);border-radius:0;min-width:200px;z-index:9999;list-style:none;padding:.25rem 0;margin:0;">
+                        <li>
+                            <span class="dropdown-item-text" style="font-size:.72rem;color:rgba(255,255,255,.3);letter-spacing:1px;text-transform:uppercase;padding:.5rem 1rem .25rem;display:block;">Connecté en tant que</span>
+                        </li>
+                        <li>
+                            <span class="dropdown-item-text" style="font-size:.88rem;color:rgba(255,255,255,.7);padding:.1rem 1rem .5rem;font-weight:500;display:block;">
+                                @{{ user.username }}
+                                {% if user.is_superuser %}
+                                    <span style="font-size:.65rem;background:var(--accent-color);color:#000;padding:.1rem .35rem;border-radius:2px;margin-left:.3rem;font-weight:700;">ADMIN</span>
+                                {% elif user.profile.role_utilisateur == 'station_manager' %}
+                                    <span style="font-size:.65rem;background:#17a2b8;color:#fff;padding:.1rem .35rem;border-radius:2px;margin-left:.3rem;font-weight:700;">RESPONSABLE</span>
+                                {% elif user.profile.role_utilisateur == 'content_editor' %}
+                                    <span style="font-size:.65rem;background:#6c757d;color:#fff;padding:.1rem .35rem;border-radius:2px;margin-left:.3rem;font-weight:700;">ÉDITEUR</span>
+                                {% elif user.profile.role_utilisateur == 'journalist' %}
+                                    <span style="font-size:.65rem;background:#fd7e14;color:#fff;padding:.1rem .35rem;border-radius:2px;margin-left:.3rem;font-weight:700;">JOURNALISTE</span>
+                                {% endif %}
+                            </span>
+                        </li>
+                        <li><hr style="border-color:rgba(255,255,255,.08);margin:.25rem 0;"></li>
+                        <li>
+                            <a href="{% url 'inscription:profile' %}" style="display:block;padding:.4rem 1rem;color:rgba(255,255,255,.7);font-size:.88rem;text-decoration:none;">
+                                <i class="bi bi-person me-2" style="color:var(--primary-color);"></i> Mon profil
+                            </a>
+                        </li>
+                        {% if user.is_staff and not user.is_superuser %}
+                        <li>
+                            <a href="{% url 'admin:index' %}" style="display:block;padding:.4rem 1rem;color:rgba(255,255,255,.7);font-size:.88rem;text-decoration:none;">
+                                <i class="bi bi-speedometer2 me-2" style="color:#17a2b8;"></i> Tableau de bord
+                            </a>
+                        </li>
+                        {% endif %}
+                        {% if user.is_superuser %}
+                        <li><hr style="border-color:rgba(255,255,255,.08);margin:.25rem 0;"></li>
+                        <li>
+                            <a href="{% url 'admin:index' %}" style="display:block;padding:.4rem 1rem;color:var(--accent-color);font-size:.88rem;text-decoration:none;">
+                                <i class="bi bi-gear-fill me-2"></i> Administration
+                            </a>
+                        </li>
+                        {% endif %}
+                        <li><hr style="border-color:rgba(255,255,255,.08);margin:.25rem 0;"></li>
+                        <li>
+                            <a href="{% url 'inscription:logout_confirm' %}" style="display:block;padding:.4rem 1rem;color:rgba(231,76,60,.7);font-size:.88rem;text-decoration:none;">
+                                <i class="bi bi-box-arrow-right me-2"></i> Déconnexion
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+                {% else %}
+                <li class="nav-item ms-lg-1">
+                    <a href="{% url 'inscription:login' %}" class="nav-link" style="font-size:.88rem;">
+                        <i class="bi bi-person-circle fs-5"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════
+     TOPBAR MOBILE (logo + profil uniquement, visible sur mobile)
+═══════════════════════════════════════════════════════════ -->
+<nav class="mobile-topbar d-flex d-lg-none">
+    <a class="navbar-brand d-flex align-items-center" href="{% url 'noyau:home' %}">
+        {% if parametres_station and parametres_station.logo %}
+        <img src="{{ parametres_station.logo.url }}" alt="{{ parametres_station.nom }}" height="32" class="me-2">
+        {% endif %}
+        <div class="brand-text">
+            <div class="brand-name" style="font-size:1rem;">{% if parametres_station %}{{ parametres_station.nom }}{% endif %}</div>
+            <div class="brand-frequency" style="font-size:.7rem;">{% if parametres_station %}{{ parametres_station.frequence }}{% endif %}</div>
+        </div>
+    </a>
+
+    {% if user.is_authenticated %}
+    <div style="position:relative;">
+        <button class="mobile-avatar-btn" id="mobileAvatarToggle"
+                style="background:none;border:none;padding:0;cursor:pointer;display:flex;align-items:center;">
+            {% if user.profile.photo_profil %}
+                <img src="{{ user.profile.photo_profil.url }}"
+                     alt="Avatar"
+                     style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,0.2);">
+            {% else %}
+                <span class="mobile-avatar">
+                    {{ user.profile.get_initials }}
+                </span>
+            {% endif %}
+        </button>
+
+        <ul id="mobileAvatarMenu"
+            style="display:none;position:absolute;right:0;top:calc(100% + 8px);background:#1f1f1f;border:1px solid rgba(255,69,0,0.2);border-radius:0;min-width:200px;z-index:9999;list-style:none;padding:.25rem 0;margin:0;">
+            <li>
+                <span style="display:block;font-size:.72rem;color:rgba(255,255,255,.3);letter-spacing:1px;text-transform:uppercase;padding:.5rem 1rem .25rem;">Mon compte</span>
+            </li>
+            <li>
+                <span style="display:block;font-size:.88rem;color:rgba(255,255,255,.7);padding:.1rem 1rem .5rem;font-weight:500;">
+                    @{{ user.username }}
+                    {% if user.is_superuser %}
+                        <span style="font-size:.65rem;background:var(--accent-color);color:#000;padding:.1rem .35rem;border-radius:2px;margin-left:.3rem;font-weight:700;">ADMIN</span>
+                    {% elif user.profile.role_utilisateur == 'station_manager' %}
+                        <span style="font-size:.65rem;background:#17a2b8;color:#fff;padding:.1rem .35rem;border-radius:2px;margin-left:.3rem;font-weight:700;">RESPONSABLE</span>
+                    {% elif user.profile.role_utilisateur == 'content_editor' %}
+                        <span style="font-size:.65rem;background:#6c757d;color:#fff;padding:.1rem .35rem;border-radius:2px;margin-left:.3rem;font-weight:700;">ÉDITEUR</span>
+                    {% elif user.profile.role_utilisateur == 'journalist' %}
+                        <span style="font-size:.65rem;background:#fd7e14;color:#fff;padding:.1rem .35rem;border-radius:2px;margin-left:.3rem;font-weight:700;">JOURNALISTE</span>
+                    {% endif %}
+                </span>
+            </li>
+            <li><hr style="border-color:rgba(255,255,255,.08);margin:.25rem 0;"></li>
+            <li>
+                <a href="{% url 'inscription:profile' %}" style="display:block;padding:.4rem 1rem;color:rgba(255,255,255,.7);font-size:.88rem;text-decoration:none;">
+                    <i class="bi bi-person me-2" style="color:var(--primary-color);"></i> Mon profil
+                </a>
+            </li>
+            {% if user.is_staff and not user.is_superuser %}
+            <li>
+                <a href="{% url 'admin:index' %}" style="display:block;padding:.4rem 1rem;color:rgba(255,255,255,.7);font-size:.88rem;text-decoration:none;">
+                    <i class="bi bi-speedometer2 me-2" style="color:#17a2b8;"></i> Tableau de bord
+                </a>
+            </li>
+            {% endif %}
+            {% if user.is_superuser %}
+            <li><hr style="border-color:rgba(255,255,255,.08);margin:.25rem 0;"></li>
+            <li>
+                <a href="{% url 'admin:index' %}" style="display:block;padding:.4rem 1rem;color:var(--accent-color);font-size:.88rem;text-decoration:none;">
+                    <i class="bi bi-gear-fill me-2"></i> Administration
+                </a>
+            </li>
+            {% endif %}
+            <li><hr style="border-color:rgba(255,255,255,.08);margin:.25rem 0;"></li>
+            <li>
+                <a href="{% url 'inscription:logout_confirm' %}" style="display:block;padding:.4rem 1rem;color:rgba(231,76,60,.8);font-size:.88rem;text-decoration:none;">
+                    <i class="bi bi-box-arrow-right me-2"></i> Déconnexion
+                </a>
+            </li>
+        </ul>
+    </div>
+    {% else %}
+    <a href="{% url 'inscription:login' %}" class="mobile-login-btn">
+        <i class="bi bi-person-circle"></i>
+    </a>
+    {% endif %}
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════
+     BOTTOM NAV MOBILE — style Spotify
+═══════════════════════════════════════════════════════════ -->
+<nav class="mobile-bottom-nav d-flex d-lg-none">
+    <a href="{% url 'noyau:home' %}" class="mobile-nav-item {% if request.path == '/' %}active{% endif %}">
+        <i class="bi bi-house-door-fill"></i>
+        <span>Accueil</span>
+    </a>
+    <a href="{% url 'direct:live' %}" class="mobile-nav-item {% if '/direct/' in request.path %}active{% endif %}">
+        <!-- Point rouge animé si en direct -->
+        <span class="mobile-live-icon">
+            <i class="bi bi-broadcast"></i>
+            {% if statut_antenne and statut_antenne.est_en_direct %}
+            <span class="mobile-live-dot"></span>
+            {% endif %}
+        </span>
+        <span>En Direct</span>
+    </a>
+    <a href="{% url 'emissions:liste' %}" class="mobile-nav-item {% if '/emissions/' in request.path %}active{% endif %}">
+        <i class="bi bi-mic-fill"></i>
+        <span>Émissions</span>
+    </a>
+    <a href="{% url 'podcasts:liste_episodes' %}" class="mobile-nav-item {% if '/podcasts/' in request.path %}active{% endif %}">
+        <i class="bi bi-headphones"></i>
+        <span>Podcasts</span>
+    </a>
+    <a href="{% url 'actualites:accueil' %}" class="mobile-nav-item {% if '/actualites/' in request.path %}active{% endif %}">
+       <i class="bi bi-file-earmark-text"></i>
+        <span>Articles</span>
+    </a>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════════════
+     STYLES
+═══════════════════════════════════════════════════════════ -->
+<style>
+/* ── Desktop dropdown hover ── */
+.dropdown-item:hover {
+    background: rgba(255,69,0,0.1) !important;
+    color: #fff !important;
+}
+.dropdown-item:hover i { color: var(--primary-color) !important; }
+
+/* ── Topbar mobile ── */
+.mobile-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 1030;
+    background: #121212;
+    padding: .6rem 1rem;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(255,255,255,.06);
+}
+.mobile-topbar .brand-name  { color: #fff; font-family: 'Bebas Neue', cursive; letter-spacing: .05em; }
+.mobile-topbar .brand-frequency { color: var(--primary-color, #FF4500); }
+
+.mobile-avatar-btn {
+    background: none;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+}
+.mobile-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--primary-color, #FF4500);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Bebas Neue', cursive;
+    font-size: .8rem;
+    color: #fff;
+}
+.mobile-login-btn {
+    color: rgba(255,255,255,.7);
+    font-size: 1.5rem;
+    text-decoration: none;
+}
+.mobile-profile-dropdown {
+    background: #1f1f1f;
+    border: 1px solid rgba(255,69,0,0.2);
+    border-radius: 8px;
+}
+.mobile-profile-dropdown .dropdown-item {
+    color: rgba(255,255,255,.75);
+    font-size: .88rem;
+}
+
+/* ── Bottom nav ── */
+.mobile-bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 1040;
+    background: #121212;
+    border-top: 2px solid red;
+    padding: .4rem 0 calc(.4rem + env(safe-area-inset-bottom));
+    justify-content: space-around;
+    align-items: center;
+    
+}
+
+.mobile-nav-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .15rem;
+    text-decoration: none;
+    color: rgba(255,255,255,.45);
+    font-size: .62rem;
+    font-weight: 500;
+    letter-spacing: .02em;
+    padding: .25rem .5rem;
+    transition: color .18s ease;
+    flex: 1;
+}
+.mobile-nav-item i {
+    font-size: 1.35rem;
+    line-height: 1;
+    transition: transform .18s ease;
+}
+.mobile-nav-item.active {
+    color: #fff;
+}
+.mobile-nav-item.active i {
+    transform: scale(1.1);
+}
+/* Barre active sous l'icône */
+.mobile-nav-item.active::before {
+    content: '';
+    display: block;
+    width: 20px;
+    height: 3px;
+    background: var(--primary-color, #FF4500);
+    border-radius: 2px;
+    position: absolute;
+    top: 0;
+}
+.mobile-nav-item { position: relative; }
+
+/* Point rouge LIVE */
+.mobile-live-icon {
+    position: relative;
+    display: inline-block;
+    line-height: 1;
+}
+.mobile-live-dot {
+    position: absolute;
+    top: -2px;
+    right: -4px;
+    width: 7px;
+    height: 7px;
+    background: #e63946;
+    border-radius: 50%;
+    border: 1.5px solid #121212;
+    animation: blink 1.2s ease-in-out infinite;
+}
+@keyframes blink {
+    0%, 100% { opacity: 1; }
+    50%       { opacity: .3; }
+}
+
+/* Décaler le sticky player au-dessus de la bottom nav sur mobile */
+/* APRÈS */
+@media (max-width: 991.98px) {
+
+    /* Bottom nav : espace réservé au bas de la page */
+    body {
+        padding-bottom: calc(56px + env(safe-area-inset-bottom));
+    }
+
+    /* Sticky player visible → au-dessus de la bottom nav */
+    #sticky-player:not(.sp-hidden) {
+        bottom: calc(56px + env(safe-area-inset-bottom)) !important;
+    }
+
+    /* Sticky player caché → sort complètement de l'écran vers le bas */
+    #sticky-player.sp-hidden {
+        bottom: 0 !important;
+        transform: translateY(150%) !important;
+    }
+}
+</style>
+
+<script>
+(function () {
+    // Desktop
+    const toggle = document.getElementById('userDropdownToggle');
+    const menu   = document.getElementById('userDropdownMenu');
+    if (toggle && menu) {
+        toggle.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            menu.style.display = menu.style.display === 'block' ? 'none' : 'block';
+        });
+    }
+
+    // Mobile
+    const mToggle = document.getElementById('mobileAvatarToggle');
+    const mMenu   = document.getElementById('mobileAvatarMenu');
+    if (mToggle && mMenu) {
+        mToggle.addEventListener('click', function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            mMenu.style.display = mMenu.style.display === 'block' ? 'none' : 'block';
+        });
+    }
+
+    // Fermeture au clic extérieur (les deux menus)
+    document.addEventListener('click', function (e) {
+        if (menu && toggle && !toggle.contains(e.target) && !menu.contains(e.target)) {
+            menu.style.display = 'none';
+        }
+        if (mMenu && mToggle && !mToggle.contains(e.target) && !mMenu.contains(e.target)) {
+            mMenu.style.display = 'none';
+        }
+    });
+})();
+</script>

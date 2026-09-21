@@ -1,12 +1,12 @@
-# ✅ Checklist Mise en Service - Dashboard Client
+# ✅ Liste de vérification de mise en service - Tableau de bord client
 
-Liste de vérification pour activer le dashboard personnalisé.
+Liste de vérification pour activer le tableau de bord personnalisé.
 
 ## 📋 Avant de Commencer
 
-- [ ] Backup de `radyomabyal/settings.py`
-- [ ] Backup de `radyomabyal/urls.py`
-- [ ] Backup de la base de données MySQL
+- [ ] Sauvegarde de `radyomabyal/settings.py`
+- [ ] Sauvegarde de `radyomabyal/urls.py`
+- [ ] Sauvegarde de la base de données MySQL
 
 ## 🔧 Étape 1 : Modifications Code (5 min)
 

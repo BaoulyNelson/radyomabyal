@@ -1,0 +1,683 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block auth_title %}Compte{% endblock %} — Radyo Mabyal FM</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    />
+
+    <link rel="stylesheet" href="{% static 'css/news.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/style.css' %}" />
+    <style>
+      html, body {
+  height: 100%;
+  margin: 0;
+}
+      /* ── Auth Page Styles ──────────────────────────────────────────────── */
+      .auth-page {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+
+      /* Panneau gauche — visuel éditorial */
+      .auth-panel {
+        background: var(--near-black);
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        padding: 3rem;
+      }
+      .auth-panel::before {
+        content: "";
+        position: absolute;
+        top: -30%;
+        left: -20%;
+        width: 600px;
+        height: 600px;
+        background: radial-gradient(
+          circle,
+          rgba(230, 57, 70, 0.35) 0%,
+          transparent 65%
+        );
+        pointer-events: none;
+      }
+      .auth-panel::after {
+        content: "";
+        position: absolute;
+        bottom: -20%;
+        right: -20%;
+        width: 500px;
+        height: 500px;
+        background: radial-gradient(
+          circle,
+          rgba(230, 57, 70, 0.15) 0%,
+          transparent 65%
+        );
+        pointer-events: none;
+      }
+      .auth-panel__logo {
+        position: relative;
+        z-index: 2;
+        font-family: var(--font-display);
+        font-size: 2rem;
+        font-weight: 900;
+        color: #fff;
+        letter-spacing: -0.04em;
+        text-decoration: none;
+      }
+      .auth-panel__logo span {
+        color: var(--red);
+      }
+
+      .auth-panel__quote {
+        position: relative;
+        z-index: 2;
+      }
+      .auth-panel__quote blockquote {
+        font-family: var(--font-display);
+        font-size: 2rem;
+        font-weight: 700;
+        color: #fff;
+        line-height: 1.25;
+        letter-spacing: -0.03em;
+        margin-bottom: 1.5rem;
+      }
+      .auth-panel__quote blockquote em {
+        color: var(--red);
+        font-style: normal;
+      }
+      .auth-panel__quote p {
+        color: rgba(255, 255, 255, 0.45);
+        font-size: 0.8rem;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .auth-panel__stats {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        gap: 2rem;
+      }
+      .auth-stat__num {
+        font-family: var(--font-display);
+        font-size: 1.8rem;
+        font-weight: 900;
+        color: #fff;
+        line-height: 1;
+      }
+      .auth-stat__label {
+        font-size: 0.7rem;
+        color: rgba(255, 255, 255, 0.4);
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin-top: 0.2rem;
+      }
+
+      /* Panneau droit — formulaire */
+.auth-form-panel {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 2rem;
+  overflow-y: auto;
+}
+      .auth-form-wrap {
+        width: 100%;
+      }
+      .auth-form-title {
+        font-family: var(--font-display);
+        font-size: 1.9rem;
+        font-weight: 900;
+        letter-spacing: -0.03em;
+        color: var(--black);
+        margin-bottom: 0.4rem;
+      }
+      .auth-form-subtitle {
+        font-size: 0.88rem;
+        color: var(--grey);
+        margin-bottom: 2rem;
+      }
+      .auth-divider {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        margin: 1.5rem 0;
+        color: var(--grey-light);
+        font-size: 0.78rem;
+        letter-spacing: 0.05em;
+      }
+      .auth-divider::before,
+      .auth-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+
+      /* Inputs stylisés */
+      .fm-field {
+        margin-bottom: 1.1rem;
+      }
+      .fm-label {
+        display: block;
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--dark);
+        margin-bottom: 0.35rem;
+      }
+      .fm-input {
+        width: 100%;
+        background: var(--white);
+        border: 1.5px solid var(--border);
+        border-radius: var(--radius);
+        padding: 0.7rem 1rem;
+        font-size: 0.92rem;
+        font-family: var(--font-body);
+        color: var(--black);
+        outline: none;
+        transition:
+          border-color var(--transition),
+          box-shadow var(--transition);
+      }
+      .fm-input:focus {
+        border-color: var(--red);
+        box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.12);
+      }
+      .fm-input.is-invalid {
+        border-color: #dc3545;
+      }
+      .fm-input-icon {
+        position: relative;
+      }
+      .fm-input-icon .fm-input {
+        padding-left: 2.5rem;
+      }
+      .fm-input-icon > i {
+        position: absolute;
+        left: 0.85rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--grey-light);
+        font-size: 0.95rem;
+        pointer-events: none;
+      }
+      .fm-input-icon .toggle-pw {
+        position: absolute;
+        right: 0.85rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--grey-light);
+        cursor: pointer;
+        pointer-events: all;
+        font-size: 0.95rem;
+        background: none;
+        border: none;
+        padding: 0;
+        transition: color var(--transition);
+      }
+      .fm-input-icon .toggle-pw:hover {
+        color: var(--dark);
+      }
+
+      /* Bouton principal */
+      .fm-btn-primary {
+        width: 100%;
+        background: var(--black);
+        color: #fff;
+        border: 2px solid var(--black);
+        border-radius: var(--radius);
+        padding: 0.8rem 1.5rem;
+        font-family: var(--font-body);
+        font-size: 0.88rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        cursor: pointer;
+        transition: all var(--transition);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+      }
+      .fm-btn-primary:hover {
+        background: var(--red);
+        border-color: var(--red);
+        transform: translateY(-1px);
+        box-shadow: 0 6px 20px rgba(230, 57, 70, 0.35);
+      }
+      .fm-btn-primary:active {
+        transform: translateY(0);
+      }
+
+      /* Checkbox stylisée */
+      .fm-check {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.6rem;
+        cursor: pointer;
+        margin-bottom: 0.6rem;
+      }
+      .fm-check input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        border: 1.5px solid var(--border);
+        border-radius: 3px;
+        flex-shrink: 0;
+        margin-top: 0.15rem;
+        accent-color: var(--red);
+        cursor: pointer;
+      }
+      .fm-check-label {
+        font-size: 0.83rem;
+        color: var(--grey);
+        line-height: 1.4;
+      }
+      .fm-check-label a {
+        color: var(--red);
+      }
+
+      /* Erreurs */
+      .fm-error {
+        font-size: 0.78rem;
+        color: #dc3545;
+        margin-top: 0.3rem;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+      }
+      .fm-alert {
+        background: rgba(220, 53, 69, 0.08);
+        border: 1px solid rgba(220, 53, 69, 0.2);
+        border-left: 3px solid #dc3545;
+        border-radius: var(--radius);
+        padding: 0.75rem 1rem;
+        font-size: 0.85rem;
+        color: #dc3545;
+        margin-bottom: 1.25rem;
+      }
+      .fm-alert-success {
+        background: rgba(25, 135, 84, 0.08);
+        border: 1px solid rgba(25, 135, 84, 0.2);
+        border-left: 3px solid #198754;
+        color: #198754;
+      }
+      .fm-alert-info {
+        background: rgba(13, 110, 253, 0.07);
+        border: 1px solid rgba(13, 110, 253, 0.18);
+        border-left: 3px solid #0d6efd;
+        color: #0d6efd;
+      }
+
+      /* Password strength indicator */
+      .pw-strength {
+        height: 3px;
+        border-radius: 2px;
+        background: var(--border);
+        margin-top: 0.5rem;
+        overflow: hidden;
+      }
+      .pw-strength__bar {
+        height: 100%;
+        border-radius: 2px;
+        transition:
+          width 0.3s ease,
+          background 0.3s ease;
+        width: 0%;
+      }
+
+      /* Links */
+      .auth-link {
+        font-size: 0.83rem;
+        color: var(--grey);
+        text-align: center;
+        margin-top: 1.25rem;
+      }
+      .auth-link a {
+        color: var(--red);
+        font-weight: 600;
+      }
+      .auth-link a:hover {
+        text-decoration: underline;
+      }
+
+      /* Password strength meter */
+      .pw-hint {
+        font-size: 0.72rem;
+        color: var(--grey-light);
+        margin-top: 0.3rem;
+      }
+
+      /* Back to site link */
+      .auth-back {
+        font-size: 0.78rem;
+        color: rgba(255, 255, 255, 0.4);
+        text-decoration: none;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        transition: color var(--transition);
+      }
+      .auth-back:hover {
+        color: rgba(255, 255, 255, 0.8);
+      }
+
+      /* Progress steps (register) */
+      .auth-steps {
+        display: flex;
+        gap: 0.4rem;
+        margin-bottom: 2rem;
+      }
+      .auth-step {
+        height: 3px;
+        border-radius: 2px;
+        flex: 1;
+        background: var(--border);
+        transition: background 0.3s;
+      }
+      .auth-step.active {
+        background: var(--red);
+      }
+      .auth-step.done {
+        background: #198754;
+      }
+
+      /* Responsive */
+      @media (max-width: 767.98px) {
+        .auth-page {
+          grid-template-columns: 1fr;
+        }
+        .auth-panel {
+          display: none;
+        }
+        .auth-form-panel {
+          padding: 2rem 1.25rem;
+          align-items: flex-start;
+        }
+        .auth-form-wrap {
+          max-width: 100%;
+        }
+      }
+      .fm-btn-google {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--white);
+  color: var(--dark);
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background var(--transition), box-shadow var(--transition);
+}
+.fm-btn-google:hover {
+  background: #f8f9fa;
+  box-shadow: var(--shadow-sm);
+  color: var(--dark);
+}
+    </style>
+  </head>
+  <body>
+
+    <div class="auth-page">
+      <!-- ═══ PANNEAU VISUEL GAUCHE ════════════════════════════════════════════ -->
+      <div class="auth-panel">
+        <!-- Logo -->
+        <a href="{% url 'actualites:accueil' %}" class="auth-panel__logo">
+          Radyo<span>MabyalFM</span>
+        </a>
+
+        <!-- Citation centrale -->
+        <div class="auth-panel__quote">
+          {% block panel_quote %}
+          <blockquote>
+            L'information<br />
+            est un <em>droit</em>,<br />
+            pas un privilège.
+          </blockquote>
+          <p>— Radyo Mabyal FM, média digital 2026</p>
+          {% endblock %}
+        </div>
+
+        <!-- Stats -->
+        <div class="auth-panel__stats">
+          <div>
+            <div class="auth-stat__num">2026</div>
+            <div class="auth-stat__label">Depuis</div>
+          </div>
+          <div>
+            <div class="auth-stat__num">100%</div>
+            <div class="auth-stat__label">Indépendant</div>
+          </div>
+          <div>
+            <a href="{% url 'actualites:accueil' %}" class="auth-back">
+              <i class="bi bi-arrow-left"></i> Retour au site
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ PANNEAU FORMULAIRE DROIT ════════════════════════════════════════ -->
+      <div class="auth-form-panel">
+        <div class="auth-form-wrap">
+          <!-- Logo mobile only -->
+          <a
+            href="{% url 'actualites:accueil' %}"
+            class="d-flex d-md-none mb-4 text-decoration-none"
+            style="
+              font-family: var(--font-display);
+              font-size: 1.5rem;
+              font-weight: 900;
+              color: var(--black);
+            "
+          >
+            Radyo<span style="color: var(--red)">MabyalFM</span>
+          </a>
+
+          {% if messages %} {% for msg in messages %}
+          <div
+            class="fm-alert {% if 'success' in msg.tags %}fm-alert-success{% elif 'info' in msg.tags %}fm-alert-info{% endif %}"
+          >
+            {{ msg|safe }}
+          </div>
+          {% endfor %} {% endif %} {% block form_content %}{% endblock %}
+        </div>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      function togglePassword(inputOrId, button) {
+        const input = typeof inputOrId === "string" ? document.getElementById(inputOrId) : inputOrId;
+        if (!input) return;
+
+        const targetButton = button || input.closest(".fm-input-icon")?.querySelector(".toggle-pw");
+        if (!targetButton) return;
+
+        const isText = input.type === "text";
+        input.type = isText ? "password" : "text";
+        const icon = targetButton.querySelector("i");
+        if (icon) {
+          icon.className = isText ? "bi bi-eye" : "bi bi-eye-slash";
+        }
+        targetButton.setAttribute("aria-label", isText ? "Afficher le mot de passe" : "Masquer le mot de passe");
+        targetButton.title = isText ? "Afficher le mot de passe" : "Masquer le mot de passe";
+      }
+
+      function togglePasswordInput(input, button) {
+        if (!input || !button) return;
+        togglePassword(input, button);
+      }
+
+      function bindPasswordToggle(input) {
+        if (!input || input.dataset.passwordToggleBound === "1") return;
+
+        const wrapper = input.closest(".fm-input-icon");
+        if (wrapper && wrapper.querySelector(".toggle-pw")) {
+          input.dataset.passwordToggleBound = "1";
+          return;
+        }
+
+        if (!wrapper) {
+          const parent = input.parentNode;
+          if (!parent) return;
+          const container = document.createElement("div");
+          container.className = "fm-input-icon";
+          parent.insertBefore(container, input);
+          container.appendChild(input);
+        }
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "toggle-pw";
+        button.title = "Afficher le mot de passe";
+        button.setAttribute("aria-label", "Afficher le mot de passe");
+        button.innerHTML = '<i class="bi bi-eye"></i>';
+        button.addEventListener("click", () => togglePasswordInput(input, button));
+
+        const currentWrapper = input.closest(".fm-input-icon");
+        if (currentWrapper && !currentWrapper.querySelector(".toggle-pw")) {
+          currentWrapper.appendChild(button);
+        }
+
+        input.dataset.passwordToggleBound = "1";
+      }
+
+      document.querySelectorAll(".toggle-pw").forEach((btn) => {
+        if (btn.dataset.bound === "1") return;
+        btn.dataset.bound = "1";
+        btn.addEventListener("click", () => {
+          const input = btn.closest(".fm-input-icon")?.querySelector("input");
+          if (input) togglePasswordInput(input, btn);
+        });
+      });
+
+      document.querySelectorAll('input[type="password"]').forEach((input) => {
+        bindPasswordToggle(input);
+      });
+
+      function strengthMeter(inputId) {
+        const input = document.getElementById(inputId);
+        if (!input) return;
+
+        const bars = [
+          document.getElementById("bar1"),
+          document.getElementById("bar2"),
+          document.getElementById("bar3"),
+        ].filter(Boolean);
+        const label = document.getElementById("strength-label");
+
+        const update = () => {
+          const value = input.value;
+          let score = 0;
+          if (value.length >= 8) score++;
+          if (/[A-Z]/.test(value)) score++;
+          if (/[0-9]/.test(value)) score++;
+          if (/[^A-Za-z0-9]/.test(value)) score++;
+
+          const levels = [
+            { text: "Minimum 8 caractères", color: "#adb5bd" },
+            { text: "Faible", color: "#dc3545" },
+            { text: "Moyen", color: "#fd7e14" },
+            { text: "Fort", color: "#20c997" },
+            { text: "Très fort", color: "#198754" },
+          ];
+
+          const level = levels[Math.min(score, levels.length - 1)];
+          bars.forEach((bar, index) => {
+            const active = index < Math.max(0, score - 1);
+            bar.style.background = active ? level.color : "#e9ecef";
+            bar.style.width = "100%";
+          });
+
+          if (label) label.textContent = value ? level.text : "Minimum 8 caractères";
+        };
+
+        input.addEventListener("input", update);
+        update();
+      }
+
+      // Password strength meter
+      const pwInput = document.getElementById("pw-main");
+      const pwBar = document.querySelector(".pw-strength__bar");
+      const pwHint = document.querySelector(".pw-hint");
+      if (pwInput && pwBar) {
+        pwInput.addEventListener("input", () => {
+          const v = pwInput.value;
+          let score = 0;
+          if (v.length >= 8) score++;
+          if (/[A-Z]/.test(v)) score++;
+          if (/[0-9]/.test(v)) score++;
+          if (/[^A-Za-z0-9]/.test(v)) score++;
+          const levels = [
+            { w: "15%", c: "#dc3545", t: "Très faible" },
+            { w: "35%", c: "#fd7e14", t: "Faible" },
+            { w: "60%", c: "#ffc107", t: "Moyen" },
+            { w: "80%", c: "#20c997", t: "Fort" },
+            { w: "100%", c: "#198754", t: "Très fort" },
+          ];
+          const lv = levels[score] || levels[0];
+          pwBar.style.width = v.length ? lv.w : "0%";
+          pwBar.style.background = lv.c;
+          if (pwHint) pwHint.textContent = v.length ? lv.t : "";
+        });
+      }
+    </script>
+    {% block extra_js %}{% endblock %}
+
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
+{% if not request.user.is_authenticated %}
+<script>
+function handleGoogleOneTap(response) {
+    fetch("{% url 'inscription:google_onetap' %}", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": "{{ csrf_token }}",
+        },
+        body: JSON.stringify({ credential: response.credential }),
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            window.location.href = data.redirect;
+        }
+    })
+    .catch(err => console.error("Erreur fetch:", err));
+}
+
+window.addEventListener("load", function () {
+    if (typeof google !== "undefined") {
+        google.accounts.id.initialize({
+            client_id: "{{ GOOGLE_CLIENT_ID }}",
+            callback: handleGoogleOneTap,
+            use_fedcm_for_prompt: true,
+        });
+
+        google.accounts.id.prompt();
+    }
+});
+</script>
+{% endif %}
+
+  </body>
+</html>

@@ -410,8 +410,8 @@
     // ⚠️ Remplace YOUR_PAYPAL_EMAIL@example.com par votre vrai email PayPal
     const email = "YOUR_PAYPAL_EMAIL@example.com";
     const description = encodeURIComponent("Don RadyoMabyalFM");
-    const returnUrl = encodeURIComponent(window.location.origin + "{% url 'core:faire_don' %}?don=succes");
-    const cancelUrl = encodeURIComponent(window.location.origin + "{% url 'core:faire_don' %}");
+    const returnUrl = encodeURIComponent(window.location.origin + "{% url 'noyau:faire_don' %}?don=succes");
+    const cancelUrl = encodeURIComponent(window.location.origin + "{% url 'noyau:faire_don' %}");
 
     const paypalUrl = `https://www.paypal.com/donate/?business=${email}`
       + `&amount=${montantActuel}`
