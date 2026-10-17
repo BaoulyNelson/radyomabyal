@@ -1,6 +1,11 @@
 from django.views.generic import ListView, DetailView
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required
 from django.db.models import Q
-from .models import EpisodePodcast, EtiquettePodcast
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect
+from django.views.decorators.http import require_POST
+from .models import EpisodePodcast, EtiquettePodcast, ProgressionPodcast
 
 
 class ListeEpisodesView(ListView):
@@ -69,5 +74,66 @@ class DetailEpisodeView(DetailView):
             .exclude(pk=self.object.pk)
             .order_by("-publie_le")[:4]
         )
+        context["progression_podcast"] = None
+        if self.request.user.is_authenticated:
+            context["progression_podcast"] = ProgressionPodcast.objects.filter(
+                utilisateur=self.request.user,
+                episode=self.object,
+            ).first()
 
         return context
+
+
+@login_required(login_url="comptes:login")
+@require_POST
+def basculer_favori(request, identifiant):
+    episode = get_object_or_404(
+        EpisodePodcast, identifiant=identifiant, est_publie=True
+    )
+    progression, cree = ProgressionPodcast.objects.get_or_create(
+        utilisateur=request.user,
+        episode=episode,
+    )
+    progression.favori = True if cree else not progression.favori
+    if not progression.favori and not progression.position_secondes:
+        progression.delete()
+    else:
+        progression.save(update_fields=["favori", "modifie_le"])
+
+    if progression.favori:
+        messages.success(request, "Épisode ajouté à vos favoris.")
+    else:
+        messages.info(request, "Épisode retiré de vos favoris.")
+    return redirect(episode.obtenir_url_absolue())
+
+
+@login_required(login_url="comptes:login")
+@require_POST
+def sauvegarder_progression(request, identifiant):
+    episode = get_object_or_404(
+        EpisodePodcast, identifiant=identifiant, est_publie=True
+    )
+    try:
+        position = max(0, int(request.POST.get("position", "0")))
+    except (TypeError, ValueError):
+        return JsonResponse(
+            {"success": False, "error": "Position invalide."}, status=400
+        )
+
+    if episode.duration:
+        duree = int(episode.duration.total_seconds())
+        if duree and position >= duree:
+            position = 0
+    else:
+        position = min(position, 31_536_000)
+
+    progression, _ = ProgressionPodcast.objects.get_or_create(
+        utilisateur=request.user,
+        episode=episode,
+    )
+    progression.position_secondes = position
+    if not position and not progression.favori:
+        progression.delete()
+    else:
+        progression.save(update_fields=["position_secondes", "modifie_le"])
+    return JsonResponse({"success": True, "position": position})

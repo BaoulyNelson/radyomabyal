@@ -1,0 +1,61 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Réinitialisation de votre mot de passe — Radyo Mabyal FM</title>
+    
+  <link rel="stylesheet" href="{% static 'css/courriel_reinitialisation_emails.css' %}" />
+</head>
+  <body>
+    <div class="container">
+      <div class="header">
+        <h1>Radyo<span>MabyalFM</span></h1>
+      </div>
+      <div class="body">
+        <h2>Réinitialisation de votre mot de passe</h2>
+        <p>Bonjour,</p>
+        <p>
+          Vous avez demandé la réinitialisation du mot de passe de votre compte
+          Radyo Mabyal FM associé à l'adresse <strong>{{ email }}</strong>.
+        </p>
+        <p>
+          Cliquez sur le bouton ci-dessous pour choisir un nouveau mot de passe
+          :
+        </p>
+
+        <div data-style-id="inscription-emails-courriel_reinitialisation-29">
+          <a
+            href="{{ protocol }}://{{ domain }}{% url 'comptes:password_reset_confirm' uidb64=uid token=token %}"
+            class="btn"
+          >
+            Réinitialiser mon mot de passe
+          </a>
+        </div>
+
+        <p>
+          Ce lien est valable pendant <strong>24 heures</strong>. Passé ce
+          délai, vous devrez faire une nouvelle demande.
+        </p>
+        <p>
+          Si vous n'êtes pas à l'origine de cette demande, ignorez simplement
+          cet e-mail — votre mot de passe ne sera pas modifié.
+        </p>
+
+        <div class="url-fallback">
+          <strong>Lien de secours :</strong><br />
+          {{ protocol }}://{{ domain }} {%url 'comptes:password_reset_confirm' uidb64=uid token=token%}
+        </div>
+      </div>
+      <div class="footer">
+        <p>
+          © 2026 <a href="{{ protocol }}://{{ domain }}">Radyo Mabyal FM</a> —
+          Média digital indépendant<br />
+          Vous recevez cet e-mail car une demande de réinitialisation a été
+          faite depuis notre site.
+        </p>
+      </div>
+    </div>
+  </body>
+</html>

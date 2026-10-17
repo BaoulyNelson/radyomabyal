@@ -1,0 +1,244 @@
+[data-style-id="inscription-profil-75"] {
+  font-family: var(--font-display);
+}
+
+[data-style-id="inscription-profil-76"] {
+  font-size: 0.75rem;
+  color: var(--grey-light);
+  margin-top: 0.2rem;
+}
+
+[data-style-id="inscription-profil-77"] {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
+
+[data-style-id="inscription-profil-78"] {
+  background: var(--template-background);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 0.15rem 0.6rem;
+  border-radius: 2px;
+}
+
+[data-style-id="inscription-profil-79"] {
+  background: var(--template-background);
+}
+
+[data-style-id="inscription-profil-80"] {
+  width: 80px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: var(--radius);
+}
+
+[data-style-id="inscription-profil-81"] {
+  flex-shrink: 0;
+}
+
+[data-style-id="inscription-profil-82"] {
+  border-bottom: 1px solid var(--border);
+}
+
+[data-style-id="inscription-profil-83"] {
+  background: var(--red);
+  color: #fff;
+  padding: 0.6rem 1.5rem;
+  border-radius: var(--radius);
+  font-weight: 700;
+  font-size: 0.85rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+[data-style-id="inscription-profil-84"] {
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.82rem;
+  margin: 0;
+}
+
+[data-style-id="inscription-profil-85"] {
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+[data-style-id="inscription-profil-86"] {
+  background: linear-gradient(135deg, var(--black), #2c3035);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+[data-style-id="inscription-profil-87"] {
+  font-size: 0.85rem;
+}
+
+[data-style-id="inscription-profil-88"] {
+  border-bottom: 1px solid var(--border);
+  font-size: 0.85rem;
+}
+
+[data-style-id="inscription-profil-89"] {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--grey-light);
+  margin-bottom: 0.75rem;
+}
+
+[data-style-id="inscription-profil-90"] {
+  color: var(--grey);
+}
+
+[data-style-id="inscription-profil-91"] {
+  font-size: 0.82rem;
+  color: var(--grey);
+  margin-bottom: 1rem;
+}
+
+[data-style-id="inscription-profil-92"] {
+  font-size: 0.88rem;
+  color: var(--grey);
+  line-height: 1.5;
+  margin-bottom: 0.75rem;
+}
+
+[data-style-id="inscription-profil-93"] {
+  background: var(--template-background);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.7rem;
+  border-radius: 100px;
+}
+
+[data-style-id="inscription-profil-94"] {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  margin-bottom: 0.2rem;
+}
+
+[data-style-id="inscription-profil-95"] {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: var(--template-background);
+  border: 4px solid #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: #fff;
+}
+
+[data-style-id="inscription-profil-96"] {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+}
+
+[data-style-id="inscription-profil-97"] {
+  margin-top: -40px;
+}
+
+[data-style-id="inscription-profil-98"] {
+  height: 80px;
+  background: linear-gradient(135deg, var(--black) 0%, var(--red) 100%);
+}
+
+.profile-podcasts {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+.profile-podcasts__list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.profile-podcast {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.profile-podcast:last-child {
+  border-bottom: 0;
+}
+
+.profile-podcast__info,
+.profile-podcast__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.profile-podcast__title {
+  color: var(--black);
+  font-weight: 700;
+}
+
+.profile-podcast__title:hover,
+.profile-podcast__resume:hover {
+  color: var(--red);
+}
+
+.profile-podcast__show,
+.profile-podcast__position {
+  color: var(--grey);
+  font-size: 0.78rem;
+}
+
+.profile-podcast__actions {
+  align-items: flex-end;
+  flex-shrink: 0;
+}
+
+.profile-podcast__favorite {
+  color: var(--red);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.profile-podcast__resume {
+  color: var(--black);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+@media (max-width: 480px) {
+  .profile-podcast {
+    align-items: flex-start;
+  }
+
+  .profile-podcast__actions {
+    align-items: flex-end;
+  }
+}

@@ -1,603 +1,117 @@
-{% extends 'base_radio.html' %} {% load static %} {% block title %}{{ emission.titre}} | {{ parametres_station.nom }}{% endblock %} {% block extra_css %}
-
-<style>
-  :root {
-    --ink: #111111;
-    --ink-light: #444444;
-    --ink-muted: #888888;
-    --rule: #e0dcd6;
-    --bg: #faf9f7;
-    --bg-card: #ffffff;
-    --accent: #c0392b;
-    --accent-dim: #f5e8e6;
-    --serif: "Playfair Display", Georgia, serif;
-    --body-serif: "Source Serif 4", Georgia, serif;
-    --sans: "DM Sans", sans-serif;
-    --ease: cubic-bezier(0.25, 0.46, 0.45, 0.94);
-  }
-
-  body {
-    background: var(--bg);
-  }
-
-  /* ════════════════════════════════
-     HERO — cinématique avec cover image
-  ════════════════════════════════ */
-  .show-hero {
-    position: relative;
-    background: var(--ink);
-    overflow: hidden;
-    min-height: 420px;
-    display: flex;
-    align-items: flex-end;
-  }
-
-  .show-hero__bg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    opacity: 0.3;
-    filter: blur(1px) saturate(1.3);
-    transform: scale(1.06);
-    transition: transform 8s var(--ease);
-  }
-
-  .show-hero:hover .show-hero__bg {
-    transform: scale(1.09);
-  }
-
-  /* Quand il n'y a pas d'image */
-  .show-hero__fallback {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(
-        ellipse at 25% 70%,
-        rgba(192, 57, 43, 0.2) 0%,
-        transparent 55%
-      ),
-      var(--ink);
-  }
-
-  .show-hero__overlay {
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(
-      to top,
-      rgba(10, 10, 10, 0.97) 0%,
-      rgba(10, 10, 10, 0.55) 45%,
-      rgba(10, 10, 10, 0.1) 100%
-    );
-  }
-
-  /* Barre accent en haut */
-  .show-hero::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--accent), transparent 70%);
-    z-index: 3;
-  }
-
-  .show-hero__content {
-    position: relative;
-    z-index: 2;
-    width: 100%;
-    padding: 56px 0 60px;
-  }
-
-  /* Breadcrumb */
-  .show-breadcrumb {
-    font-family: var(--sans);
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: rgba(255, 255, 255, 0.35);
-    margin-bottom: 32px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .show-breadcrumb a {
-    color: rgba(255, 255, 255, 0.35);
-    text-decoration: none;
-    transition: color 0.2s;
-  }
-
-  .show-breadcrumb a:hover {
-    color: var(--accent);
-  }
-  .show-breadcrumb-sep {
-    opacity: 0.25;
-  }
-
-  /* Kicker */
-  .show-kicker {
-    font-family: var(--sans);
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--accent);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 18px;
-  }
-
-  .show-kicker::before {
-    content: "";
-    display: block;
-    width: 22px;
-    height: 2px;
-    background: var(--accent);
-  }
-
-  /* Titre */
-  .show-hero__title {
-    font-family: var(--serif);
-    font-size: clamp(2rem, 5vw, 3.8rem);
-    font-weight: 900;
-    line-height: 1.05;
-    letter-spacing: -0.025em;
-    color: #ffffff;
-    margin: 0 0 24px;
-    max-width: 720px;
-  }
-
-  /* Hosts */
-  .show-hero__hosts {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    padding: 9px 18px;
-    border: 1px solid rgba(255, 255, 255, 0.15);
-    border-radius: 2px;
-    font-family: var(--sans);
-    font-size: 12px;
-    font-weight: 400;
-    color: rgba(255, 255, 255, 0.6);
-    backdrop-filter: blur(4px);
-  }
-
-  .show-hero__hosts i {
-    color: var(--accent);
-  }
-
-  /* ════════════════════════════════
-     LAYOUT
-  ════════════════════════════════ */
-  .show-layout {
-    display: grid;
-    grid-template-columns: 1fr 320px;
-    gap: 0;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 24px 80px;
-    align-items: start;
-  }
-
-  /* ── Colonne principale ── */
-  .show-main {
-    padding: 52px 60px 52px 0;
-    border-right: 1px solid var(--rule);
-  }
-
-  /* Section label (réutilisable) */
-  .section-label {
-    font-family: var(--sans);
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--ink-muted);
-    padding-bottom: 14px;
-    border-bottom: 2px solid var(--ink);
-    margin-bottom: 28px;
-  }
-
-  /* Description de l'émission */
-  .show-description {
-    font-family: var(--body-serif);
-    font-size: 1.05rem;
-    line-height: 1.85;
-    color: var(--ink-light);
-    font-weight: 300;
-  }
-
-  .show-description p:first-of-type::first-letter {
-    font-family: var(--serif);
-    font-size: 4.2rem;
-    font-weight: 900;
-    line-height: 0.8;
-    float: left;
-    margin-right: 8px;
-    margin-top: 5px;
-    color: var(--accent);
-  }
-
-  .show-description p {
-    margin-bottom: 1.4em;
-  }
-
-  /* ── Épisodes section ── */
-  .show-episodes {
-    margin-top: 56px;
-    padding-top: 48px;
-    border-top: 1px solid var(--rule);
-  }
-
-  .show-episodes-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
-    margin-top: 0;
-  }
-
-  /* ════════════════════════════════
-     SIDEBAR
-  ════════════════════════════════ */
-  .show-sidebar {
-    padding: 52px 0 52px 44px;
-    position: sticky;
-    top: 24px;
-  }
-
-  /* ── Horaires ── */
-  .schedule-card {
-    background: var(--bg-card);
-    border-top: 3px solid var(--ink);
-    padding: 28px 24px;
-    margin-bottom: 24px;
-  }
-
-  .schedule-card__title {
-    font-family: var(--sans);
-    font-size: 10px;
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--ink-muted);
-    margin-bottom: 20px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .schedule-card__title i {
-    color: var(--accent);
-    font-size: 14px;
-  }
-
-  .schedule-item {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 0;
-    border-bottom: 1px solid var(--rule);
-  }
-
-  .schedule-item:last-child {
-    border-bottom: none;
-  }
-
-  .schedule-item__day {
-    font-family: var(--sans);
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--ink);
-  }
-
-  .schedule-item__time {
-    font-family: var(--serif);
-    font-size: 13px;
-    font-weight: 400;
-    color: var(--accent);
-    font-style: italic;
-  }
-
-  /* ── Live CTA ── */
-  .live-card {
-    background: var(--ink);
-    padding: 32px 24px;
-    position: relative;
-    overflow: hidden;
-  }
-
-  .live-card::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: radial-gradient(
-      ellipse at 30% 80%,
-      rgba(192, 57, 43, 0.25) 0%,
-      transparent 60%
-    );
-    pointer-events: none;
-  }
-
-  .live-card::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 3px;
-    background: linear-gradient(90deg, var(--accent), transparent 80%);
-  }
-
-  .live-card__inner {
-    position: relative;
-    z-index: 1;
-  }
-
-  .live-badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    font-family: var(--sans);
-    font-size: 9px;
-    font-weight: 700;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--accent);
-    margin-bottom: 14px;
-  }
-
-  .live-badge__dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--accent);
-    animation: livePulse 1.8s ease-in-out infinite;
-  }
-
-  @keyframes livePulse {
-    0%,
-    100% {
-      opacity: 1;
-      transform: scale(1);
-    }
-    50% {
-      opacity: 0.4;
-      transform: scale(0.75);
-    }
-  }
-
-  .live-card__title {
-    font-family: var(--serif);
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: #ffffff;
-    line-height: 1.2;
-    margin-bottom: 20px;
-  }
-
-  .live-card__btn {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    width: 100%;
-    padding: 13px 20px;
-    font-family: var(--sans);
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: var(--ink);
-    background: #ffffff;
-    border: none;
-    border-radius: 2px;
-    text-decoration: none;
-    transition: all 0.22s var(--ease);
-  }
-
-  .live-card__btn:hover {
-    background: var(--accent);
-    color: #ffffff;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(192, 57, 43, 0.35);
-  }
-
-  .live-card__btn i {
-    font-size: 16px;
-  }
-
-  /* ════════════════════════════════
-     ANIMATIONS
-  ════════════════════════════════ */
-  @keyframes showFadeUp {
-    from {
-      opacity: 0;
-      transform: translateY(16px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-
-  .show-hero__content > * {
-    animation: showFadeUp 0.6s var(--ease) both;
-  }
-
-  .show-breadcrumb {
-    animation-delay: 0.04s;
-  }
-  .show-kicker {
-    animation-delay: 0.1s;
-  }
-  .show-hero__title {
-    animation-delay: 0.16s;
-  }
-  .show-hero__hosts {
-    animation-delay: 0.24s;
-  }
-
-  .show-main > * {
-    animation: showFadeUp 0.55s var(--ease) both;
-  }
-  .section-label {
-    animation-delay: 0.3s;
-  }
-  .show-description {
-    animation-delay: 0.38s;
-  }
-  .show-episodes {
-    animation-delay: 0.44s;
-  }
-
-  /* ════════════════════════════════
-     RESPONSIVE
-  ════════════════════════════════ */
-  @media (max-width: 960px) {
-    .show-layout {
-      grid-template-columns: 1fr;
-      padding: 0 16px 60px;
-    }
-
-    .show-main {
-      padding: 36px 0;
-      border-right: none;
-      border-bottom: 1px solid var(--rule);
-    }
-
-    .show-sidebar {
-      padding: 36px 0;
-      position: static;
-    }
-
-    .show-episodes-grid {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  @media (max-width: 540px) {
-    .show-hero {
-      min-height: 340px;
-    }
-    .show-hero__title {
-      font-size: 1.85rem;
-    }
-    .show-description {
-      font-size: 0.97rem;
-    }
-    .show-description p:first-of-type::first-letter {
-      font-size: 3.2rem;
-    }
-  }
-</style>
-{% endblock %} {% block content %}
-<div style="background: var(--bg, #faf9f7)">
-  <!-- ══ HERO ══ -->
-  <div class="show-hero">
-    {% if emission.image_couverture %}
-    <img
-      src="{{ emission.image_couverture.url }}"
-      alt="{{ emission.titre }}"
-      class="show-hero__bg"
-    />
-    {% else %}
-    <div class="show-hero__fallback"></div>
-    {% endif %}
-
-    <div class="show-hero__overlay"></div>
-
-    <div class="show-hero__content">
-      <div class="container">
-        <!-- Breadcrumb -->
-        <nav class="show-breadcrumb" aria-label="breadcrumb">
-          <a href="{% url 'noyau:home' %}">Accueil</a>
-          <span class="show-breadcrumb-sep">/</span>
-          <a href="{% url 'emissions:liste' %}">Émissions</a>
-          <span class="show-breadcrumb-sep">/</span>
-          <span>{{ emission.titre|truncatewords:5 }}</span>
-        </nav>
-
-        <!-- Kicker -->
-        <p class="show-kicker">Émission</p>
-
-        <!-- Titre -->
-        <h1 class="show-hero__title">{{ emission.titre }}</h1>
-
-        <!-- Hosts -->
-        {% if emission.animateurs.exists %}
-        <div class="show-hero__hosts">
-          <i class="bi bi-person"></i>
-          Animé par&nbsp; {% for animateur in emission.animateurs.all %}
-          <strong style="color: #fff; font-weight: 500"
-            >{{ animateur.prenom }} {{ animateur.nom }}</strong
-          >{% if not forloop.last %},&nbsp;{% endif %} {% endfor %}
-        </div>
-        {% endif %}
-      </div>
-    </div>
-  </div>
-  <!-- /HERO -->
-
-  <!-- ══ LAYOUT ══ -->
-  <div class="show-layout">
-    <!-- ── Colonne principale ── -->
-    <main class="show-main">
-      <!-- Description -->
-      <p class="section-label">L'émission</p>
-      <div class="show-description">{{ emission.description|linebreaks }}</div>
-
-      <!-- Derniers épisodes -->
-      {% if derniers_episodes %}
+{% extends "base_radio.html" %} {% load static %} {% block title %}{{ emission.titre }} | {{ parametres_station.nom }}{% endblock %} {% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/detail_emission.css' %}?v=2" />
+{% endblock %}
+{% block content %}
+  <div data-style-id="emissions-detail-42">
+    <!-- ══ HERO ══ -->
+    <div class="show-hero">
+      {% if emission.image_src %}
+        <img src="{{ emission.image_src }}"
+             alt="{{ emission.titre }}"
+             class="show-hero__bg" />
+      {% else %}
+        <div class="show-hero__fallback"></div>
+      {% endif %}
+      <div class="show-hero__overlay"></div>
+      <div class="show-hero__content">
+        <div class="container">
+          <!-- Breadcrumb -->
+          <nav class="show-breadcrumb" aria-label="breadcrumb">
+            <a href="{% url 'noyau:home' %}">Accueil</a>
+            <span class="show-breadcrumb-sep">/</span>
+            <a href="{% url 'emissions:liste' %}">Émissions</a>
+            <span class="show-breadcrumb-sep">/</span>
+            <span>{{ emission.titre|truncatewords:5 }}</span>
+          </nav>
+          <!-- Kicker -->
+          <p class="show-kicker">Émission</p>
+          <!-- Titre -->
+          <h1 class="show-hero__title">{{ emission.titre }}</h1>
+          <!-- Hosts -->
+          {% if emission.animateurs.exists %}
+            <div class="show-hero__hosts">
+              <i class="bi bi-person"></i>
+              Animé par&nbsp; {% for animateur in emission.animateurs.all %}
+              <strong data-style-id="emissions-detail-41">{{ animateur.prenom }} {{ animateur.nom }}</strong>{% if not forloop.last %},&nbsp;{% endif %} {% endfor %}
+          </div>
+{% endif %}
+</div>
+</div>
+</div>
+<!-- /HERO -->
+<!-- ══ LAYOUT ══ -->
+<div class="show-layout">
+  <!-- ── Colonne principale ── -->
+  <main class="show-main">
+    <!-- Description -->
+    <p class="section-label">L'émission</p>
+    <div class="show-description">{{ emission.description|linebreaks }}</div>
+    <!-- Derniers épisodes -->
+    {% if derniers_episodes %}
       <div class="show-episodes">
         <p class="section-label">Derniers épisodes</p>
         <div class="show-episodes-grid">
           {% for episode in derniers_episodes %}
-          {% include 'components/carte_episode.html' with episode=episode %} {% endfor %}
+            {% include "components/carte_episode.html" with episode=episode %}
+          {% endfor %}
         </div>
       </div>
-      {% endif %}
-    </main>
-
-    <!-- ── Sidebar ── -->
-    <aside class="show-sidebar">
-      <!-- Horaires -->
-      {% if creneaux %}
+    {% endif %}
+  </main>
+  <!-- ── Sidebar ── -->
+  <aside class="show-sidebar">
+    <!-- Horaires -->
+    {% if creneaux %}
       <div class="schedule-card">
         <p class="schedule-card__title">
           <i class="bi bi-clock"></i> Horaires de diffusion
         </p>
         {% for block in creneaux %}
-        <div class="schedule-item">
-          <span class="schedule-item__day"
-            >{{ block.get_day_of_week_display }}</span
-          >
-          <span class="schedule-item__time">
-            {{ block.heure_debut|time:"H:i" }} – {{ block.heure_fin|time:"H:i" }}
-          </span>
-        </div>
+          <div class="schedule-item">
+            <span class="schedule-item__day">{{ block.get_day_of_week_display }}</span>
+            <span class="schedule-item__time">{{ block.heure_debut|time:"H:i" }} – {{ block.heure_fin|time:"H:i" }}</span>
+          </div>
         {% endfor %}
       </div>
+    {% endif %}
+    <div class="reminder-card">
+      <p class="reminder-card__title">Rappel de diffusion</p>
+      <p class="reminder-card__text">Recevez un e-mail 15 minutes avant le début de l’émission.</p>
+      {% if user.is_authenticated %}
+        {% if user.email %}
+          <form method="post"
+                action="{% url 'emissions:basculer_rappel' emission.identifiant %}">
+            {% csrf_token %}
+            <button class="reminder-card__button{% if rappel_actif %} reminder-card__button--active{% endif %}"
+                    type="submit">{% if rappel_actif %}Désactiver le rappel{% else %}Me rappeler{% endif %}</button>
+          </form>
+        {% else %}
+          <p class="reminder-card__text">Ajoutez une adresse e-mail à votre compte pour activer un rappel.</p>
+          <a class="reminder-card__link" href="{% url 'comptes:profile_edit' %}">Modifier mon profil</a>
+        {% endif %}
+      {% else %}
+        <a class="reminder-card__button"
+           href="{% url 'comptes:login' %}?next={{ request.get_full_path|urlencode }}">Se connecter pour activer</a>
       {% endif %}
-
-      <!-- Live CTA -->
-      <div class="live-card">
-        <div class="live-card__inner">
-          <p class="live-badge">
-            <span class="live-badge__dot"></span>
-            En ce moment
-          </p>
-          <p class="live-card__title">Écouter<br />en direct</p>
-          <a href="{% url 'direct:live' %}" class="live-card__btn">
-            <i class="bi bi-play-circle-fill"></i> Lancer le direct
-          </a>
-        </div>
+    </div>
+    <!-- Live CTA -->
+    <div class="live-card">
+      <div class="live-card__inner">
+        <p class="live-badge">
+          <span class="live-badge__dot"></span>
+          En ce moment
+        </p>
+        <p class="live-card__title">
+          Écouter
+          <br />
+          en direct
+        </p>
+        <a href="{% url 'direct:live' %}" class="live-card__btn">
+          <i class="bi bi-play-circle-fill"></i> Lancer le direct
+        </a>
       </div>
-    </aside>
-  </div>
+    </div>
+  </aside>
+</div>
 </div>
 {% endblock %}

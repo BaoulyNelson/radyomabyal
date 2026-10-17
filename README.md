@@ -5,9 +5,11 @@ Plateforme web complète pour station de radio avec streaming en direct, podcast
 ## 📋 Caractéristiques
 
 - **Streaming en direct** : Écoute du flux Icecast avec lecteur HTML5
+- **Dédicaces et messages vocaux** : Réception des messages d’auditeurs, en attente de modération avant diffusion
 - **Podcasts & Replays** : Bibliothèque d'épisodes avec filtres et recherche
 - **Gestion d'émissions** : Pages dédiées avec animateurs et horaires
 - **Programmation** : Grille horaire hebdomadaire
+- **Rappels d'émissions** : Rappel par e-mail 15 minutes avant un créneau suivi
 - **Administration** : Interface Django admin personnalisée
 - **Design rétro-moderne** : Identité visuelle audacieuse avec animations
 - **Responsive** : Mobile-first, fonctionne sur tous les appareils
@@ -156,6 +158,19 @@ Accéder à l'interface d'administration : **http://localhost:8000/admin**
 5. **Épisodes/Podcasts** : Upload d'épisodes audio avec métadonnées
 6. **Tags** : Catégoriser les épisodes
 7. **Messages de contact** : Consulter les messages des visiteurs
+8. **Messages d’auditeurs** : Écouter, approuver ou refuser les dédicaces et audios reçus
+
+## Rappels d'émissions
+
+Un auditeur connecté peut activer un rappel depuis la fiche d'une émission. La commande suivante envoie les e-mails prévus dans les 15 prochaines minutes et mémorise chaque occurrence pour éviter les doublons :
+
+```bash
+python manage.py envoyer_rappels_emissions
+```
+
+Pour que les rappels partent automatiquement, planifier cette commande toutes les cinq minutes. Sous Windows, créer une tâche dans le Planificateur de tâches avec `venv\Scripts\python.exe` comme programme, `manage.py envoyer_rappels_emissions` comme argument et le dossier du projet comme répertoire de démarrage. Sous Linux/macOS, une entrée cron peut exécuter la même commande depuis le dossier du projet.
+
+En développement, le backend e-mail console affiche les messages dans le terminal. En production, configurer un backend SMTP dans les variables d'environnement.
 
 ## 📁 Structure du Projet
 

@@ -1,0 +1,212 @@
+{% extends "base_actualites.html" %} {% load static %}{% load humanize %} {% block title %}Mon profil — {{ request.user.get_full_name|default:request.user.username }}{% endblock %} {% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/profil_inscription.css' %}" />
+{% endblock %}
+{% block content %}
+  <div class="container py-4">
+    <div class="row g-4">
+      <!-- ═══ SIDEBAR PROFIL ═════════════════════════════════════════════════ -->
+      <div class="col-lg-4">
+        <!-- Carte identité -->
+        <div class="bg-white rounded-3 shadow-sm overflow-hidden mb-3">
+          <!-- Banner -->
+          <div data-style-id="inscription-profil-98"></div>
+          <div data-style-id="inscription-profil-97">
+            <!-- Avatar -->
+            <div class="mb-3">
+              {% if profile.photo_profil %}
+                <img src="{{ profile.photo_profil.url }}"
+                     alt="Avatar"
+                     data-style-id="inscription-profil-96" />
+              {% else %}
+                <div data-style-id="inscription-profil-95"
+                     data-css-background="{{ profile.get_role_display_color }}">{{ profile.get_initials }}</div>
+              {% endif %}
+            </div>
+            <!-- Nom & rôle -->
+            <h2 data-style-id="inscription-profil-94">{{ request.user.get_full_name|default:request.user.username }}</h2>
+            <div class="mb-2">
+              <span data-style-id="inscription-profil-93"
+                    data-css-background="{{ profile.get_role_display_color }}">{{ profile.afficher_role }}</span>
+            </div>
+            {% if profile.biographie %}
+              <p data-style-id="inscription-profil-92">{{ profile.biographie }}</p>
+            {% endif %}
+            <!-- Infos contact -->
+            <ul data-style-id="inscription-profil-91">
+              <li class="mb-1">
+                <i class="bi bi-envelope me-2 text-danger"></i>{{ request.user.email }}
+              </li>
+              {% if profile.site_web %}
+                <li class="mb-1">
+                  <i class="bi bi-globe me-2 text-danger"></i>
+                  <a href="{{ profile.site_web }}"
+                     target="_blank"
+                     data-style-id="inscription-profil-90">{{ profile.site_web|truncatechars:30 }}</a>
+                </li>
+              {% endif %}
+              {% if profile.compte_twitter %}
+                <li class="mb-1">
+                  <i class="bi bi-twitter-x me-2 text-danger"></i>{{ profile.compte_twitter }}
+                </li>
+              {% endif %}
+              <li>
+                <i class="bi bi-calendar3 me-2 text-danger"></i>
+                Membre depuis {{ profile.cree_le|date:"F Y" }}
+              </li>
+            </ul>
+            <!-- Actions -->
+            <div class="d-flex flex-column gap-2">
+              <a href="{% url 'comptes:profile_edit' %}"
+                 class="btn btn-dark btn-sm w-100">
+                <i class="bi bi-pencil-fill me-2"></i>Modifier mon profil
+              </a>
+              <a href="{% url 'comptes:password_change' %}"
+                 class="btn btn-outline-secondary btn-sm w-100">
+                <i class="bi bi-shield-lock me-2"></i>Changer le mot de passe
+              </a>
+              <a href="{% url 'comptes:logout_confirm' %}"
+                 class="btn btn-outline-danger btn-sm w-100">
+                <i class="bi bi-box-arrow-right me-2"></i>Se déconnecter
+              </a>
+            </div>
+          </div>
+        </div>
+        <!-- Préférences -->
+        <div class="bg-white rounded-3 shadow-sm p-3">
+          <h6 data-style-id="inscription-profil-89">Préférences</h6>
+          <div data-style-id="inscription-profil-88">
+            <span><i class="bi bi-newspaper me-2 text-danger"></i>Newsletter</span>
+            {% if profile.abonnement_infolettre %}
+              <span class="badge bg-success">Activée</span>
+            {% else %}
+              <span class="badge bg-secondary">Désactivée</span>
+            {% endif %}
+          </div>
+          <div data-style-id="inscription-profil-87">
+            <span><i class="bi bi-bell me-2 text-danger"></i>Notifications</span>
+            {% if profile.notifications_courriel %}
+              <span class="badge bg-success">Activées</span>
+            {% else %}
+              <span class="badge bg-secondary">Désactivées</span>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      <!-- ═══ CONTENU PRINCIPAL ══════════════════════════════════════════════ -->
+      <div class="col-lg-8">
+        {% if progressions_podcast %}
+          <section class="profile-podcasts mb-4"
+                   aria-labelledby="profile-podcasts-title">
+            <div class="section-heading mb-3">
+              <h2 id="profile-podcasts-title">
+                <span class="section-heading__dot"></span> Mes podcasts
+              </h2>
+              <div class="section-heading__line"></div>
+            </div>
+            <div class="profile-podcasts__list">
+              {% for progression in progressions_podcast %}
+                <article class="profile-podcast">
+                  <div class="profile-podcast__info">
+                    <a class="profile-podcast__title"
+                       href="{{ progression.episode.obtenir_url_absolue }}">{{ progression.episode.titre }}</a>
+                    <span class="profile-podcast__show">{{ progression.episode.emission.titre }}</span>
+                    {% if progression.position_secondes %}
+                      <span class="profile-podcast__position">Reprise à {{ progression.position_affichee }}</span>
+                    {% endif %}
+                  </div>
+                  <div class="profile-podcast__actions">
+                    {% if progression.favori %}
+                      <span class="profile-podcast__favorite"><i class="bi bi-heart-fill"></i> Favori</span>
+                    {% endif %}
+                    <a class="profile-podcast__resume"
+                       href="{{ progression.episode.obtenir_url_absolue }}">
+                      {% if progression.position_secondes %}Reprendre{% else %}Écouter{% endif %}
+                      <i class="bi bi-arrow-right"></i>
+                    </a>
+                  </div>
+                </article>
+              {% endfor %}
+            </div>
+          </section>
+        {% endif %}
+        <!-- Accès admin si staff -->
+        {% if request.user.is_staff %}
+          <div data-style-id="inscription-profil-86">
+            <div>
+              <h5 data-style-id="inscription-profil-85">
+                <i class="bi bi-speedometer2 me-2 text-danger"></i>Accès Back-office
+              </h5>
+              <p data-style-id="inscription-profil-84">
+                Gérez les articles, catégories, utilisateurs et la configuration du
+                site.
+              </p>
+            </div>
+            <a href="{% url 'admin:index' %}"  data-style-id="inscription-profil-83">
+              <i class="bi bi-grid-3x3-gap-fill me-2"></i>Tableau de bord
+            </a>
+          </div>
+        {% endif %}
+        <!-- Mes articles -->
+        {% if user_articles %}
+          <div class="bg-white rounded-3 shadow-sm p-4">
+            <div class="section-heading mb-3">
+              <h2>
+                <span class="section-heading__dot"></span> Mes articles récents
+              </h2>
+              <div class="section-heading__line"></div>
+            </div>
+            {% for art in user_articles %}
+              <div data-style-id="inscription-profil-82">
+                {% if art.couverture %}
+                  <a href="{{ art.obtenir_url_absolue }}"
+                     data-style-id="inscription-profil-81">
+                    <img src="{{ art.couverture }}"
+                         alt="{{ art.titre }}"
+                         data-style-id="inscription-profil-80" />
+                  </a>
+                {% endif %}
+                <div class="flex-fill">
+                  <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                    {% if art.categorie %}
+                      <span data-style-id="inscription-profil-79"
+                            data-css-background="{{ art.categorie.couleur }}">{{ art.categorie.nom }}</span>
+                    {% endif %}
+                    <span data-style-id="inscription-profil-78"
+                          data-css-background="{% if art.statut == 'publie' %}#198754{% elif art.statut == 'a_la_une' %}var(--red){% else %}#6c757d{% endif %}">
+                      {{ art.get_status_display }}
+                    </span>
+                  </div>
+                  <div data-style-id="inscription-profil-77">
+                    <a href="{{ art.obtenir_url_absolue }}">{{ art.titre }}</a>
+                  </div>
+                  <div data-style-id="inscription-profil-76">
+                    <i class="bi bi-calendar3 me-1"></i>{{ art.cree_le|naturaltime }}
+                    <span class="ms-2"><i class="bi bi-eye me-1"></i>{{ art.vues|intcomma }}
+                    vues</span>
+                  </div>
+                </div>
+                {% if request.user.is_staff %}
+                  <a href="{% url 'admin:news_article_change' art.pk %}"
+                     class="btn btn-sm btn-outline-secondary align-self-start"
+                     title="Modifier">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                {% endif %}
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="bg-white rounded-3 shadow-sm p-5 text-center">
+            <i class="bi bi-pen display-3 text-muted"></i>
+            <h4 data-style-id="inscription-profil-75">Vous n'avez pas encore d'articles</h4>
+            {% if request.user.is_staff %}
+              <a href="{% url 'admin:news_article_add' %}" class="btn btn-danger mt-3">
+                <i class="bi bi-plus-lg me-1"></i>Écrire un article
+              </a>
+            {% endif %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+{% endblock %}

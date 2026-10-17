@@ -1,152 +1,174 @@
 {% load static %}
 <footer class="footer bg-dark text-white py-5 mt-5">
-    <div class="container">
-        <div class="row">
-            <div class="col-lg-4 mb-4 mb-lg-0">
-                <div class="footer-brand mb-3">
-                    {% if parametres_station %}
-                    <h3 class="text-brand mb-2">{{ parametres_station.nom }}</h3>
-                    <p class="text-accent">{{ parametres_station.frequence }}</p>
-                    {% endif %}
-                </div>
-                {% if parametres_station and parametres_station.description %}
-                <p class="text-muted">{{ parametres_station.description|truncatewords:20 }}</p>
-                {% endif %}
-            </div>
-            
-            <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
-                <h5 class="mb-3">Navigation</h5>
-                <ul class="list-unstyled">
-                    <li><a href="{% url 'noyau:home' %}" class="text-muted text-decoration-none">Accueil</a></li>
-                    <li><a href="{% url 'direct:live' %}" class="text-muted text-decoration-none">En Direct</a></li>
-                    <li><a href="{% url 'emissions:liste' %}" class="text-muted text-decoration-none">Émissions</a></li>
-                    <li><a href="{% url 'podcasts:liste_episodes' %}" class="text-muted text-decoration-none">Podcasts</a></li>
-                    <li><a href="{% url 'noyau:about' %}" class="text-muted text-decoration-none">À propos</a></li>
-                </ul>
-            </div>
-            
-            <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
-                <h5 class="mb-3">Contact</h5>
-                {% if parametres_station %}
-                <ul class="list-unstyled text-muted">
-                    {% if parametres_station.telephone %}
-                    <li class="mb-2">
-                        <i class="bi bi-telephone"></i> {{ parametres_station.telephone }}
-                    </li>
-                    {% endif %}
-                    {% if parametres_station.courriel %}
-                    <li class="mb-2">
-                        <i class="bi bi-envelope"></i> {{ parametres_station.courriel }}
-                    </li>
-                    {% endif %}
-                    {% if parametres_station.adresse %}
-                    <li class="mb-2">
-                        <i class="bi bi-geo-alt"></i> {{ parametres_station.adresse|truncatewords:10 }}
-                    </li>
-                    {% endif %}
-                </ul>
-                {% endif %}
-                <p class="mt-3 mb-0">
-                  
-                    <strong>
-                        <a href="https://wa.me/50944521822"
-                        target="_blank"
-                        rel="noopener"
-                        style="color: rgba(255,255,255,0.8); text-decoration: none;">
-                      Cliquez ici
-                        </a>
-                    </strong>
-                </p>
-            </div>
-            
-            <div class="col-lg-3">
-                <h5 class="mb-3">Suivez-nous</h5>
-                <div class="social-links d-flex gap-3 mb-3">
-                    {% if parametres_station %}
-                    {% if parametres_station.url_facebook %}
-                    <a href="{{ parametres_station.url_facebook }}" target="_blank" class="text-white fs-4" title="Facebook">
-                        <i class="bi bi-facebook"></i>
-                    </a>
-                    {% endif %}
-                    {% if parametres_station.url_twitter %}
-                    <a href="{{ parametres_station.url_twitter }}" target="_blank" class="text-white fs-4" title="Twitter/X">
-                        <i class="bi bi-twitter-x"></i>
-                    </a>
-                    {% endif %}
-                    {% if parametres_station.url_instagram %}
-                    <a href="{{ parametres_station.url_instagram }}" target="_blank" class="text-white fs-4" title="Instagram">
-                        <i class="bi bi-instagram"></i>
-                    </a>
-                    {% endif %}
-                    {% if parametres_station.url_youtube %}
-                    <a href="{{ parametres_station.url_youtube }}" target="_blank" class="text-white fs-4" title="YouTube">
-                        <i class="bi bi-youtube"></i>
-                    </a>
-                    {% endif %}
-                    {% if parametres_station.url_tiktok %}
-                    <a href="{{ parametres_station.url_tiktok }}" target="_blank" class="text-white fs-4" title="TikTok">
-                        <i class="bi bi-tiktok"></i>
-                    </a>
-                    {% endif %}
-                    {% endif %}
-                </div>
-                <div class="mt-4">
-                    <a href="{% url 'noyau:faire_don' %}" class="btn btn-outline-light btn-sm">
-                        <i class="bi bi-heart-fill"></i> Faire un Don
-                    </a>
-                </div>
-            </div>
+  <div class="container">
+    <div class="row">
+      <div class="col-lg-4 mb-4 mb-lg-0">
+        <div class="footer-brand mb-3">
+          {% if parametres_station and parametres_station.logo_src %}
+            <img src="{{ parametres_station.logo_src }}"
+                 alt="{{ parametres_station.nom }}"
+                 class="footer-logo-image" />
+          {% else %}
+            <img src="{% static 'images/logo.png' %}"
+                 alt="Radyo Mabyal FM"
+                 class="footer-logo-image" />
+          {% endif %}
+          {% if parametres_station %}
+            <h3 class="text-brand mb-2">{{ parametres_station.nom }}</h3>
+            <p class="text-accent">{{ parametres_station.frequence }}</p>
+          {% endif %}
         </div>
-        
-        <hr class="my-4 border-secondary">
-        
-        <div class="row">
-            <div class="col-md-6 text-center text-md-start">
-            <p class="text-muted mb-0">
-                &copy;
-                {% now "Y" as current_year %}
-                
-                {% if parametres_station and parametres_station.annee_creation and parametres_station.annee_creation|stringformat:"s" != current_year %}
-                    {{ parametres_station.annee_creation }}-{{ current_year }}
-                {% else %}
-                    {{ current_year }}
-                {% endif %}
-                
-                {{ parametres_station.nom }}. Tous droits réservés.
-                
-            </p>
-
-            </div>
-            <div class="col-md-6 text-center text-md-end">
-                <a href="{% url 'noyau:privacy' %}" class="text-muted text-decoration-none me-3">Confidentialité</a>
-                <a href="{% url 'noyau:terms' %}" class="text-muted text-decoration-none">Conditions</a>
-            </div>
+        {% if parametres_station and parametres_station.description %}
+          <p class="text-muted">{{ parametres_station.description|truncatewords:20 }}</p>
+        {% endif %}
+      </div>
+      <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+        <h5 class="mb-3">Navigation</h5>
+        <ul class="list-unstyled">
+          <li>
+            <a href="{% url 'noyau:home' %}" class="text-muted text-decoration-none">Accueil</a>
+          </li>
+          <li>
+            <a href="{% url 'direct:live' %}"
+               class="text-muted text-decoration-none">En Direct</a>
+          </li>
+          <li>
+            <a href="{% url 'emissions:liste' %}"
+               class="text-muted text-decoration-none">Émissions</a>
+          </li>
+          <li>
+            <a href="{% url 'podcasts:liste_episodes' %}"
+               class="text-muted text-decoration-none">Podcasts</a>
+          </li>
+          <li>
+            <a href="{% url 'noyau:about' %}"
+               class="text-muted text-decoration-none">À propos</a>
+          </li>
+        </ul>
+      </div>
+      <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
+        <h5 class="mb-3">Contact</h5>
+        {% if parametres_station %}
+          <ul class="list-unstyled text-muted">
+            {% if parametres_station.telephone %}
+              <li class="mb-2">
+                <i class="bi bi-telephone"></i> {{ parametres_station.telephone }}
+              </li>
+            {% endif %}
+            {% if parametres_station.courriel %}
+              <li class="mb-2">
+                <i class="bi bi-envelope"></i> {{ parametres_station.courriel }}
+              </li>
+            {% endif %}
+            {% if parametres_station.adresse %}
+              <li class="mb-2">
+                <i class="bi bi-geo-alt"></i> {{ parametres_station.adresse|truncatewords:10 }}
+              </li>
+            {% endif %}
+          </ul>
+        {% endif %}
+        <p class="mt-3 mb-0">
+          <strong>
+            <a href="https://wa.me/50944521822"
+               target="_blank"
+               rel="noopener"
+               data-style-id="components-pied_page-60">Cliquez ici</a>
+          </strong>
+        </p>
+      </div>
+      <div class="col-lg-3">
+        <h5 class="mb-3">Suivez-nous</h5>
+        <div class="social-links d-flex gap-3 mb-3">
+          {% if parametres_station %}
+            {% if parametres_station.url_facebook %}
+              <a href="{{ parametres_station.url_facebook }}"
+                 target="_blank"
+                 class="text-white fs-4"
+                 title="Facebook">
+                <i class="bi bi-facebook"></i>
+              </a>
+            {% endif %}
+            {% if parametres_station.url_twitter %}
+              <a href="{{ parametres_station.url_twitter }}"
+                 target="_blank"
+                 class="text-white fs-4"
+                 title="Twitter/X">
+                <i class="bi bi-twitter-x"></i>
+              </a>
+            {% endif %}
+            {% if parametres_station.url_instagram %}
+              <a href="{{ parametres_station.url_instagram }}"
+                 target="_blank"
+                 class="text-white fs-4"
+                 title="Instagram">
+                <i class="bi bi-instagram"></i>
+              </a>
+            {% endif %}
+            {% if parametres_station.url_youtube %}
+              <a href="{{ parametres_station.url_youtube }}"
+                 target="_blank"
+                 class="text-white fs-4"
+                 title="YouTube">
+                <i class="bi bi-youtube"></i>
+              </a>
+            {% endif %}
+            {% if parametres_station.url_tiktok %}
+              <a href="{{ parametres_station.url_tiktok }}"
+                 target="_blank"
+                 class="text-white fs-4"
+                 title="TikTok">
+                <i class="bi bi-tiktok"></i>
+              </a>
+            {% endif %}
+          {% endif %}
         </div>
+        <div class="mt-4">
+          <a href="{% url 'noyau:faire_don' %}"
+             class="btn btn-outline-light btn-sm">
+            <i class="bi bi-heart-fill"></i> Faire un Don
+          </a>
+        </div>
+      </div>
     </div>
-    <!-- Back to top -->
+    <hr class="my-4 border-secondary" />
+    <div class="row">
+      <div class="col-md-6 text-center text-md-start">
+        <p class="text-muted mb-0">
+          © {% now "Y" as current_year %} {% if parametres_station and parametres_station.annee_creation and parametres_station.annee_creation|stringformat:"s" != current_year %}
+          {{ parametres_station.annee_creation }}-{{ current_year }} {% else %}
+          {{ current_year }} {% endif %} {{ parametres_station.nom }}. Tous
+        droits réservés.
+      </p>
+    </div>
+    <div class="col-md-6 text-center text-md-end">
+      <a href="{% url 'noyau:privacy' %}"
+         class="text-muted text-decoration-none me-3">Confidentialité</a>
+      <a href="{% url 'noyau:terms' %}"
+         class="text-muted text-decoration-none">Conditions</a>
+    </div>
+  </div>
+</div>
+<!-- Back to top -->
 <button type="button"
-  class="btn btn-secondary btn-sm rounded-circle shadow position-fixed bottom-0 end-0 m-4 d-none"
-  id="btnBackToTop"
-  aria-label="Retour en haut"
-  title="Retour en haut">↑</button>
-
-
+        class="btn btn-secondary btn-sm rounded-circle shadow position-fixed bottom-0 end-0 m-4 d-none"
+        id="btnBackToTop"
+        aria-label="Retour en haut"
+        title="Retour en haut">↑</button>
 <script>
-  (function () {
-    const btn = document.getElementById("btnBackToTop");
+    (function () {
+      const btn = document.getElementById("btnBackToTop");
 
-    window.addEventListener("scroll", () => {
-      if (window.scrollY > 300) {
-        btn.classList.remove("d-none");
-      } else {
-        btn.classList.add("d-none");
-      }
-    });
+      window.addEventListener("scroll", () => {
+        if (window.scrollY > 300) {
+          btn.classList.remove("d-none");
+        } else {
+          btn.classList.add("d-none");
+        }
+      });
 
-    btn.addEventListener("click", () => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    });
-  })();
+      btn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    })();
 </script>
-
 </footer>

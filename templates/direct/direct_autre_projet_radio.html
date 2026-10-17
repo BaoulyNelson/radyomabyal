@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block contenu %}
+<section class="hero-radio" aria-labelledby="titre-radio">
+  <img class="hero-photo" src="https://images.unsplash.com/photo-1516280440614-37939bbacd81?auto=format&amp;fit=crop&amp;w=2000&amp;q=88" alt="Une chanteuse au micro sur une scène baignée de lumière" fetchpriority="high">
+  <div class="hero-voile" aria-hidden="true"></div>
+  <div class="hero-contenu">
+    <div class="hero-identite">
+      <span class="hero-surtitre">La radio d’ici, partout avec vous</span>
+      <h1 id="titre-radio">Radio<br><em>Lakay</em></h1>
+      <p class="hero-accroche">La voix de chez nous.<br>Le son qui nous rassemble.</p>
+      <button class="grosbouton" onclick="basculerLecture()"><span class="p">Écouter le direct</span><span class="q">Mettre en pause</span></button>
+    </div>
+    <div class="hero-antenne" aria-label="Titre en cours">
+      <div class="disque hero-disque">
+        <span class="hero-pochette-fallback" aria-hidden="true">RL</span>
+        <img id="pochetteGrand" alt="Pochette du titre en cours" hidden><i></i>
+      </div>
+      <div class="hero-infos">
+        <span class="hero-en-lecture"><i></i> À L’ÉCOUTE</span>
+        <h2 id="titreGrand">Direct</h2>
+        <p class="artiste" id="artisteGrand"></p>
+        <p id="emissionGrand" class="hero-emission"></p>
+        <div class="egaliseur" id="egaliseur" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="zone-communaute">
+  <div>
+    <span class="eyebrow">À vous le micro</span>
+    <h2>Dédicace</h2>
+    <p>Envoyez un message ou une note vocale à l’équipe de Radio Lakay.</p>
+{% if user.is_authenticated %}
+    <form class="formulaire-dedicace" onsubmit="return envoyerDedicace(this)">
+      <input name="texte" placeholder="Votre message">
+      <input type="file" name="audio" accept="audio/*" capture>
+      <button>Envoyer la dédicace</button>
+    </form>
+    {% else %}<p><a href="/admin/login/?next=/">Connectez-vous</a> pour envoyer une dédicace.</p>{% endif %}
+  </div>
+  <div>
+    <span class="eyebrow">La communauté</span>
+    <h2>Chat en direct</h2>
+    {% if user.is_authenticated %}
+      <div id="chat"></div>
+      <div class="saisie-chat"><input id="msg" placeholder="Écrire un message"><button onclick="envoyerChat()">Envoyer</button></div>
+    {% else %}
+      <p><a href="/admin/login/?next=/">Connectez-vous</a> pour dédicacer, voter et discuter avec les auditeurs.</p>
+    {% endif %}
+  </div>
+</section>
+<script>document.getElementById('egaliseur').innerHTML=Array.from({length:28},()=>'<u></u>').join('')</script>
+<script>
+function envoyerDedicace(f){fetch('/communaute/dedicace/',{method:'POST',headers:{'X-CSRFToken':jeton()},body:new FormData(f)}).then(()=>{f.reset();alert('Envoyé !')});return false}
+function envoyerChat(){const m=document.getElementById('msg');fetch('/communaute/chat/',{method:'POST',headers:{'X-CSRFToken':jeton()},body:JSON.stringify({texte:m.value})});m.value=''}
+function majChat(){const c=document.getElementById('chat');if(!c)return;fetch('/communaute/chat/').then(r=>r.json()).then(d=>c.innerHTML=d.messages.map(x=>`<p><b>${x.auteur}</b> ${x.texte}</p>`).join(''))}
+majChat();clearInterval(window.minuteurChat);window.minuteurChat=setInterval(majChat,5000);
+</script>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "comptes/base_auth.html" %}
+{% load static %}
+{% block extra_css %}
+  <link rel="stylesheet"
+        href="{% static 'css/confirmer_deconnexion_inscription.css' %}" />
+{% endblock %}
+{% block auth_title %}Déconnexion{% endblock %} {% block panel_quote %}
+<blockquote>
+  À très vite
+  <br />
+  sur <em>Radyo</em>
+  <br />
+  MabyalFM.
+</blockquote>
+<p>— L'actualité vous attend demain</p>
+{% endblock %}
+{% block form_content %}
+  <div class="text-center mb-4">
+    <div data-style-id="inscription-confirmer_deconnexion-36">
+      <i data-style-id="inscription-confirmer_deconnexion-35"></i>
+    </div>
+    <h1 class="auth-form-title">Se déconnecter ?</h1>
+    <p class="auth-form-subtitle">
+      Vous êtes connecté en tant que
+      <strong data-style-id="inscription-confirmer_deconnexion-34">
+        {{ request.user.get_full_name|default:request.user.username }} </strong>.
+      <br />
+      Souhaitez-vous vraiment quitter votre session ?
+    </p>
+  </div>
+  <!-- Avatar + identité -->
+  <div data-style-id="inscription-confirmer_deconnexion-33">
+    {% if request.user.profile.photo_profil %}
+      <img src="{{ request.user.profile.photo_profil.url }}"
+           alt="Avatar"
+           data-style-id="inscription-confirmer_deconnexion-32" />
+    {% else %}
+      <div data-style-id="inscription-confirmer_deconnexion-31"
+           data-css-background="{{ request.user.profile.get_role_display_color }}">
+        {{ request.user.profile.get_initials }}
+      </div>
+    {% endif %}
+    <div>
+      <div data-style-id="inscription-confirmer_deconnexion-30">
+        {{ request.user.get_full_name|default:request.user.username }}
+      </div>
+      <div data-style-id="inscription-confirmer_deconnexion-29">
+        {{ request.user.email }}
+        <span data-style-id="inscription-confirmer_deconnexion-28"
+              data-css-background="{{ request.user.profile.get_role_display_color }}">
+          {{ request.user.profile.get_role_display }}
+        </span>
+      </div>
+    </div>
+  </div>
+  <!-- Boutons -->
+  <form method="post" action="{% url 'comptes:logout' %}">
+    {% csrf_token %}
+    <button type="submit" class="fm-btn-primary mb-3">
+      <i class="bi bi-box-arrow-right"></i>
+      Oui, me déconnecter
+    </button>
+  </form>
+  <a href="{% url 'comptes:profile' %}"
+     onmouseover="this.style.borderColor = 'var(--dark)'"
+     onmouseout="this.style.borderColor = 'var(--border)'"
+     data-style-id="inscription-confirmer_deconnexion-27">
+    <i class="bi bi-arrow-left"></i>
+    Non, rester connecté
+  </a>
+  <div class="auth-link mt-4">
+    <a href="{% url 'actualites:accueil' %}">
+      <i class="bi bi-house-fill me-1"></i>Retour à l'accueil
+    </a>
+  </div>
+{% endblock %}

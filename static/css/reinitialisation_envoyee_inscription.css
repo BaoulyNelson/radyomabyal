@@ -1,0 +1,22 @@
+
+
+[data-style-id="inscription-reinitialisation_envoyee-20"] {
+  font-size: 0.95rem;
+  line-height: 1.7;
+}
+
+[data-style-id="inscription-reinitialisation_envoyee-21"] {
+  color: #198754;
+  font-size: 2rem;
+}
+
+[data-style-id="inscription-reinitialisation_envoyee-22"] {
+  width: 80px;
+  height: 80px;
+  background: rgba(25, 135, 84, 0.1);
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}

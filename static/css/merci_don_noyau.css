@@ -1,0 +1,216 @@
+
+
+:root {
+  --green: #2ecc71;
+  --green-dark: #27ae60;
+  --blue-dark: #1a2a4a;
+  --text: #2d3748;
+  --muted: #718096;
+  --border: #e0e4ef;
+}
+
+.merci-page {
+  max-width: 680px;
+  margin: 60px auto;
+  padding: 0 16px;
+  text-align: center;
+}
+
+/* ── Icône animée ── */
+.merci-icon-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 28px;
+}
+.merci-icon-wrap .circle-bg {
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e53e3e, #fc8181);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: pulse 2s ease-in-out infinite;
+}
+.merci-icon-wrap .circle-bg span {
+  font-size: 3rem;
+}
+@keyframes pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(229, 62, 62, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 0 16px rgba(229, 62, 62, 0);
+  }
+}
+
+/* ── Titre ── */
+.merci-page h1 {
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--text);
+  margin-bottom: 10px;
+}
+.merci-page .subtitle {
+  font-size: 1.05rem;
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 520px;
+  margin: 0 auto 36px;
+}
+
+/* ── Carte impact ── */
+.impact-card {
+  background: linear-gradient(135deg, #1a2a4a, #2c5282);
+  border-radius: 20px;
+  padding: 32px;
+  color: #fff;
+  margin-bottom: 32px;
+  text-align: left;
+}
+.impact-card h3 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin-bottom: 20px;
+  text-align: center;
+  letter-spacing: 0.3px;
+}
+.impact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 14px;
+}
+.impact-item {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  padding: 16px 12px;
+  text-align: center;
+  transition: background 0.2s;
+}
+.impact-item:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+.impact-item .i-icon {
+  font-size: 1.8rem;
+  margin-bottom: 6px;
+}
+.impact-item .i-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1.4;
+}
+
+/* ── Citation ── */
+.quote-block {
+  background: #f8f9fc;
+  border-left: 4px solid var(--green);
+  border-radius: 0 12px 12px 0;
+  padding: 18px 22px;
+  margin-bottom: 32px;
+  text-align: left;
+}
+.quote-block p {
+  font-size: 0.95rem;
+  color: var(--text);
+  font-style: italic;
+  margin: 0;
+  line-height: 1.7;
+}
+.quote-block .author {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 8px;
+  font-style: normal;
+  font-weight: 600;
+}
+
+/* ── Boutons d'action ── */
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  margin-bottom: 36px;
+}
+.btn-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--blue-dark);
+  color: #fff;
+  padding: 13px 26px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    transform 0.1s;
+}
+.btn-home:hover {
+  background: #243b5e;
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.btn-share {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #fff;
+  color: var(--text);
+  border: 2px solid var(--border);
+  padding: 13px 26px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition:
+    border-color 0.2s,
+    transform 0.1s;
+  cursor: pointer;
+}
+.btn-share:hover {
+  border-color: var(--green);
+  color: var(--green);
+  transform: translateY(-1px);
+}
+
+.btn-don-encore {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #e53e3e;
+  color: #fff;
+  padding: 13px 26px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition:
+    background 0.2s,
+    transform 0.1s;
+}
+.btn-don-ennoyau:hover {
+  background: #c53030;
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+/* ── Note finale ── */
+.final-note {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.7;
+  border-top: 1px solid var(--border);
+  padding-top: 20px;
+}
+.final-note a {
+  color: var(--green);
+  text-decoration: none;
+  font-weight: 600;
+}

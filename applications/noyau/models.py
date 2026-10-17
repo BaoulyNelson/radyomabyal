@@ -44,6 +44,15 @@ class StationSettings(models.Model):
 
     # ── Streaming ─────────────────────────────────────────────────────────────
     url_flux_icecast = models.URLField("URL flux Icecast", max_length=500, blank=True)
+    url_video_direct = models.URLField(
+        "URL d’intégration vidéo du studio",
+        max_length=1000,
+        blank=True,
+        help_text=(
+            "URL d’intégration fournie par la plateforme vidéo, par exemple "
+            "https://www.youtube-nocookie.com/embed/IDENTIFIANT."
+        ),
+    )
 
     # ── Réseaux sociaux ───────────────────────────────────────────────────────
     url_facebook = models.URLField("Facebook", max_length=500, blank=True)
@@ -114,6 +123,7 @@ class Animateur(models.Model):
     bio = models.TextField(blank=True)
     # Ajout du champ image
     logo = models.ImageField(upload_to="animateurs/logos/", blank=True, null=True)
+    url_photo = models.URLField("Photo (URL externe)", max_length=1000, blank=True)
     role = models.CharField(max_length=100, blank=True)
     facebook = models.URLField(blank=True)
     twitter = models.URLField(blank=True)
@@ -122,6 +132,14 @@ class Animateur(models.Model):
 
     def __str__(self):
         return f"{self.prenom} {self.nom}"
+
+    @property
+    def photo_src(self):
+        if self.url_photo:
+            return self.url_photo
+        if self.logo:
+            return self.logo.url
+        return ""
 
 
 class Parrain(models.Model):

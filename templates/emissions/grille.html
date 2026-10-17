@@ -1,402 +1,91 @@
-{% extends 'base_radio.html' %} {% load static %} {% block title %}Programmation
-| {{ parametres_station.nom }}{% endblock %} {% block content %}
-
-<!-- Hero -->
-<section class="page-header py-5 bg-light">
-  <div class="container text-center">
-    <h1 class="display-4 text-brand mb-3">Programmation</h1>
-    <p class="lead text-muted">Notre grille horaire hebdomadaire</p>
-  </div>
-  <div class="sched-hero-deco" aria-hidden="true">
-    <span>L</span><span>U</span><span>N</span><span>D</span><span>I</span>
-  </div>
-</section>
-
-<!-- Schedule -->
-<section class="sched-section">
-  <div class="sched-container">
-    <!-- Day tabs -->
-    <div class="sched-tabs" role="tablist">
-      {% for day, blocks in grille.items %}
-      <button
-        class="sched-tab {% if forloop.first %}active{% endif %}"
-        onclick="schedShowDay('sday-{{ forloop.counter }}', this)"
-        role="tab"
-        aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
-      >
-        <span class="sched-tab-day">{{ day|slice:":3"|upper }}</span>
-        <span class="sched-tab-full">{{ day }}</span>
-        <span class="sched-tab-count">{{ blocks|length }}</span>
-      </button>
-      {% endfor %}
+{% extends "base_radio.html" %}
+{% load static %}
+{% block title %}Programmation | {{ parametres_station.nom }}{% endblock %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/grille_emission.css' %}?v=2" />
+{% endblock %}
+{% block content %}
+  <!-- Hero -->
+  <section class="sched-hero">
+    <div class="sched-hero-inner">
+      <h1 class="sched-hero-title">Programmation</h1>
+      <p class="sched-hero-sub">Notre grille horaire hebdomadaire</p>
     </div>
-
-    <!-- Day panels -->
-    {% for day, blocks in grille.items %}
-    <div
-      class="sched-panel {% if forloop.first %}active{% endif %}"
-      id="sday-{{ forloop.counter }}"
-      role="tabpanel"
-    >
-      {% if blocks %}
-      <div class="sched-blocks">
-        {% for block in blocks %}
-        <a
-          href="{{ block.emission.obtenir_url_absolue }}"
-          class="sched-block"
-          style="animation-delay: {{ forloop.counter0 }}80ms"
-        >
-          <!-- Time column -->
-          <div class="sched-block-time">
-            <span class="sched-time-start"
-              >{{ block.heure_debut|time:"H:i" }}</span
-            >
-            <span class="sched-time-sep">↓</span>
-            <span class="sched-time-end">{{ block.heure_fin|time:"H:i" }}</span>
-          </div>
-
-          <!-- Divider -->
-          <div class="sched-block-line" aria-hidden="true"></div>
-
-          <!-- Info -->
-          <div class="sched-block-info">
-            <div class="sched-block-title">{{ block.emission.titre }}</div>
-            {% if block.emission.animateurs.exists %}
-            <div class="sched-block-host">
-              <i class="bi bi-mic-fill"></i>
-              {% for animateur in block.emission.animateurs.all %} {{ animateur.prenom }}
-              {{ animateur.nom }}{% if not forloop.last %}, {% endif %} {%endfor %}
-            </div>
-            {% endif %} {% if block.recurrent %}
-            <div class="sched-block-tag">
-              <i class="bi bi-arrow-repeat"></i> Récurrent
-            </div>
-            {% endif %}
-          </div>
-
-          <!-- Arrow -->
-          <div class="sched-block-arrow" aria-hidden="true">
-            <i class="bi bi-arrow-right"></i>
-          </div>
-        </a>
+    <div class="sched-hero-deco" aria-hidden="true">
+      <span id="sched-hero-day">{% for day, blocks in grille.items %}{% if forloop.first %}{{ day|upper }}{% endif %}{% endfor %}</span>
+    </div>
+  </section>
+  <!-- Schedule -->
+  <section class="sched-section">
+    <div class="sched-container">
+      <!-- Day tabs -->
+      <div class="sched-tabs" role="tablist">
+        {% for day, blocks in grille.items %}
+          <button type="button"
+                  class="sched-tab {% if forloop.first %}active{% endif %}"
+                  onclick="schedShowDay('sday-{{ forloop.counter }}', this)"
+                  role="tab"
+                  aria-selected="{% if forloop.first %}true{% else %}false{% endif %}">
+            <span class="sched-tab-day">{{ day|slice:":3"|upper }}</span>
+            <span class="sched-tab-full">{{ day }}</span>
+            <span class="sched-tab-count">{{ blocks|length }}</span>
+          </button>
         {% endfor %}
       </div>
-
+      <!-- Day panels -->
+      {% for day, blocks in grille.items %}
+        <div class="sched-panel {% if forloop.first %}active{% endif %}"
+             id="sday-{{ forloop.counter }}"
+             role="tabpanel">
+          {% if blocks %}
+            <div class="sched-blocks">
+              {% for block in blocks %}
+                <a class="sched-block"
+                   href="{{ block.emission.obtenir_url_absolue }}"
+                   data-style-id="emissions-grille-38"
+                   data-css-animation-delay="{{ forloop.counter0 }}80ms">
+                  <!-- Time column -->
+                  <div class="sched-block-time">
+                    <span class="sched-time-start">{{ block.heure_debut|time:"H:i" }}</span>
+                    <span class="sched-time-sep">↓</span>
+                    <span class="sched-time-end">{{ block.heure_fin|time:"H:i" }}</span>
+                  </div>
+                  <!-- Divider -->
+                  <div class="sched-block-line" aria-hidden="true"></div>
+                  <!-- Info -->
+                  <div class="sched-block-info">
+                    <div class="sched-block-title">{{ block.emission.titre }}</div>
+                    {% if block.emission.animateurs.exists %}
+                      <div class="sched-block-host">
+                        <i class="bi bi-mic-fill"></i>
+                        {% for animateur in block.emission.animateurs.all %} {{ animateur.prenom }} {{ animateur.nom }}{% if not forloop.last %},
+                        {% endif %}
+                    {% endfor %}
+                  </div>
+              {% endif %}
+              {% if block.recurrent %}
+                <div class="sched-block-tag">
+                  <i class="bi bi-arrow-repeat"></i> Récurrent
+                </div>
+              {% endif %}
+            </div>
+            <!-- Arrow -->
+            <div class="sched-block-arrow" aria-hidden="true">
+              <i class="bi bi-arrow-right"></i>
+            </div>
+            </a>
+          {% endfor %}
+        </div>
       {% else %}
-      <div class="sched-empty">
-        <div class="sched-empty-icon">♫</div>
-        <div class="sched-empty-text">Musique non-stop</div>
-      </div>
+        <div class="sched-empty">
+          <div class="sched-empty-icon">♫</div>
+          <div class="sched-empty-text">Musique non-stop</div>
+        </div>
       {% endif %}
     </div>
-    {% endfor %}
-  </div>
+{% endfor %}
+</div>
 </section>
-
-<style>
-  /* ── Fonts ── */
-  @import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap');
-
-  /* ── Variables ── */
-  :root {
-      --brand: {{ parametres_station.couleur_primaire|default:"#FF4500" }};
-      --brand-dim: color-mix(in srgb, var(--brand) 12%, transparent);
-      --ink: #111;
-      --muted: #888;
-      --border: #e5e5e5;
-      --bg: #fafafa;
-      --card-bg: #fff;
-      --radius: 0.75rem;
-  }
-
-  /* ── Hero ── */
-  .sched-hero {
-      position: relative;
-      background: var(--ink);
-      color: #fff;
-      padding: 5rem 2rem 4rem;
-      overflow: hidden;
-      text-align: center;
-  }
-
-  .sched-hero-inner { position: relative; z-index: 2; }
-
-  .sched-eyebrow {
-      font-family: 'DM Sans', sans-serif;
-      font-size: .72rem;
-      font-weight: 600;
-      letter-spacing: .25em;
-      text-transform: uppercase;
-      color: var(--brand);
-      margin-bottom: .75rem;
-  }
-
-  .sched-hero-title {
-      font-family: 'Bebas Neue', cursive;
-      font-size: clamp(3.5rem, 10vw, 7rem);
-      line-height: 1;
-      letter-spacing: .02em;
-      margin: 0 0 .5rem;
-      color: #fff;
-  }
-
-  .sched-hero-sub {
-      font-family: 'DM Sans', sans-serif;
-      color: rgba(255,255,255,.45);
-      font-size: 1rem;
-      margin: 0;
-  }
-
-  /* Decorative text behind hero */
-  .sched-hero-deco {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: .1em;
-      pointer-events: none;
-      z-index: 1;
-      overflow: hidden;
-  }
-
-  .sched-hero-deco span {
-      font-family: 'Bebas Neue', cursive;
-      font-size: clamp(6rem, 20vw, 18rem);
-      color: rgba(255,255,255,.03);
-      line-height: 1;
-  }
-
-  /* ── Section ── */
-  .sched-section {
-      background: var(--bg);
-      padding: 3rem 1.5rem 5rem;
-  }
-
-  .sched-container {
-      max-width: 860px;
-      margin: 0 auto;
-  }
-
-  /* ── Tabs ── */
-  .sched-tabs {
-      display: flex;
-      gap: 0;
-      border-bottom: 2px solid var(--border);
-      margin-bottom: 2.5rem;
-      overflow-x: auto;
-      scrollbar-width: none;
-  }
-
-  .sched-tabs::-webkit-scrollbar { display: none; }
-
-  .sched-tab {
-      background: none;
-      border: none;
-      padding: .9rem 1.4rem;
-      cursor: pointer;
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: .25rem;
-      transition: all .2s;
-      flex-shrink: 0;
-  }
-
-  .sched-tab::after {
-      content: '';
-      position: absolute;
-      bottom: -2px; left: 0; right: 0;
-      height: 2px;
-      background: var(--brand);
-      transform: scaleX(0);
-      transition: transform .25s;
-  }
-
-  .sched-tab.active::after { transform: scaleX(1); }
-
-  .sched-tab-day {
-      font-family: 'Bebas Neue', cursive;
-      font-size: 1.1rem;
-      letter-spacing: .1em;
-      color: #bbb;
-      transition: color .2s;
-  }
-
-  .sched-tab-full { display: none; }
-
-  .sched-tab.active .sched-tab-day { color: var(--brand); }
-
-  .sched-tab-count {
-      font-family: 'DM Sans', sans-serif;
-      font-size: .65rem;
-      font-weight: 600;
-      background: var(--border);
-      color: var(--muted);
-      padding: .05rem .4rem;
-      border-radius: 1rem;
-      transition: all .2s;
-  }
-
-  .sched-tab.active .sched-tab-count {
-      background: var(--brand);
-      color: #fff;
-  }
-
-  /* ── Panels ── */
-  .sched-panel { display: none; }
-  .sched-panel.active { display: block; }
-
-  /* ── Blocks ── */
-  .sched-blocks {
-      display: flex;
-      flex-direction: column;
-      gap: .6rem;
-  }
-
-  .sched-block {
-      display: flex;
-      align-items: center;
-      gap: 1.25rem;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.1rem 1.25rem;
-      text-decoration: none;
-      color: inherit;
-      box-shadow: 0 1px 4px rgba(0,0,0,.04);
-      transition: transform .2s, box-shadow .2s, border-color .2s;
-      animation: schedFadeUp .35s ease both;
-  }
-
-  @keyframes schedFadeUp {
-      from { opacity: 0; transform: translateY(10px); }
-      to   { opacity: 1; transform: translateY(0); }
-  }
-
-  .sched-block:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 20px rgba(0,0,0,.08);
-      border-color: var(--brand);
-      text-decoration: none;
-      color: inherit;
-  }
-
-  /* Time */
-  .sched-block-time {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: .15rem;
-      min-width: 52px;
-      flex-shrink: 0;
-  }
-
-  .sched-time-start {
-      font-family: 'Bebas Neue', cursive;
-      font-size: 1.15rem;
-      letter-spacing: .05em;
-      color: var(--ink);
-      line-height: 1;
-  }
-
-  .sched-time-sep {
-      font-size: .6rem;
-      color: var(--muted);
-  }
-
-  .sched-time-end {
-      font-family: 'DM Sans', sans-serif;
-      font-size: .72rem;
-      color: var(--muted);
-  }
-
-  /* Divider */
-  .sched-block-line {
-      width: 1px;
-      height: 40px;
-      background: var(--border);
-      flex-shrink: 0;
-  }
-
-  /* Info */
-  .sched-block-info { flex: 1; overflow: hidden; }
-
-  .sched-block-title {
-      font-family: 'DM Sans', sans-serif;
-      font-size: 1rem;
-      font-weight: 600;
-      color: var(--ink);
-      margin-bottom: .2rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-  }
-
-  .sched-block-host {
-      font-size: .8rem;
-      color: var(--muted);
-      display: flex;
-      align-items: center;
-      gap: .3rem;
-  }
-
-  .sched-block-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: .25rem;
-      font-size: .65rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: .06em;
-      color: #f59f00;
-      background: #fff9db;
-      border: 1px solid #ffe066;
-      padding: .15rem .5rem;
-      border-radius: .3rem;
-      margin-top: .3rem;
-  }
-
-  /* Arrow */
-  .sched-block-arrow {
-      color: var(--border);
-      font-size: 1rem;
-      transition: color .2s, transform .2s;
-      flex-shrink: 0;
-  }
-
-  .sched-block:hover .sched-block-arrow {
-      color: var(--brand);
-      transform: translateX(3px);
-  }
-
-  /* ── Empty ── */
-  .sched-empty {
-      text-align: center;
-      padding: 4rem 2rem;
-      color: var(--muted);
-  }
-
-  .sched-empty-icon {
-      font-size: 2.5rem;
-      margin-bottom: .75rem;
-      opacity: .3;
-  }
-
-  .sched-empty-text {
-      font-family: 'DM Sans', sans-serif;
-      font-size: .9rem;
-      letter-spacing: .05em;
-  }
-
-  /* ── Responsive ── */
-  @media (max-width: 480px) {
-      .sched-tab { padding: .75rem .9rem; }
-      .sched-block { gap: .9rem; padding: .9rem 1rem; }
-  }
-</style>
-
 <script>
   function schedShowDay(panelId, tab) {
     document
@@ -409,7 +98,8 @@
     document.getElementById(panelId).classList.add("active");
     tab.classList.add("active");
     tab.setAttribute("aria-selected", "true");
+    document.getElementById("sched-hero-day").textContent =
+      tab.querySelector(".sched-tab-full").textContent.trim().toUpperCase();
   }
 </script>
-
 {% endblock %}

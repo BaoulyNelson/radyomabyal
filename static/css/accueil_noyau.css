@@ -1,0 +1,53 @@
+[data-style-id="noyau-accueil-72"] {
+  padding-left: 0;
+  padding-right: 0;
+  max-width: 100%;
+}
+
+[data-style-id="noyau-accueil-73"] {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+}
+
+.home-schedule {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  width: min(100%, 24rem);
+  margin: 1.25rem auto 0;
+}
+
+.home-schedule-card {
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.85rem 1rem;
+  border-left: 3px solid var(--accent-color);
+  background: rgba(0, 0, 0, 0.48);
+  color: #fff;
+  text-align: left;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.home-schedule-card:hover {
+  background: rgba(0, 0, 0, 0.68);
+  color: #fff;
+  text-decoration: none;
+}
+
+.home-schedule-label {
+  color: var(--accent-color);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.home-schedule-title {
+  font-size: 1rem;
+}
+
+.home-schedule-detail {
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 0.8rem;
+}

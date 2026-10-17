@@ -1,0 +1,286 @@
+
+
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+900&family=DM+Sans:wght@300;400;500;600&display=swap");
+
+.don-hero {
+  background: linear-gradient(135deg, #0d0d0d 0%, #1a1d21 60%, #2c1010 100%);
+  color: #fff;
+  padding: 80px 0 60px;
+  position: relative;
+  overflow: hidden;
+}
+.don-hero::before {
+  content: "♥";
+  position: absolute;
+  font-size: 300px;
+  opacity: 0.04;
+  right: -40px;
+  top: -40px;
+  line-height: 1;
+}
+.don-hero h1 {
+  font-family: "Playfair Display", serif;
+  font-size: 2.8rem;
+  font-weight: 900;
+}
+.don-hero h1 span {
+  color: #e63946;
+}
+.don-hero p.lead {
+  font-family: "DM Sans", sans-serif;
+  font-weight: 300;
+  opacity: 0.85;
+  max-width: 600px;
+}
+
+/* --- Montants suggérés --- */
+.montant-card {
+  border: 2px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.25s;
+  background: #fff;
+}
+.montant-card:hover,
+.montant-card.active {
+  border-color: #e63946;
+  background: #fff5f5;
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(230, 57, 70, 0.15);
+}
+.montant-card .prix {
+  font-family: "Playfair Display", serif;
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: #e63946;
+}
+.montant-card .label {
+  font-size: 0.78rem;
+  color: #6c757d;
+  margin-top: 4px;
+}
+
+/* --- Utilisation des fonds --- */
+.usage-card {
+  border-radius: 16px;
+  padding: 28px 24px;
+  background: #fff;
+  border-left: 4px solid #e63946;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  height: 100%;
+  transition: transform 0.2s;
+}
+.usage-card:hover {
+  transform: translateY(-4px);
+}
+.usage-card .icon {
+  font-size: 2rem;
+  margin-bottom: 12px;
+}
+.usage-card h5 {
+  font-family: "Playfair Display", serif;
+  font-weight: 700;
+  color: #1a1d21;
+  margin-bottom: 8px;
+}
+.usage-card p {
+  font-size: 0.88rem;
+  color: #6c757d;
+  margin: 0;
+}
+.usage-card .pct {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #e63946;
+  float: right;
+  margin-top: -4px;
+}
+
+/* --- Boutons PayPal & Paiement --- */
+.paypal-btn {
+  background: #0070ba;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 14px 30px;
+  font-size: 1rem;
+  font-weight: 600;
+  width: 100%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: background 0.2s;
+  text-decoration: none;
+}
+.paypal-btn:hover {
+  background: #005ea6;
+  color: #fff;
+}
+.paypal-btn img {
+  height: 22px;
+}
+
+.don-form-box {
+  background: #fff;
+  border-radius: 20px;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.1);
+  padding: 40px 36px;
+}
+
+.input-montant {
+  border: 2px solid #e5e7eb;
+  border-radius: 8px;
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #1a1d21;
+  padding: 12px 16px;
+}
+.input-montant:focus {
+  border-color: #e63946;
+  box-shadow: 0 0 0 3px rgba(230, 57, 70, 0.12);
+}
+
+.divider-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #adb5bd;
+  font-size: 0.82rem;
+  margin: 16px 0;
+}
+.divider-or::before,
+.divider-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #e5e7eb;
+}
+
+.section-title {
+  font-family: "Playfair Display", serif;
+  font-size: 1.6rem;
+  font-weight: 900;
+  color: #1a1d21;
+}
+.section-title span {
+  color: #e63946;
+}
+
+/* Barre de progression transparence */
+.progress-label {
+  font-size: 0.82rem;
+  color: #6c757d;
+}
+.progress {
+  height: 8px;
+  border-radius: 99px;
+}
+.progress-bar {
+  background: #e63946;
+}
+
+/* Témoignage */
+.temoignage {
+  background: #1a1d21;
+  color: #fff;
+  border-radius: 16px;
+  padding: 28px;
+}
+.temoignage .quote {
+  font-size: 3rem;
+  line-height: 0;
+  opacity: 0.4;
+  color: #e63946;
+}
+.temoignage p {
+  font-style: italic;
+  opacity: 0.85;
+}
+.temoignage .auteur {
+  font-size: 0.82rem;
+  opacity: 0.6;
+}
+
+
+[data-style-id="components-don-109"] {
+  font-size: 0.78rem;
+  text-align: center;
+}
+
+[data-style-id="components-don-110"] {
+  border-color: #e5e7eb;
+}
+
+[data-style-id="components-don-111"] {
+  display: none !important;
+}
+
+[data-style-id="components-don-112"] {
+  font-size: 1.1rem;
+  padding-top: 4px;
+}
+
+[data-style-id="components-don-113"] {
+  font-size: 0.88rem;
+}
+
+[data-style-id="components-don-114"] {
+  background: #f8f9fa;
+}
+
+[data-style-id="components-don-115"] {
+  font-size: 0.78rem;
+  opacity: 0.6;
+}
+
+[data-style-id="components-don-116"] {
+  font-family: "Playfair Display", serif;
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: #e63946;
+}
+
+[data-style-id="components-don-117"] {
+  width: 1px;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+[data-style-id="components-don-118"] {
+  font-size: 0.78rem;
+  opacity: 0.6;
+}
+
+[data-style-id="components-don-119"] {
+  font-family: "Playfair Display", serif;
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: #e63946;
+}
+
+[data-style-id="components-don-120"] {
+  width: 1px;
+  background: rgba(255, 255, 255, 0.15);
+}
+
+[data-style-id="components-don-121"] {
+  font-size: 0.78rem;
+  opacity: 0.6;
+}
+
+[data-style-id="components-don-122"] {
+  font-family: "Playfair Display", serif;
+  font-size: 1.8rem;
+  font-weight: 900;
+  color: #e63946;
+}
+
+[data-style-id="components-don-123"] {
+  letter-spacing: 0.1em;
+  font-size: 0.8rem;
+}

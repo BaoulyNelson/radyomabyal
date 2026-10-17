@@ -31,7 +31,17 @@ class StationSettingsAdmin(admin.ModelAdmin):
                 "classes": ("collapse",),
             },
         ),
-        ("� Streaming", {"fields": ("url_flux_icecast",)}),
+        (
+            "📡 Streaming",
+            {
+                "fields": ("url_flux_icecast", "url_video_direct"),
+                "description": (
+                    "Pour la vidéo, collez l’URL d’intégration fournie par votre "
+                    "plateforme (par exemple YouTube Live). Le flux doit être "
+                    "public et autoriser l’intégration sur votre site."
+                ),
+            },
+        ),
         (
             "📱 Réseaux sociaux",
             {
@@ -187,7 +197,7 @@ class AnimateurAdmin(admin.ModelAdmin):
             "Informations personnelles",
             {"fields": ("prenom", "nom", "email", "role", "mise_en_avant")},
         ),
-        ("Photo", {"fields": ("logo", "avatar_large_preview")}),
+        ("Photo", {"fields": ("logo", "url_photo", "avatar_large_preview")}),
         ("Biographie", {"fields": ("bio",)}),
         (
             "Réseaux sociaux",
@@ -218,10 +228,10 @@ class AnimateurAdmin(admin.ModelAdmin):
 
     def avatar_preview(self, obj):
         """Affiche un petit aperçu de l'avatar dans la liste."""
-        if obj.logo:
+        if obj.photo_src:
             return format_html(
                 '<img src="{}" width="40" height="40" style="border-radius: 50%; object-fit: cover;" />',
-                obj.logo.url,
+                obj.photo_src,
             )
         return format_html(
             '<div style="width: 40px; height: 40px; border-radius: 50%; background: #ddd; display: flex; align-items: center; justify-content: center;">'
@@ -232,10 +242,10 @@ class AnimateurAdmin(admin.ModelAdmin):
 
     def avatar_large_preview(self, obj):
         """Affiche un grand aperçu de l'avatar dans le détail."""
-        if obj.logo:
+        if obj.photo_src:
             return format_html(
                 '<img src="{}" style="max-width: 200px; max-height: 200px; border-radius: 10px;" />',
-                obj.logo.url,
+                obj.photo_src,
             )
         return "Aucune photo"
 

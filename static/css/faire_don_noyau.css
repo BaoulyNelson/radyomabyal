@@ -1,0 +1,294 @@
+.don-page {
+  --dep-green: #57b160;
+  --dep-green-hover: #4aa053;
+  --dep-link: #12b312;
+  --dep-muted: #5b6270;
+  --dep-border: #dcdfe4;
+  --dep-selected: #eceef2;
+  font-family:
+    "Inter",
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+  color: #1a1a1a;
+}
+
+.donation-shell {
+  min-height: 100vh;
+  background: #f5f3ef;
+  color: #1a1a1a;
+}
+
+.don-page {
+  padding: 1px 1rem 3rem;
+}
+
+/* ── Carte « Nouveau dépôt » ── */
+.don-page .deposit-card {
+  max-width: 850px;
+  background: #fff;
+  margin: 32px auto 40px;
+  padding: 40px 20px 36px;
+}
+.don-page .deposit-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 0.5rem;
+}
+.don-page .deposit-subtitle {
+  max-width: 560px;
+  margin: 0 auto 2rem;
+  color: var(--dep-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.don-page .pay-option {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 76px;
+  padding: 0 20px 0 22px;
+  margin-bottom: 20px;
+  border: 1px solid var(--dep-border);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--dep-muted);
+  cursor: pointer;
+  transition:
+    background-color 0.15s,
+    border-color 0.15s;
+}
+.don-page .pay-option:hover {
+  background: #f7f8fa;
+}
+.don-page .pay-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.don-page .pay-option:has(input:focus-visible) {
+  outline: 2px solid #86b7fe;
+  outline-offset: 2px;
+}
+.don-page .pay-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 1rem;
+}
+.don-page .pay-radio {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  border: 1.5px solid #a9aeb7;
+  border-radius: 50%;
+  background: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 13px;
+}
+.don-page .pay-radio i {
+  display: none;
+}
+.don-page .pay-option:has(input:checked) {
+  background: var(--dep-selected);
+  border-color: #cfd3da;
+  color: #111;
+  font-weight: 600;
+}
+.don-page .pay-option:has(input:checked) .pay-radio {
+  background: #1e9e3a;
+  border-color: #1e9e3a;
+}
+.don-page .pay-option:has(input:checked) .pay-radio i {
+  display: block;
+}
+.don-page .pay-logo {
+  width: 64px;
+  height: 50px;
+  flex: 0 0 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.don-page .pay-logo img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.don-page .logo-fallback {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #1a2a4a;
+  text-align: center;
+}
+
+.don-page .show-all-wrap {
+  border-top: 1px solid var(--dep-border);
+  margin-top: 4px;
+  padding: 22px 18px 4px 19px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+}
+.don-page .show-all-link {
+  color: var(--dep-link);
+  font-weight: 600;
+  text-decoration: underline;
+  font-size: 1rem;
+}
+.don-page .show-all-chevron {
+  color: var(--dep-link);
+  font-size: 1.1rem;
+  transition: transform 0.2s;
+}
+.don-page .show-all-wrap[aria-expanded="true"] .show-all-chevron {
+  transform: rotate(180deg);
+}
+.don-page .extra-options {
+  padding-top: 20px;
+  text-align: center;
+}
+.don-page .extra-options p {
+  font-size: 0.85rem;
+  color: var(--dep-muted);
+  margin-bottom: 10px;
+}
+.don-page .btn-paypal {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: #003087;
+  color: #fff;
+  text-decoration: none;
+  padding: 11px 22px;
+  border-radius: 8px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.don-page .btn-paypal:hover {
+  background: #001f5e;
+  color: #fff;
+}
+.don-page .btn-paypal .pp-y {
+  color: #ffc439;
+}
+
+.don-page .summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  color: var(--dep-muted);
+  font-size: 1.1rem;
+  margin-bottom: 1.35rem;
+}
+.don-page .summary-row .value {
+  text-align: right;
+}
+.don-page .summary-row.limit .value {
+  max-width: 190px;
+}
+.don-page .amount-box {
+  width: 174px;
+  height: 46px;
+  border: 1px solid var(--dep-border);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  background: #fff;
+}
+.don-page .amount-box:focus-within {
+  border-color: #86b7fe;
+  box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+}
+.don-page .amount-box .cur {
+  font-size: 1.15rem;
+  color: var(--dep-muted);
+  margin-right: 8px;
+}
+.don-page .amount-box input {
+  border: 0;
+  outline: 0;
+  width: 100%;
+  text-align: right;
+  font-size: 1.1rem;
+  color: var(--dep-muted);
+  background: transparent;
+}
+.don-page .amount-box input::placeholder {
+  color: var(--dep-muted);
+  opacity: 1;
+}
+.don-page .summary-sep {
+  border: 0;
+  border-top: 1px solid #9aa0aa;
+  opacity: 1;
+  margin: 1.1rem 0 1.4rem;
+}
+.don-page .info-icon {
+  font-size: 0.9rem;
+  margin-left: 6px;
+  color: var(--dep-muted);
+  cursor: help;
+}
+.don-page .btn-confirm {
+  width: 100%;
+  background: var(--dep-green);
+  border: 1px solid var(--dep-green);
+  color: #fff;
+  font-weight: 600;
+  font-size: 1.15rem;
+  padding: 0.7rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.don-page .btn-confirm:hover:not(:disabled) {
+  background: var(--dep-green-hover);
+  border-color: var(--dep-green-hover);
+}
+.don-page .btn-confirm:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+.don-page .secure-text {
+  color: var(--dep-muted);
+  font-size: 1.05rem;
+  line-height: 1.55;
+  margin: 1.3rem 0 0;
+}
+.don-page .amount-error {
+  color: #dc3545;
+  font-size: 0.85rem;
+  text-align: right;
+  min-height: 1.1rem;
+  margin: -0.8rem 0 0.6rem;
+}
+
+@media (max-width: 767.98px) {
+  .don-page {
+    padding-right: 0.75rem;
+    padding-left: 0.75rem;
+  }
+  .don-page .don-banner {
+    gap: 14px;
+    padding: 16px;
+  }
+  .don-page .deposit-card {
+    margin-top: 1rem;
+    padding: 28px 14px;
+  }
+  .don-page .summary-col {
+    margin-top: 1.5rem;
+  }
+}

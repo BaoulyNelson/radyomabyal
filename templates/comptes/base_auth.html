@@ -1,0 +1,265 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block auth_title %}Compte{% endblock %} — Radyo Mabyal FM</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="{% static 'css/news.css' %}" />
+    <link rel="stylesheet"
+          href="{% static 'css/animation_connexion.css' %}?v=2" />
+    <script src="{% static 'js/template-css-vars.js' %}" defer></script>
+    <link rel="stylesheet"
+          href="{% static 'css/base_auth_inscription.css' %}?v=3" />
+    {% block extra_css %}{% endblock %}
+  </head>
+  <body>
+    <div class="auth-page">
+      <!-- ═══ PANNEAU VISUEL GAUCHE ════════════════════════════════════════════ -->
+      <div class="auth-panel">
+        <!-- Logo -->
+        <a href="{% url 'actualites:accueil' %}" class="auth-panel__logo">
+          Radyo<span>MabyalFM</span>
+        </a>
+        <!-- Citation centrale -->
+        <div class="auth-panel__quote">
+          {% include "components/animation_connexion.html" %}
+          {% block panel_quote %}
+            <blockquote>
+              L'information
+              <br />
+              est un <em>droit</em>,
+              <br />
+              pas un privilège.
+            </blockquote>
+            <p>— Radyo Mabyal FM, média digital 2026</p>
+          {% endblock %}
+        </div>
+        <!-- Stats -->
+        <div class="auth-panel__stats">
+          <div>
+            <div class="auth-stat__num">2026</div>
+            <div class="auth-stat__label">Depuis</div>
+          </div>
+          <div>
+            <div class="auth-stat__num">100%</div>
+            <div class="auth-stat__label">Indépendant</div>
+          </div>
+          <div>
+            <a href="{% url 'actualites:accueil' %}" class="auth-back">
+              <i class="bi bi-arrow-left"></i> Retour au site
+            </a>
+          </div>
+        </div>
+      </div>
+      <!-- ═══ PANNEAU FORMULAIRE DROIT ════════════════════════════════════════ -->
+      <div class="auth-form-panel">
+        <div class="auth-form-wrap">
+          <!-- Logo mobile only -->
+          <a href="{% url 'actualites:accueil' %}"
+             data-style-id="inscription-base_auth-42">
+            Radyo<span data-style-id="inscription-base_auth-41">MabyalFM</span>
+          </a>
+          {% if messages %}
+            {% for msg in messages %}
+              <div class="fm-alert {% if 'success' in msg.tags %}fm-alert-success{% elif 'info' in msg.tags %}fm-alert-info{% endif %}">
+                {{ msg|safe }}
+              </div>
+            {% endfor %}
+          {% endif %}
+          {% block form_content %}{% endblock %}
+        </div>
+      </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      function togglePassword(inputOrId, button) {
+        const input =
+          typeof inputOrId === "string"
+            ? document.getElementById(inputOrId)
+            : inputOrId;
+        if (!input) return;
+
+        const targetButton =
+          button ||
+          input.closest(".fm-input-icon")?.querySelector(".toggle-pw");
+        if (!targetButton) return;
+
+        const isText = input.type === "text";
+        input.type = isText ? "password" : "text";
+        const icon = targetButton.querySelector("i");
+        if (icon) {
+          icon.className = isText ? "bi bi-eye" : "bi bi-eye-slash";
+        }
+        targetButton.setAttribute(
+          "aria-label",
+          isText ? "Afficher le mot de passe" : "Masquer le mot de passe",
+        );
+        targetButton.title = isText
+          ? "Afficher le mot de passe"
+          : "Masquer le mot de passe";
+      }
+
+      function togglePasswordInput(input, button) {
+        if (!input || !button) return;
+        togglePassword(input, button);
+      }
+
+      function bindPasswordToggle(input) {
+        if (!input || input.dataset.passwordToggleBound === "1") return;
+
+        const wrapper = input.closest(".fm-input-icon");
+        if (wrapper && wrapper.querySelector(".toggle-pw")) {
+          input.dataset.passwordToggleBound = "1";
+          return;
+        }
+
+        if (!wrapper) {
+          const parent = input.parentNode;
+          if (!parent) return;
+          const container = document.createElement("div");
+          container.className = "fm-input-icon";
+          parent.insertBefore(container, input);
+          container.appendChild(input);
+        }
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "toggle-pw";
+        button.title = "Afficher le mot de passe";
+        button.setAttribute("aria-label", "Afficher le mot de passe");
+        button.innerHTML = '<i class="bi bi-eye"></i>';
+        button.addEventListener("click", () =>
+          togglePasswordInput(input, button),
+        );
+
+        const currentWrapper = input.closest(".fm-input-icon");
+        if (currentWrapper && !currentWrapper.querySelector(".toggle-pw")) {
+          currentWrapper.appendChild(button);
+        }
+
+        input.dataset.passwordToggleBound = "1";
+      }
+
+      document.querySelectorAll(".toggle-pw").forEach((btn) => {
+        if (btn.dataset.bound === "1") return;
+        btn.dataset.bound = "1";
+        btn.addEventListener("click", () => {
+          const input = btn.closest(".fm-input-icon")?.querySelector("input");
+          if (input) togglePasswordInput(input, btn);
+        });
+      });
+
+      document.querySelectorAll('input[type="password"]').forEach((input) => {
+        bindPasswordToggle(input);
+      });
+
+      function strengthMeter(inputId) {
+        const input = document.getElementById(inputId);
+        if (!input) return;
+
+        const bars = [
+          document.getElementById("bar1"),
+          document.getElementById("bar2"),
+          document.getElementById("bar3"),
+        ].filter(Boolean);
+        const label = document.getElementById("strength-label");
+
+        const update = () => {
+          const value = input.value;
+          let score = 0;
+          if (value.length >= 8) score++;
+          if (/[A-Z]/.test(value)) score++;
+          if (/[0-9]/.test(value)) score++;
+          if (/[^A-Za-z0-9]/.test(value)) score++;
+
+          const levels = [
+            { text: "Minimum 8 caractères", color: "#adb5bd" },
+            { text: "Faible", color: "#dc3545" },
+            { text: "Moyen", color: "#fd7e14" },
+            { text: "Fort", color: "#20c997" },
+            { text: "Très fort", color: "#198754" },
+          ];
+
+          const level = levels[Math.min(score, levels.length - 1)];
+          bars.forEach((bar, index) => {
+            const active = index < Math.max(0, score - 1);
+            bar.style.background = active ? level.color : "#e9ecef";
+            bar.style.width = "100%";
+          });
+
+          if (label)
+            label.textContent = value ? level.text : "Minimum 8 caractères";
+        };
+
+        input.addEventListener("input", update);
+        update();
+      }
+
+      // Password strength meter
+      const pwInput = document.getElementById("pw-main");
+      const pwBar = document.querySelector(".pw-strength__bar");
+      const pwHint = document.querySelector(".pw-hint");
+      if (pwInput && pwBar) {
+        pwInput.addEventListener("input", () => {
+          const v = pwInput.value;
+          let score = 0;
+          if (v.length >= 8) score++;
+          if (/[A-Z]/.test(v)) score++;
+          if (/[0-9]/.test(v)) score++;
+          if (/[^A-Za-z0-9]/.test(v)) score++;
+          const levels = [
+            { w: "15%", c: "#dc3545", t: "Très faible" },
+            { w: "35%", c: "#fd7e14", t: "Faible" },
+            { w: "60%", c: "#ffc107", t: "Moyen" },
+            { w: "80%", c: "#20c997", t: "Fort" },
+            { w: "100%", c: "#198754", t: "Très fort" },
+          ];
+          const lv = levels[score] || levels[0];
+          pwBar.style.width = v.length ? lv.w : "0%";
+          pwBar.style.background = lv.c;
+          if (pwHint) pwHint.textContent = v.length ? lv.t : "";
+        });
+      }
+    </script>
+    {% block extra_js %}{% endblock %}
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    {% if not request.user.is_authenticated %}
+      <script>
+      function handleGoogleOneTap(response) {
+        fetch("{% url 'comptes:google_onetap' %}", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": "{{ csrf_token }}",
+          },
+          body: JSON.stringify({ credential: response.credential }),
+        })
+          .then((res) => res.json())
+          .then((data) => {
+            if (data.success) {
+              window.location.href = data.redirect;
+            }
+          })
+          .catch((err) => console.error("Erreur fetch:", err));
+      }
+
+      window.addEventListener("load", function () {
+        if (typeof google !== "undefined") {
+          google.accounts.id.initialize({
+            client_id: "{{ GOOGLE_CLIENT_ID }}",
+            callback: handleGoogleOneTap,
+            use_fedcm_for_prompt: true,
+          });
+
+          google.accounts.id.prompt();
+        }
+      });
+      </script>
+    {% endif %}
+  </body>
+</html>

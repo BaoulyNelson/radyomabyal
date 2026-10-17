@@ -1,0 +1,290 @@
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500&display=swap");
+
+:root {
+  --rouge: #e63946;
+  --noir: #0a0a0f;
+  --gris-fonce: #111118;
+  --gris: #1e1e2e;
+  --blanc: #f8f5f0;
+  --or: #c9a84c;
+}
+
+/* ── Ondes animées en fond ── */
+.login-bg {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.login-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(
+      ellipse 80% 60% at 20% 50%,
+      rgba(230, 57, 70, 0.12) 0%,
+      transparent 60%
+    ),
+    radial-gradient(
+      ellipse 60% 80% at 80% 30%,
+      rgba(201, 168, 76, 0.07) 0%,
+      transparent 60%
+    );
+}
+
+.wave-container {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 220px;
+  opacity: 0.15;
+}
+
+.wave {
+  position: absolute;
+  bottom: 0;
+  width: 200%;
+  height: 100%;
+  animation: wave-move linear infinite;
+}
+.wave:nth-child(1) {
+  animation-duration: 8s;
+  fill: var(--rouge);
+}
+.wave:nth-child(2) {
+  animation-duration: 12s;
+  animation-direction: reverse;
+  fill: var(--or);
+  opacity: 0.5;
+}
+.wave:nth-child(3) {
+  animation-duration: 16s;
+  fill: var(--rouge);
+  opacity: 0.3;
+}
+
+@keyframes wave-move {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+/* Equalizer animé */
+.eq-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+  height: 28px;
+  justify-content: center;
+  margin-bottom: 8px;
+}
+.eq-bar {
+  width: 4px;
+  border-radius: 2px;
+  background: var(--rouge);
+  animation: eq-bounce ease-in-out infinite alternate;
+}
+.eq-bar:nth-child(1) {
+  animation-duration: 0.5s;
+  height: 40%;
+}
+.eq-bar:nth-child(2) {
+  animation-duration: 0.7s;
+  height: 70%;
+}
+.eq-bar:nth-child(3) {
+  animation-duration: 0.4s;
+  height: 100%;
+}
+.eq-bar:nth-child(4) {
+  animation-duration: 0.6s;
+  height: 60%;
+}
+.eq-bar:nth-child(5) {
+  animation-duration: 0.8s;
+  height: 45%;
+}
+.eq-bar:nth-child(6) {
+  animation-duration: 0.5s;
+  height: 80%;
+}
+.eq-bar:nth-child(7) {
+  animation-duration: 0.65s;
+  height: 55%;
+}
+
+@keyframes eq-bounce {
+  from {
+    transform: scaleY(0.3);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+/* ── Carte de connexion ── */
+.login-wrapper {
+  position: relative;
+  z-index: 1;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 24px;
+  padding: 48px 40px;
+  backdrop-filter: blur(20px);
+  box-shadow:
+    0 0 0 1px rgba(230, 57, 70, 0.1),
+    0 40px 80px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  animation: card-in 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Logo / Titre */
+.login-logo {
+  text-align: center;
+  margin-bottom: 36px;
+}
+
+.login-logo .signal-icon {
+  position: relative;
+  isolation: isolate;
+  width: 56px;
+  height: 56px;
+  background: linear-gradient(135deg, var(--rouge), #ff6b6b);
+  border-radius: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 16px;
+  box-shadow: 0 8px 24px rgba(230, 57, 70, 0.4);
+  animation: signal-icon-pulse 2.4s ease-in-out infinite;
+}
+
+.login-logo .signal-icon::before,
+.login-logo .signal-icon::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -7px;
+  border: 1px solid rgba(230, 57, 70, 0.7);
+  border-radius: 50%;
+  animation: signal-wave 2.4s ease-out infinite;
+  pointer-events: none;
+}
+
+.login-logo .signal-icon::after {
+  animation-delay: 1.2s;
+}
+
+.login-logo .signal-icon svg {
+  width: 28px;
+  height: 28px;
+  fill: white;
+  animation: signal-glyph 1.2s ease-in-out infinite alternate;
+}
+
+.login-logo .signal-icon::before {
+  animation-delay: 0s;
+}
+
+@keyframes signal-wave {
+  0% {
+    opacity: 0.75;
+    transform: scale(0.78);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.8);
+  }
+}
+
+@keyframes signal-icon-pulse {
+  50% {
+    box-shadow: 0 8px 30px rgba(230, 57, 70, 0.58);
+  }
+}
+
+@keyframes signal-glyph {
+  from {
+    transform: scale(0.96);
+    opacity: 0.82;
+  }
+  to {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-logo .signal-icon,
+  .login-logo .signal-icon::before,
+  .login-logo .signal-icon::after,
+  .login-logo .signal-icon svg {
+    animation: none;
+  }
+}
+
+.login-logo h1 {
+  font-family: "Playfair Display", serif;
+  font-size: 26px;
+  font-weight: 900;
+  margin: 0 0 4px;
+  letter-spacing: -0.5px;
+  background: linear-gradient(135deg, var(--blanc), var(--or));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.login-logo p {
+  font-size: 13px;
+  color: rgba(248, 245, 240, 0.4);
+  margin: 0;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* Séparateur */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 28px 0;
+  color: rgba(255, 255, 255, 0.2);
+  font-size: 12px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+}

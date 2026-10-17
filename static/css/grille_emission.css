@@ -1,0 +1,373 @@
+@import url("https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@400;500;600&display=swap");
+
+/* ── Fonts ── */
+
+/* ── Variables ── */
+:root {
+  --brand: #e4513f;
+  --brand-dim: color-mix(in srgb, var(--brand) 12%, transparent);
+  --ink: #241714;
+  --muted: #756963;
+  --border: #e8ddd2;
+  --bg: #f8f3ec;
+  --card-bg: #fff;
+  --radius: 8px;
+}
+
+/* ── Hero ── */
+.sched-hero {
+  position: relative;
+  background: var(--ink);
+  color: #fff;
+  padding: 5rem 2rem 4rem;
+  overflow: hidden;
+  text-align: center;
+}
+
+.sched-hero-inner {
+  position: relative;
+  z-index: 2;
+}
+
+.sched-eyebrow {
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--brand);
+  margin-bottom: 0.75rem;
+}
+
+.sched-hero-title {
+  font-family: "Bebas Neue", cursive;
+  font-size: 4.5rem;
+  line-height: 1;
+  letter-spacing: 0;
+  margin: 0 0 0.5rem;
+  color: #fff;
+}
+
+.sched-hero-sub {
+  font-family: "DM Sans", sans-serif;
+  color: rgba(255, 248, 236, 0.72);
+  font-size: 1rem;
+  margin: 0;
+}
+
+/* Decorative text behind hero */
+.sched-hero-deco {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1em;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.sched-hero-deco span {
+  font-family: "Bebas Neue", cursive;
+  font-size: 16rem;
+  color: rgba(255, 255, 255, 0.03);
+  line-height: 1;
+}
+
+/* ── Section ── */
+.sched-section {
+  background: var(--bg);
+  padding: 2.5rem 1.5rem 5rem;
+}
+
+.sched-container {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+/* ── Tabs ── */
+.sched-tabs {
+  display: flex;
+  gap: 0;
+  border-bottom: 2px solid var(--border);
+  margin-bottom: 1.75rem;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.sched-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.sched-tab {
+  background: none;
+  border: none;
+  padding: 0.9rem 1.4rem;
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.sched-tab::after {
+  content: "";
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: var(--brand);
+  transform: scaleX(0);
+  transition: transform 0.25s;
+}
+
+.sched-tab.active::after {
+  transform: scaleX(1);
+}
+
+.sched-tab-day {
+  font-family: "Bebas Neue", cursive;
+  font-size: 1.1rem;
+  letter-spacing: 0;
+  color: #bbb;
+  transition: color 0.2s;
+}
+
+.sched-tab-full {
+  display: none;
+}
+
+.sched-tab.active .sched-tab-day {
+  color: var(--brand);
+}
+
+.sched-tab-count {
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.65rem;
+  font-weight: 600;
+  background: var(--border);
+  color: var(--muted);
+  padding: 0.05rem 0.4rem;
+  border-radius: 1rem;
+  transition: all 0.2s;
+}
+
+.sched-tab.active .sched-tab-count {
+  background: var(--brand);
+  color: #fff;
+}
+
+/* ── Panels ── */
+.sched-panel {
+  display: none;
+}
+.sched-panel.active {
+  display: block;
+}
+
+/* ── Blocks ── */
+.sched-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.sched-block {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem 1.25rem;
+  text-decoration: none;
+  color: inherit;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+  transition:
+    transform 0.2s,
+    box-shadow 0.2s,
+    border-color 0.2s;
+  animation: schedFadeUp 0.35s ease both;
+}
+
+@keyframes schedFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sched-block:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  border-color: var(--brand);
+  text-decoration: none;
+  color: inherit;
+}
+
+/* Time */
+.sched-block-time {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  min-width: 52px;
+  flex-shrink: 0;
+}
+
+.sched-time-start {
+  font-family: "Bebas Neue", cursive;
+  font-size: 1.15rem;
+  letter-spacing: 0.05em;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.sched-time-sep {
+  font-size: 0.6rem;
+  color: var(--muted);
+}
+
+.sched-time-end {
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+/* Divider */
+.sched-block-line {
+  width: 1px;
+  height: 40px;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+/* Info */
+.sched-block-info {
+  flex: 1;
+  overflow: hidden;
+}
+
+.sched-block-title {
+  font-family: "DM Sans", sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--ink);
+  margin-bottom: 0.2rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sched-block-host {
+  font-size: 0.8rem;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+
+.sched-block-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #f59f00;
+  background: #fff9db;
+  border: 1px solid #ffe066;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.3rem;
+  margin-top: 0.3rem;
+}
+
+/* Arrow */
+.sched-block-arrow {
+  color: var(--border);
+  font-size: 1rem;
+  transition:
+    color 0.2s,
+    transform 0.2s;
+  flex-shrink: 0;
+}
+
+.sched-block:hover .sched-block-arrow {
+  color: var(--brand);
+  transform: translateX(3px);
+}
+
+/* ── Empty ── */
+.sched-empty {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: var(--muted);
+}
+
+.sched-empty-icon {
+  font-size: 2.5rem;
+  margin-bottom: 0.75rem;
+  opacity: 0.3;
+}
+
+.sched-empty-text {
+  font-family: "DM Sans", sans-serif;
+  font-size: 0.9rem;
+  letter-spacing: 0.05em;
+}
+
+/* ── Responsive ── */
+@media (max-width: 480px) {
+  .sched-hero {
+    padding: 3rem 1rem 2.75rem;
+  }
+
+  .sched-hero-title {
+    font-size: 3rem;
+  }
+
+  .sched-hero-deco span {
+    font-size: 6rem;
+  }
+
+  .sched-section {
+    padding: 1.5rem 1rem 3.5rem;
+  }
+
+  .sched-tabs {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    overflow: visible;
+  }
+
+  .sched-tab {
+    min-width: 0;
+    padding: 0.75rem 0.1rem;
+  }
+  .sched-block {
+    gap: 0.75rem;
+    padding: 0.9rem 0.8rem;
+  }
+
+  .sched-block-title {
+    white-space: normal;
+  }
+
+  .sched-block-arrow {
+    font-size: 0.9rem;
+  }
+}
+
+[data-style-id="emissions-grille-38"] {
+  animation-delay: var(--template-animation-delay);
+}

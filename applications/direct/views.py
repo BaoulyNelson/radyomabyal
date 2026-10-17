@@ -1,7 +1,10 @@
 from django.views.generic import TemplateView
 from django.http import JsonResponse
+from django.contrib import messages
+from django.shortcuts import redirect, render
 from django.views.decorators.cache import cache_page
-from .models import StatutAntenne
+from .forms import MessageAuditeurForm
+from .models import MessageAuditeur, StatutAntenne
 from .icecast_service import icecast_service
 
 
@@ -18,6 +21,29 @@ class LiveView(TemplateView):
             context["statut_antenne"] = None
 
         return context
+
+
+def envoyer_message_auditeur(request):
+    if request.method == "POST":
+        form = MessageAuditeurForm(request.POST, request.FILES)
+        if form.is_valid():
+            soumission = form.save(commit=False)
+            if request.user.is_authenticated:
+                soumission.utilisateur = request.user
+            soumission.save()
+            messages.success(
+                request,
+                "Merci ! Ton message a été envoyé à l’équipe pour modération.",
+            )
+            return redirect("direct:message_auditeur")
+    else:
+        initial = {}
+        if request.user.is_authenticated:
+            initial["nom"] = request.user.get_full_name() or request.user.username
+            initial["courriel"] = request.user.email
+        form = MessageAuditeurForm(initial=initial)
+
+    return render(request, "direct/message_auditeur.html", {"form": form})
 
 
 @cache_page(10)  # Cache pendant 10 secondes

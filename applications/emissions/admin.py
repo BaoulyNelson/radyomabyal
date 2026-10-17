@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import Emission, CreneauHoraire
+from .models import CreneauHoraire, Emission, RappelEmission
 
 
 class CreneauHoraireInline(admin.TabularInline):
@@ -41,6 +41,7 @@ class EmissionAdmin(admin.ModelAdmin):
                     "animateurs",
                     "description",
                     "image_couverture",
+                    "url_image_couverture",
                 )
             },
         ),
@@ -109,3 +110,17 @@ class CreneauHoraireAdmin(admin.ModelAdmin):
         return format_html('<span style="color: #dc3545;">○ Inactif</span>')
 
     badge_actif.short_description = "Statut"
+
+
+@admin.register(RappelEmission)
+class RappelEmissionAdmin(admin.ModelAdmin):
+    list_display = (
+        "utilisateur",
+        "emission",
+        "actif",
+        "cree_le",
+        "derniere_occurrence_envoyee",
+    )
+    list_filter = ("actif", "emission")
+    search_fields = ("utilisateur__username", "utilisateur__email", "emission__titre")
+    readonly_fields = ("cree_le", "derniere_occurrence_envoyee")

@@ -13,8 +13,31 @@ from django.contrib import messages
 from django.conf import settings
 from django.core.mail import EmailMessage
 from .models import Don
+from datetime import datetime
+from zoneinfo import ZoneInfo
+from applications.emissions.models import CreneauHoraire
 
 logger = logging.getLogger(__name__)
+
+
+def _prochain_creneau(now=None):
+    now = now or datetime.now(ZoneInfo(settings.TIME_ZONE))
+    candidats = []
+
+    creneaux = CreneauHoraire.objects.filter(
+        actif=True, emission__actif=True
+    ).select_related("emission")
+    for creneau in creneaux:
+        jours_restants = (creneau.jour_semaine - now.weekday()) % 7
+        if jours_restants == 0 and creneau.heure_debut <= now.time():
+            jours_restants = 7
+        candidats.append((jours_restants, creneau.heure_debut, creneau))
+
+    if not candidats:
+        return None, None
+
+    jours_restants, _, creneau = min(candidats, key=lambda item: item[:2])
+    return creneau, jours_restants
 
 
 class AccueilVue(TemplateView):
@@ -38,6 +61,18 @@ class AccueilVue(TemplateView):
         context["animateurs_a_la_une"] = Animateur.objects.filter(mise_en_avant=True)[
             :4
         ]
+        prochaine_emission, jours_restants = _prochain_creneau()
+        context["prochaine_emission"] = prochaine_emission
+        context["prochaine_emission_jours"] = jours_restants
+        if prochaine_emission:
+            if jours_restants == 0:
+                context["prochaine_emission_jour"] = "Aujourd'hui"
+            elif jours_restants == 1:
+                context["prochaine_emission_jour"] = "Demain"
+            else:
+                context["prochaine_emission_jour"] = (
+                    prochaine_emission.get_jour_semaine_display()
+                )
 
         try:
             context["statut_antenne"] = StatutAntenne.obtenir_actuel()
@@ -154,7 +189,6 @@ informations_bancaires = {
 BANK_INFO = informations_bancaires
 
 
-@login_required
 def faire_don(request):
     return render(
         request,

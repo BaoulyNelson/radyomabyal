@@ -1,0 +1,31 @@
+
+
+[data-style-id="inscription-changement_mot_de_passe_termine-9"] {
+  text-decoration: none;
+  display: inline-flex;
+  width: auto;
+  padding: 0.75rem 2rem;
+}
+
+[data-style-id="inscription-changement_mot_de_passe_termine-10"] {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-size: 1.8rem;
+  letter-spacing: -0.03em;
+}
+
+[data-style-id="inscription-changement_mot_de_passe_termine-11"] {
+  color: #198754;
+  font-size: 2rem;
+}
+
+[data-style-id="inscription-changement_mot_de_passe_termine-12"] {
+  width: 80px;
+  height: 80px;
+  background: rgba(25, 135, 84, 0.1);
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.5rem;
+}

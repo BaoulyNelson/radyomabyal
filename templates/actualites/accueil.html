@@ -1,33 +1,46 @@
-{% extends 'base_actualites.html' %}
-{% load static %}{% load humanize %}{% load actualites_tags %}
-
+{% extends 'base_actualites.html' %} {% load static humanize actualites_tags %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/accueil_actualites.css' %}" />
+{% endblock %}
 {% block content %}
 
 <!-- ═══ À LA UNE ══════════════════════════════════════════════════════════ -->
 <section class="hero-section py-4">
   <div class="container">
     <div class="row g-3">
-
       {% if hero %}
       <!-- Article principal -->
       <div class="col-lg-8">
-        <div class="hero-card" style="min-height:480px">
+        <div class="hero-card" data-style-id="actualites-accueil-157">
           {% if hero.couverture %}
-            <img src="{{ hero.couverture }}" alt="{{ hero.titre }}" class="hero-card__img" loading="eager">
+          <img
+            src="{{ hero.couverture }}"
+            alt="{{ hero.titre }}"
+            class="hero-card__img"
+            loading="eager"
+          />
           {% else %}
-            <div class="hero-card__img" style="background:linear-gradient(135deg,#1a1d21,#2c3035)"></div>
+          <div
+            class="hero-card__img"
+            data-style-id="actualites-accueil-156"
+          ></div>
           {% endif %}
           <div class="hero-card__overlay"></div>
           <div class="hero-card__body">
             {% if hero.categorie %}
             <a href="{{ hero.categorie.obtenir_url_absolue }}">
-              <span class="cat-badge mb-3" style="background:{{ hero.categorie.couleur }}">
+              <span
+                class="cat-badge mb-3"
+                data-style-id="actualites-accueil-155" data-css-background="{{ hero.categorie.couleur }}"
+              >
                 {{ hero.categorie.nom }}
               </span>
             </a>
-            {% endif %}
-            {% if hero.actualite_urgente %}
-            <span class="cat-badge mb-3 ms-1" style="background:var(--gold);color:#000">
+            {% endif %} {% if hero.actualite_urgente %}
+            <span
+              class="cat-badge mb-3 ms-1"
+              data-style-id="actualites-accueil-154"
+            >
               <i class="bi bi-lightning-fill me-1"></i>Actualité urgente
             </span>
             {% endif %}
@@ -39,10 +52,17 @@
             {% endif %}
             <div class="hero-card__meta d-flex gap-3">
               {% if hero.auteur %}
-              <span><i class="bi bi-person-fill me-1"></i>{{ hero.auteur.get_full_name|default:hero.auteur.username }}</span>
+              <span
+                ><i class="bi bi-person-fill me-1"></i>{{hero.auteur.get_full_name|default:hero.auteur.username}}</span
+              >
               {% endif %}
-              <span><i class="bi bi-clock me-1"></i>{{ hero.temps_lecture }} min</span>
-              <span><i class="bi bi-eye me-1"></i>{{ hero.vues|intcomma }}</span>
+              <span
+                ><i class="bi bi-clock me-1"></i>{{ hero.temps_lecture }}
+                min</span
+              >
+              <span
+                ><i class="bi bi-eye me-1"></i>{{ hero.vues|intcomma }}</span
+              >
             </div>
           </div>
         </div>
@@ -52,26 +72,44 @@
       <div class="col-lg-4">
         <div class="d-flex flex-column gap-3 h-100">
           {% dernieres_actualites 3 as articles_a_la_une %}
+          <!-- Suite de la une -->
           {% for art in articles_a_la_une %}
+          <!-- Ignorer l’article principal -->
           {% if art.pk != hero.pk %}
-          <div class="hero-card flex-fill" style="min-height:145px">
+          <div class="hero-card flex-fill" data-style-id="actualites-accueil-153">
             {% if art.couverture %}
-              <img src="{{ art.couverture }}" alt="{{ art.titre }}" class="hero-card__img" loading="lazy">
+            <img
+              src="{{ art.couverture }}"
+              alt="{{ art.titre }}"
+              class="hero-card__img"
+              loading="lazy"
+            />
             {% else %}
-              <div class="hero-card__img" style="background:linear-gradient(135deg,#2c3035,#3a3f47)"></div>
+            <div
+              class="hero-card__img"
+              data-style-id="actualites-accueil-152"
+            ></div>
             {% endif %}
             <div class="hero-card__overlay"></div>
-            <div class="hero-card__body" style="padding:1rem 1.2rem">
+            <div class="hero-card__body" data-style-id="actualites-accueil-151">
               {% if art.categorie %}
-              <span class="cat-badge mb-1" style="background:{{ art.categorie.couleur }}">{{ art.categorie.nom }}</span>
+              <span
+                class="cat-badge mb-1"
+                data-style-id="actualites-accueil-150" data-css-background="{{ art.categorie.couleur }}"
+                >{{ art.categorie.nom }}</span
+              >
               {% endif %}
-              <h2 style="font-size:.95rem" class="font-display fw-700 text-white">
-                <a href="{{ art.obtenir_url_absolue }}" class="text-white">{{ art.titre }}</a>
+              <h2
+                class="font-display fw-700 text-white"
+                data-style-id="actualites-accueil-149"
+              >
+                <a href="{{ art.obtenir_url_absolue }}" class="text-white"
+                  >{{ art.titre }}</a
+                >
               </h2>
             </div>
           </div>
-          {% endif %}
-          {% endfor %}
+          {% endif %} {% endfor %}
         </div>
       </div>
       {% else %}
@@ -80,12 +118,15 @@
         <div class="text-center py-5 bg-white rounded">
           <i class="bi bi-newspaper display-1 text-muted"></i>
           <h2 class="mt-3 text-muted">Bienvenue sur Radio Marbial FM</h2>
-          <p class="text-muted">Commencez par ajouter des articles depuis l'administration.</p>
-          <a href="{% url 'inscription:login' %}" class="btn btn-danger mt-2">Accéder au back-office</a>
+          <p class="text-muted">
+            Commencez par ajouter des articles depuis l'administration.
+          </p>
+          <a href="{% url 'comptes:login' %}" class="btn btn-danger mt-2"
+            >Accéder au back-office</a
+          >
         </div>
       </div>
       {% endif %}
-
     </div>
   </div>
 </section>
@@ -94,11 +135,12 @@
 <section class="py-4">
   <div class="container">
     <div class="row g-4">
-
       <!-- Articles grid -->
       <div class="col-lg-8">
         <div class="section-heading">
-          <h2><span class="section-heading__dot"></span> Dernières actualités</h2>
+          <h2>
+            <span class="section-heading__dot"></span> Dernières actualités
+          </h2>
           <div class="section-heading__line"></div>
         </div>
 
@@ -106,20 +148,36 @@
           {% for art in page_articles %}
           <div class="col-sm-6">
             <div class="article-card">
-              <a href="{{ art.obtenir_url_absolue }}" class="article-card__img-wrap d-block">
+              <a
+                href="{{ art.obtenir_url_absolue }}"
+                class="article-card__img-wrap d-block"
+              >
                 {% if art.couverture %}
-                  <img src="{{ art.couverture }}" alt="{{ art.titre }}"
-                       class="article-card__img" loading="lazy">
-                    {% else %}
-                      <div class="article-card__img-placeholder">
-                        <img src="{% static 'images/logo.png' %}" alt="logo" class="placeholder-logo" loading="lazy">
-                      </div>
-                    {% endif %}
+                <img
+                  src="{{ art.couverture }}"
+                  alt="{{ art.titre }}"
+                  class="article-card__img"
+                  loading="lazy"
+                />
+                {% else %}
+                <div class="article-card__img-placeholder">
+                  <img
+                    src="{% static 'images/logo.png' %}"
+                    alt="logo"
+                    class="placeholder-logo"
+                    loading="lazy"
+                  />
+                </div>
+                {% endif %}
               </a>
               <div class="article-card__body">
                 {% if art.categorie %}
                 <a href="{{ art.categorie.obtenir_url_absolue }}">
-                  <span class="cat-badge" style="background:{{ art.categorie.couleur }}">{{ art.categorie.nom }}</span>
+                  <span
+                    class="cat-badge"
+                    data-style-id="actualites-accueil-148" data-css-background="{{ art.categorie.couleur }}"
+                    >{{ art.categorie.nom }}</span
+                  >
                 </a>
                 {% endif %}
                 <h3 class="article-card__title mt-1">
@@ -129,7 +187,10 @@
                 <p class="article-card__excerpt">{{ art.extrait }}</p>
                 {% endif %}
                 <div class="article-card__meta">
-                  <span><i class="bi bi-clock me-1"></i>{{ art.temps_lecture }} min</span>
+                  <span
+                    ><i class="bi bi-clock me-1"></i>{{ art.temps_lecture }}
+                    min</span
+                  >
                   <span>•</span>
                   <span>{{ art.publie_le|naturaltime|default:"—" }}</span>
                 </div>
@@ -138,7 +199,9 @@
           </div>
           {% empty %}
           <div class="col-12">
-            <p class="text-muted text-center py-5">Aucun article publié pour le moment.</p>
+            <p class="text-muted text-center py-5">
+              Aucun article publié pour le moment.
+            </p>
           </div>
           {% endfor %}
         </div>
@@ -146,24 +209,48 @@
         <!-- Pagination -->
         {% if page_articles.has_other_pages %}
         <nav class="mt-4">
-          <ul class="pagination fm-pagination justify-content-center flex-wrap gap-1">
+          <ul
+            class="pagination fm-pagination justify-content-center flex-wrap gap-1"
+          >
             {% if page_articles.has_previous %}
             <li class="page-item">
-              <a class="page-link" href="?page={{ page_articles.previous_page_number }}">
+              <a
+                class="page-link"
+                href="?page={{ page_articles.previous_page_number }}"
+              >
                 <i class="bi bi-chevron-left"></i>
               </a>
             </li>
             {% endif %}
+            <!-- Limites de pagination -->
+            {% with first_page=page_articles.number|add:"-3" %}
+            <!-- Limite haute -->
+            {% with last_page=page_articles.number|add:"3" %}
+            <!-- Pages à afficher -->
             {% for n in page_articles.paginator.page_range %}
-              {% if n == page_articles.number %}
-              <li class="page-item active"><span class="page-link">{{ n }}</span></li>
-              {% elif n >= page_articles.number|add:"-3" and n <= page_articles.number|add:"3" %}
-              <li class="page-item"><a class="page-link" href="?page={{ n }}">{{ n }}</a></li>
-              {% endif %}
+            <!-- Page courante -->
+            {% if n == page_articles.number %}
+            <li class="page-item active">
+              <span class="page-link">{{ n }}</span>
+            </li>
+            {% elif n >= first_page and n <= last_page %}
+            <li class="page-item">
+              <a class="page-link" href="?page={{ n }}">{{ n }}</a>
+            </li>
+            {% endif %}
+            <!-- Fin des pages -->
             {% endfor %}
+            <!-- Fin limite haute -->
+            {% endwith %}
+            <!-- Fin limites -->
+            {% endwith %}
+            <!-- Page suivante -->
             {% if page_articles.has_next %}
             <li class="page-item">
-              <a class="page-link" href="?page={{ page_articles.next_page_number }}">
+              <a
+                class="page-link"
+                href="?page={{ page_articles.next_page_number }}"
+              >
                 <i class="bi bi-chevron-right"></i>
               </a>
             </li>
@@ -176,21 +263,28 @@
       <!-- Sidebar -->
       <div class="col-lg-4">
         <div class="article-sidebar">
-
-          <!-- Articles populaires -->
           <div class="sidebar-card">
             <h3>Les + populaires</h3>
             {% articles_populaires 5 as articles_populaires %}
+            <!-- Liste populaire -->
             {% for art in articles_populaires %}
             <div class="article-horiz">
               {% if art.couverture %}
               <a href="{{ art.obtenir_url_absolue }}">
-                <img src="{{ art.couverture }}" alt="{{ art.titre }}" class="article-horiz__img">
+                <img
+                  src="{{ art.couverture }}"
+                  alt="{{ art.titre }}"
+                  class="article-horiz__img"
+                />
               </a>
               {% endif %}
               <div>
                 {% if art.categorie %}
-                <span class="cat-badge" style="background:{{ art.categorie.couleur }};font-size:.6rem">{{ art.categorie.nom }}</span>
+                <span
+                  class="cat-badge"
+                  data-style-id="actualites-accueil-147" data-css-background="{{ art.categorie.couleur }}"
+                  >{{ art.categorie.nom }}</span
+                >
                 {% endif %}
                 <div class="article-horiz__title mt-1">
                   <a href="{{ art.obtenir_url_absolue }}">{{ art.titre }}</a>
@@ -202,6 +296,7 @@
             </div>
             {% empty %}
             <p class="text-muted small">Aucun article.</p>
+            <!-- Fin liste populaire -->
             {% endfor %}
           </div>
 
@@ -209,23 +304,29 @@
           <div class="sidebar-card">
             <h3>Catégories</h3>
             {% for cat in categories_navigation %}
-            <a href="{{ cat.obtenir_url_absolue }}"
-               class="d-flex align-items-center justify-content-between py-2"
-               style="border-bottom:1px solid var(--border);font-size:.88rem;color:var(--dark)">
+            <a
+              href="{{ cat.obtenir_url_absolue }}"
+              class="d-flex align-items-center justify-content-between py-2"
+              data-style-id="actualites-accueil-146"
+            >
               <span>
-                <i class="{{ cat.icone }} me-2" style="color:{{ cat.couleur }}"></i>
+                <i
+                  class="{{ cat.icone }} me-2"
+                  data-style-id="actualites-accueil-145" data-css-color="{{ cat.couleur }}"
+                ></i>
                 {{ cat.nom }}
               </span>
-              <span class="badge rounded-pill" style="background:{{ cat.couleur }}">
+              <span
+                class="badge rounded-pill"
+                data-style-id="actualites-accueil-144" data-css-background="{{ cat.couleur }}"
+              >
                 {{ cat.articles.count }}
               </span>
             </a>
             {% endfor %}
           </div>
-
         </div>
       </div>
-
     </div>
   </div>
 </section>
@@ -235,20 +336,38 @@
 <section class="featured-strip">
   <div class="container">
     <div class="section-heading">
-      <h2 style="color:#fff"><span class="section-heading__dot"></span> Technologie</h2>
+      <h2 data-style-id="actualites-accueil-143">
+        <span class="section-heading__dot"></span> Technologie
+      </h2>
       <div class="section-heading__line"></div>
     </div>
     <div class="row g-3">
       {% for art in technologie %}
       <div class="col-sm-6 col-lg-3">
         <div class="article-card">
-          <a href="{{ art.obtenir_url_absolue }}" class="article-card__img-wrap d-block">
-            {% if art.couverture %}<img src="{{ art.couverture }}" alt="{{ art.titre }}" class="article-card__img" loading="lazy">
-            {% else %}<div class="article-card__img-placeholder"><i class="bi bi-cpu"></i></div>{% endif %}
+          <a
+            href="{{ art.obtenir_url_absolue }}"
+            class="article-card__img-wrap d-block"
+          >
+            {% if art.couverture %}<img
+              src="{{ art.couverture }}"
+              alt="{{ art.titre }}"
+              class="article-card__img"
+              loading="lazy"
+            />
+            {% else %}
+            <div class="article-card__img-placeholder">
+              <i class="bi bi-cpu"></i>
+            </div>
+            {% endif %}
           </a>
           <div class="article-card__body">
-            <h3 class="article-card__title"><a href="{{ art.obtenir_url_absolue }}">{{ art.titre }}</a></h3>
-            <div class="article-card__meta">{{ art.publie_le|naturaltime|default:"—" }}</div>
+            <h3 class="article-card__title">
+              <a href="{{ art.obtenir_url_absolue }}">{{ art.titre }}</a>
+            </h3>
+            <div class="article-card__meta">
+              {{ art.publie_le|naturaltime|default:"—" }}
+            </div>
           </div>
         </div>
       </div>
@@ -256,9 +375,7 @@
     </div>
   </div>
 </section>
-{% endif %}
-
-{% if politique or economie %}
+{% endif %} {% if politique or economie %}
 <section class="py-4">
   <div class="container">
     <div class="row g-4">
@@ -270,16 +387,24 @@
         </div>
         {% for art in politique %}
         <div class="article-horiz">
-          {% if art.couverture %}<a href="{{ art.obtenir_url_absolue }}"><img src="{{ art.couverture }}" alt="{{ art.titre }}" class="article-horiz__img"></a>{% endif %}
+          {% if art.couverture %}<a href="{{ art.obtenir_url_absolue }}"
+            ><img
+              src="{{ art.couverture }}"
+              alt="{{ art.titre }}"
+              class="article-horiz__img" /></a
+          >{% endif %}
           <div>
-            <div class="article-horiz__title"><a href="{{ art.obtenir_url_absolue }}">{{ art.titre }}</a></div>
-            <div class="article-horiz__meta">{{ art.publie_le|naturaltime|default:"—" }}</div>
+            <div class="article-horiz__title">
+              <a href="{{ art.obtenir_url_absolue }}">{{ art.titre }}</a>
+            </div>
+            <div class="article-horiz__meta">
+              {{ art.publie_le|naturaltime|default:"—" }}
+            </div>
           </div>
         </div>
         {% endfor %}
       </div>
-      {% endif %}
-      {% if economie %}
+      {% endif %} {% if economie %}
       <div class="col-lg-6">
         <div class="section-heading">
           <h2><span class="section-heading__dot"></span> Économie</h2>
@@ -287,10 +412,19 @@
         </div>
         {% for art in economie %}
         <div class="article-horiz">
-          {% if art.couverture %}<a href="{{ art.obtenir_url_absolue }}"><img src="{{ art.couverture }}" alt="{{ art.titre }}" class="article-horiz__img"></a>{% endif %}
+          {% if art.couverture %}<a href="{{ art.obtenir_url_absolue }}"
+            ><img
+              src="{{ art.couverture }}"
+              alt="{{ art.titre }}"
+              class="article-horiz__img" /></a
+          >{% endif %}
           <div>
-            <div class="article-horiz__title"><a href="{{ art.obtenir_url_absolue }}">{{ art.titre }}</a></div>
-            <div class="article-horiz__meta">{{ art.publie_le|naturaltime|default:"—" }}</div>
+            <div class="article-horiz__title">
+              <a href="{{ art.obtenir_url_absolue }}">{{ art.titre }}</a>
+            </div>
+            <div class="article-horiz__meta">
+              {{ art.publie_le|naturaltime|default:"—" }}
+            </div>
           </div>
         </div>
         {% endfor %}
@@ -299,6 +433,4 @@
     </div>
   </div>
 </section>
-{% endif %}
-
-{% endblock %}
+{% endif %} {% endblock %}

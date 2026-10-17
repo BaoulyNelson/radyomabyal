@@ -1,41 +1,30 @@
 {% load static %}
 <div class="show-card h-100">
   <div class="card h-100 border-0 shadow-sm">
-    {% if emission.image_couverture %}
-    <img
-      src="{{ emission.image_couverture.url }}"
-      class="card-img-top"
-      alt="{{ emission.titre }}"
-    />
+    {% if emission.image_src %}
+      <img src="{{ emission.image_src }}"
+           class="card-img-top"
+           alt="{{ emission.titre }}" />
     {% else %}
-    <div
-      class="card-img-top bg-secondary d-flex align-items-center justify-content-center"
-      style="height: 200px"
-    >
-      <i class="bi bi-mic-fill text-white" style="font-size: 3rem"></i>
+      <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center"
+           data-style-id="components-carte_emission-14">
+        <i class="bi bi-mic-fill text-white"
+           data-style-id="components-carte_emission-13"></i>
+      </div>
+    {% endif %}
+    <div class="card-body">
+      <h5 class="card-title text-brand mb-2">{{ emission.titre }}</h5>
+      {% if emission.animateurs.exists %}
+        <p class="text-muted small mb-2">
+          <i class="bi bi-person"></i>
+          {% for animateur in emission.animateurs.all %} {{ animateur.prenom }} {{ animateur.nom }}{% if not forloop.last %}, {% endif %} {% endfor %}
+        </p>
+      {% endif %}
+      <p class="card-text text-muted small">{{ emission.description|truncatewords:15 }}</p>
     </div>
-    {% endif %}
-
-<div class="card-body">
-    <h5 class="card-title text-brand mb-2">{{ emission.titre }}</h5>
-    {% if emission.animateurs.exists %}
-    <p class="text-muted small mb-2">
-        <i class="bi bi-person"></i>
-        {% for animateur in emission.animateurs.all %}
-            {{ animateur.prenom }} {{ animateur.nom }}{% if not forloop.last %}, {% endif %}
-        {% endfor %}
-    </p>
-    {% endif %}
-    <p class="card-text text-muted small">
-        {{ emission.description|truncatewords:15 }}
-    </p>
-</div>
-
     <div class="card-footer bg-transparent border-0 pb-3">
-      <a
-        href="{{ emission.obtenir_url_absolue }}"
-        class="btn btn-outline-primary btn-sm w-100"
-      >
+      <a href="{{ emission.obtenir_url_absolue }}"
+         class="btn btn-outline-primary btn-sm w-100">
         Voir l'émission <i class="bi bi-arrow-right"></i>
       </a>
     </div>

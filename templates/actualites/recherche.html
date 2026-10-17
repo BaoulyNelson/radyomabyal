@@ -1,8 +1,12 @@
-{% extends 'base_actualites.html' %}
+{% extends 'base_actualites.html' %} {% load static %}
+<!-- Tags de la page recherche -->
 {% load humanize %}
-
-{% block title %}Recherche : {{ recherche }}{% endblock %}
-
+<!-- Titre de la page -->
+{% block title %} Recherche : {{ recherche }} {% endblock title %}
+<!-- Contenu de la page -->
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/recherche_actualites.css' %}" />
+{% endblock %}
 {% block content %}
 <section class="py-5">
   <div class="container">
@@ -10,19 +14,30 @@
     <div class="row justify-content-center mb-5">
       <div class="col-lg-7 text-center">
         <h1 class="font-display fw-900 mb-4">
-          {% if recherche %}Résultats pour «&nbsp;<span class="text-danger">{{ recherche }}</span>&nbsp;»
-          {% else %}Recherche{% endif %}
+          {% if recherche %}Résultats pour «&nbsp;<span class="text-danger"
+            >{{ recherche }}</span
+          >&nbsp;» {% else %}Recherche{% endif %}
         </h1>
-        <form action="{% url 'actualites:recherche' %}" method="get" class="d-flex gap-2">
-          <input type="text" name="recherche" value="{{ recherche }}" class="form-control form-control-lg"
-                 placeholder="Tapez votre recherche…" autofocus>
+        <form
+          action="{% url 'actualites:recherche' %}"
+          method="get"
+          class="d-flex gap-2"
+        >
+          <input
+            type="text"
+            name="recherche"
+            value="{{ recherche }}"
+            class="form-control form-control-lg"
+            placeholder="Tapez votre recherche…"
+            autofocus
+          />
           <button type="submit" class="btn btn-danger btn-lg px-4">
             <i class="bi bi-search"></i>
           </button>
         </form>
         {% if recherche %}
         <p class="text-muted mt-3">
-          {{ page_articles.paginator.count }} résultat{{ page_articles.paginator.count|pluralize }} trouvé{{ page_articles.paginator.count|pluralize }}
+          {{ page_articles.paginator.count }} résultat{{page_articles.paginator.count|pluralize}} trouvé{{page_articles.paginator.count|pluralize}}
         </p>
         {% endif %}
       </div>
@@ -33,19 +48,35 @@
     <div class="row g-3">
       {% for art in page_articles %}
       <div class="col-12">
-        <div class="article-card flex-row overflow-hidden" style="flex-direction:row!important;min-height:120px">
+        <div
+          class="article-card flex-row overflow-hidden"
+          data-style-id="actualites-recherche-43"
+        >
           {% if art.couverture %}
-          <a href="{{ art.obtenir_url_absolue }}" style="flex-shrink:0;width:180px">
-            <img src="{{ art.couverture }}" alt="{{ art.titre }}"
-                 style="width:180px;height:120px;object-fit:cover" loading="lazy">
+          <a
+            href="{{ art.obtenir_url_absolue }}"
+            data-style-id="actualites-recherche-42"
+          >
+            <img
+              src="{{ art.couverture }}"
+              alt="{{ art.titre }}"
+              loading="lazy"
+              data-style-id="actualites-recherche-41"
+            />
           </a>
           {% endif %}
-          <div class="article-card__body" style="flex-direction:column">
+          <div class="article-card__body" data-style-id="actualites-recherche-40">
             <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
               {% if art.categorie %}
-              <span class="cat-badge" style="background:{{ art.categorie.couleur }}">{{ art.categorie.nom }}</span>
+              <span
+                class="cat-badge"
+                data-style-id="actualites-recherche-39" data-css-background="{{ art.categorie.couleur }}"
+                >{{ art.categorie.nom }}</span
+              >
               {% endif %}
-              <span class="text-muted small">{{ art.publie_le|naturaltime|default:"—" }}</span>
+              <span class="text-muted small"
+                >{{ art.publie_le|naturaltime|default:"—" }}</span
+              >
             </div>
             <h3 class="article-card__title">
               <a href="{{ art.obtenir_url_absolue }}">{{ art.titre }}</a>
@@ -70,29 +101,50 @@
       <ul class="pagination fm-pagination justify-content-center gap-1">
         {% if page_articles.has_previous %}
         <li class="page-item">
-          <a class="page-link" href="?recherche={{ recherche }}&page={{ page_articles.previous_page_number }}">
+          <a
+            class="page-link"
+            href="?recherche={{ recherche }}&page={{ page_articles.previous_page_number }}"
+          >
             <i class="bi bi-chevron-left"></i>
           </a>
         </li>
         {% endif %}
+        <!-- Limites de pagination -->
+        {% with first_page=page_articles.number|add:"-3" %}
+        <!-- Limite haute -->
+        {% with last_page=page_articles.number|add:"3" %}
+        <!-- Pages à afficher -->
         {% for n in page_articles.paginator.page_range %}
-          {% if n == page_articles.number %}
-          <li class="page-item active"><span class="page-link">{{ n }}</span></li>
-          {% elif n >= page_articles.number|add:"-3" and n <= page_articles.number|add:"3" %}
-          <li class="page-item"><a class="page-link" href="?recherche={{ recherche }}&page={{ n }}">{{ n }}</a></li>
-          {% endif %}
+        <!-- Page courante -->
+        {% if n == page_articles.number %}
+        <li class="page-item active"><span class="page-link">{{ n }}</span></li>
+        {% elif n >= first_page and n <= last_page %}
+        <li class="page-item">
+          <a class="page-link" href="?recherche={{ recherche }}&page={{ n }}"
+            >{{ n }}</a
+          >
+        </li>
+        {% endif %}
+        <!-- Fin des pages -->
         {% endfor %}
+        <!-- Fin limite haute -->
+        {% endwith %}
+        <!-- Fin limites -->
+        {% endwith %}
+        <!-- Page suivante -->
         {% if page_articles.has_next %}
         <li class="page-item">
-          <a class="page-link" href="?recherche={{ recherche }}&page={{ page_articles.next_page_number }}">
+          <a
+            class="page-link"
+            href="?recherche={{ recherche }}&page={{ page_articles.next_page_number }}"
+          >
             <i class="bi bi-chevron-right"></i>
           </a>
         </li>
         {% endif %}
       </ul>
     </nav>
-    {% endif %}
-    {% endif %}
+    {% endif %} {% endif %}
   </div>
 </section>
 {% endblock %}

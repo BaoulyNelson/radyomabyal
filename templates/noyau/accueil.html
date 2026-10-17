@@ -1,217 +1,185 @@
-{% extends 'base_radio.html' %} {% load static %} {% block title %}
-{{ parametres_station.nom }} - {{ parametres_station.frequence }} | Votre radio en
-Haïti{% endblock %} {% block content %}
-<!-- Hero Section -->
-<section class="hero-section">
-  <div class="container">
-    <div class="row align-items-center min-vh-50 py-5">
-      <div class="col-lg-6 text-center text-lg-start mb-4 mb-lg-0">
-        <div class="hero-content">
-          {% if parametres_station %}
-          <h1 class="display-1 text-brand fw-bold mb-3">
-            {{ parametres_station.nom }}
-          </h1>
-          <p class="display-6 text-accent mb-4">
-            {{ parametres_station.frequence }}
-          </p>
-          {% if parametres_station.slogan %}
-          <p class="lead text-white mb-4">{{ parametres_station.slogan }}</p>
-          {% endif %} {% endif %}
-
-          <div
-            class="d-flex gap-3 justify-content-center justify-content-lg-start"
-          >
-            <a
-              href="#"
-              class="btn btn-primary btn-lg"
-              data-sp-src="{{ parametres_station.url_flux_icecast }}"
-              data-sp-type="live"
-              data-sp-title="{{ parametres_station.nom }}"
-              data-sp-subtitle="{{ parametres_station.frequence }} · En Direct"
-            >
-              <i class="bi bi-play-circle"></i> Écouter en direct
-            </a>
-            <a
-              href="{% url 'podcasts:liste_episodes' %}"
-              class="btn btn-outline-light btn-lg"
-            >
-              <i class="bi bi-headphones"></i> Podcasts
-            </a>
+{% extends "base_radio.html" %}
+{% load static %}
+{% block title %}
+  {{ parametres_station.nom }} - {{ parametres_station.frequence }} | Votre radio en
+  Haïti{% endblock %} {% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/accueil_noyau.css' %}" />
+{% endblock %}
+{% block content %}
+  <!-- Hero Section -->
+  <section class="hero-section">
+    <div class="container">
+      <div class="row align-items-center min-vh-50 py-5">
+        <div class="col-lg-6 text-center text-lg-start mb-4 mb-lg-0">
+          <div class="hero-content">
+            {% if parametres_station %}
+              <h1 class="display-1 text-brand fw-bold mb-3">{{ parametres_station.nom }}</h1>
+              <p class="display-6 text-accent mb-4">{{ parametres_station.frequence }}</p>
+              {% if parametres_station.slogan %}
+                <p class="lead text-white mb-4">{{ parametres_station.slogan }}</p>
+              {% endif %}
+            {% endif %}
+            <div class="d-flex gap-3 justify-content-center justify-content-lg-start">
+              <a href="#"
+                 class="btn btn-primary btn-lg"
+                 data-sp-src="{{ parametres_station.url_flux_icecast }}"
+                 data-sp-type="live"
+                 data-sp-title="{{ parametres_station.nom }}"
+                 data-sp-subtitle="{{ parametres_station.frequence }} · En Direct">
+                <i class="bi bi-play-circle"></i> Écouter en direct
+              </a>
+              <a href="{% url 'podcasts:liste_episodes' %}"
+                 class="btn btn-outline-light btn-lg">
+                <i class="bi bi-headphones"></i> Podcasts
+              </a>
+            </div>
           </div>
         </div>
-      </div>
-      <div class="col-lg-6 text-center">
-        <div class="hero-visual">
-          {% include 'components/animation_onde.html' %} 
-      {% if statut_antenne and statut_antenne.est_en_direct %}
-      <div class="on-air-badge mt-4">
-        <span class="badge bg-danger pulse-animation fs-5 px-4 py-3">
-          ● EN DIRECT
-        </span>
-        {% if emission_en_cours %}
-        <p class="text-white mt-3">
-          <strong>🎙️ En ce moment : {{ emission_en_cours.titre }}</strong>
-        </p>
-              {% if emission_en_cours.image_couverture %}
-              <img 
-                src="{{ emission_en_cours.image_couverture.url }}" 
-                alt="{{ emission_en_cours.titre }}"
-                class="rounded mt-2"
-                style="width:80px; height:80px; object-fit:cover;"
-              >
+        <div class="col-lg-6 text-center">
+          <div class="hero-visual">
+            {% include "components/animation_onde.html" %}
+            {% if statut_antenne and statut_antenne.est_en_direct %}
+              <div class="on-air-badge mt-4">
+                <span class="badge bg-danger pulse-animation fs-5 px-4 py-3">● EN DIRECT</span>
+                {% if not emission_en_cours %}
+                  <p class="text-white mt-3">
+                    <strong>{{ statut_antenne.obtenir_message_affiche }}</strong>
+                  </p>
+                {% endif %}
+              </div>
+            {% endif %}
+            <div class="home-schedule">
+              {% if emission_en_cours %}
+                <a class="home-schedule-card"
+                   href="{{ emission_en_cours.obtenir_url_absolue }}">
+                  <span class="home-schedule-label">En ce moment à l'antenne</span>
+                  <strong class="home-schedule-title">{{ emission_en_cours.titre }}</strong>
+                  {% if emission_en_cours.animateurs.exists %}
+                    <span class="home-schedule-detail">Avec {{ emission_en_cours.animateurs.all|join:", " }}</span>
+                  {% endif %}
+                </a>
               {% endif %}
-              {% if emission_en_cours.animateurs.exists %}
-              <p class="text-white-50 mt-1">
-                <small>avec {{ emission_en_cours.animateurs.all|join:", " }}</small>
-              </p>
-              {% endif %}
+              {% if prochaine_emission %}
+                <a class="home-schedule-card"
+                   href="{{ prochaine_emission.emission.obtenir_url_absolue }}">
+                  <span class="home-schedule-label">À suivre · {{ prochaine_emission_jour }} à {{ prochaine_emission.heure_debut|time:"H:i" }}</span>
+                  <strong class="home-schedule-title">{{ prochaine_emission.emission.titre }}</strong>
+                </a>
               {% else %}
-              <p class="text-white mt-3">
-                <strong>{{ statut_antenne.obtenir_message_affiche }}</strong>
-              </p>
+                <a class="home-schedule-card" href="{% url 'emissions:grille' %}">
+                  <span class="home-schedule-label">Programmation</span>
+                  <strong class="home-schedule-title">Consulter la grille horaire</strong>
+                </a>
               {% endif %}
             </div>
-            {% endif %}
-
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Featured Shows Section -->
-{% if emissions_a_la_une %}
-<section class="py-5 bg-light">
-  <div class="container">
-    <div class="section-header text-center mb-5">
-      <h2 class="display-5 text-brand mb-3">Émissions à la une</h2>
-      <p class="text-muted">Découvrez nos émissions les plus populaires</p>
-    </div>
-
-    <div class="row g-4">
-      {% for emission in emissions_a_la_une %}
-      <div class="col-lg-4 col-md-6">
-        {% include 'components/carte_emission.html' %}
-      </div>
-      {% endfor %}
-    </div>
-
-    <div class="text-center mt-5">
-      <a href="{% url 'emissions:liste' %}" class="btn btn-primary">
-        Voir toutes les émissions <i class="bi bi-arrow-right"></i>
-      </a>
-    </div>
-  </div>
-</section>
-{% endif %}
-
-<!-- Derniers épisodes -->
-{% if derniers_episodes %}
-<section class="py-5">
-  <div class="container">
-    <div class="section-header text-center mb-5">
-      <h2 class="display-5 text-brand mb-3">Derniers épisodes</h2>
-      <p class="text-muted">Rattrapez les émissions que vous avez manquées</p>
-    </div>
-
-    <div class="row g-4">
-      {% for episode in derniers_episodes %}
-      <div class="col-lg-4 col-md-6">
-        {% include 'components/carte_episode.html' %}
-      </div>
-      {% endfor %}
-    </div>
-
-    <div class="text-center mt-5">
-      <a href="{% url 'podcasts:liste_episodes' %}" class="btn btn-primary">
-        Voir Tous les podcasts <i class="bi bi-arrow-right"></i>
-      </a>
-    </div>
-  </div>
-</section>
-{% endif %}
-
-<!-- Hosts Section -->
-{% if animateurs_a_la_une %}
-<section class="py-5">
-  <div class="container">
-    <div class="row mb-4">
-      <div class="section-header text-center mb-5">
-        <h2 class="display-5 text-brand mb-3">Nos Animateurs</h2>
-        <p class="text-muted text-center">
-          Rencontrez les voix qui font vivre {{ parametres_station.nom }}
-        </p>
-      </div>
-    </div>
-    <div class="row g-4">
-      {% for animateur in animateurs_a_la_une %}
-      <div class="col-lg-3 col-md-6">
-        {% include 'components/carte_animateur.html' with animateur=animateur %}
-      </div>
-      {% endfor %}
-    </div>
-
-    <div class="text-center mt-5">
-      <a href="{% url 'noyau:featured_animateurs' %}" class="btn btn-primary">
-        Voir tous les animateurs <i class="bi bi-arrow-right"></i>
-      </a>
-    </div>
-  </div>
-</section>
-{% endif %}
-
-<!-- Sponsors Section -->
-{% if parrains %}
-<section class="sponsors-section">
-  <!-- Masthead -->
-  <div class="sponsors-masthead">
-    <div class="container">
-      <div class="sponsors-masthead__inner">
-        <div>
-          <p class="sponsors-kicker">Ils nous soutiennent</p>
-          <h2 class="sponsors-title">Nos partenaires</h2>
-
-          <!-- Légende niveaux -->
-          <div class="sponsors-legend">
-            <span class="sponsors-legend__item">
-              <span
-                class="sponsors-legend__dot sponsors-legend__dot--or"
-              ></span>
-              Or
-            </span>
-            <span class="sponsors-legend__item">
-              <span
-                class="sponsors-legend__dot sponsors-legend__dot--argent"
-              ></span>
-              Argent
-            </span>
-            <span class="sponsors-legend__item">
-              <span
-                class="sponsors-legend__dot sponsors-legend__dot--bronze"
-              ></span>
-              Bronze
-            </span>
           </div>
         </div>
-
-        <p class="sponsors-count">
-          {{ parrains|length }}&nbsp;partenaire{{ parrains|length|pluralize }}
-        </p>
       </div>
     </div>
-  </div>
-
-  <!-- Grille partenaires -->
-  <div
-    class="container"
-    style="padding-left: 0; padding-right: 0; max-width: 100%"
-  >
-    <div class="sponsors-grid">
-      {% for parrain in parrains %} {% include 'components/carte_parrain.html' with parrain=parrain %} {% endfor %}
-    </div>
-  </div>
-</section>
-
-{% endif %}
-
+  </section>
+  <!-- Featured Shows Section -->
+  {% if emissions_a_la_une %}
+    <section class="py-5 bg-light">
+      <div class="container">
+        <div class="section-header text-center mb-5">
+          <h2 class="display-5 text-brand mb-3">Émissions à la une</h2>
+          <p class="text-muted">Découvrez nos émissions les plus populaires</p>
+        </div>
+        <div class="row g-4">
+          {% for emission in emissions_a_la_une %}
+            <div class="col-lg-4 col-md-6">{% include "components/carte_emission.html" %}</div>
+          {% endfor %}
+        </div>
+        <div class="text-center mt-5">
+          <a href="{% url 'emissions:liste' %}" class="btn btn-primary">
+            Voir toutes les émissions <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+  <!-- Derniers épisodes -->
+  {% if derniers_episodes %}
+    <section class="py-5">
+      <div class="container">
+        <div class="section-header text-center mb-5">
+          <h2 class="display-5 text-brand mb-3">Derniers épisodes</h2>
+          <p class="text-muted">Rattrapez les émissions que vous avez manquées</p>
+        </div>
+        <div class="row g-4">
+          {% for episode in derniers_episodes %}
+            <div class="col-lg-4 col-md-6">{% include "components/carte_episode.html" %}</div>
+          {% endfor %}
+        </div>
+        <div class="text-center mt-5">
+          <a href="{% url 'podcasts:liste_episodes' %}" class="btn btn-primary">
+            Voir Tous les podcasts <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+  <!-- Hosts Section -->
+  {% if animateurs_a_la_une %}
+    <section class="py-5">
+      <div class="container">
+        <div class="row mb-4">
+          <div class="section-header text-center mb-5">
+            <h2 class="display-5 text-brand mb-3">Nos Animateurs</h2>
+            <p class="text-muted text-center">Rencontrez les voix qui font vivre {{ parametres_station.nom }}</p>
+          </div>
+        </div>
+        <div class="row g-4">
+          {% for animateur in animateurs_a_la_une %}
+            <div class="col-lg-3 col-md-6">{% include "components/carte_animateur.html" with animateur=animateur %}</div>
+          {% endfor %}
+        </div>
+        <div class="text-center mt-5">
+          <a href="{% url 'noyau:featured_animateurs' %}" class="btn btn-primary">
+            Voir tous les animateurs <i class="bi bi-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+  <!-- Sponsors Section -->
+  {% if parrains %}
+    <section class="sponsors-section">
+      <!-- Masthead -->
+      <div class="sponsors-masthead">
+        <div class="container">
+          <div class="sponsors-masthead__inner">
+            <div>
+              <p class="sponsors-kicker">Ils nous soutiennent</p>
+              <h2 class="sponsors-title">Nos partenaires</h2>
+              <!-- Légende niveaux -->
+              <div class="sponsors-legend">
+                <span class="sponsors-legend__item">
+                  <span class="sponsors-legend__dot sponsors-legend__dot--or"></span>
+                  Or
+                </span>
+                <span class="sponsors-legend__item">
+                  <span class="sponsors-legend__dot sponsors-legend__dot--argent"></span>
+                  Argent
+                </span>
+                <span class="sponsors-legend__item">
+                  <span class="sponsors-legend__dot sponsors-legend__dot--bronze"></span>
+                  Bronze
+                </span>
+              </div>
+            </div>
+            <p class="sponsors-count">{{ parrains|length }}&nbsp;partenaire{{ parrains|length|pluralize }}</p>
+          </div>
+        </div>
+      </div>
+      <!-- Grille partenaires -->
+      <div data-style-id="noyau-accueil-72">
+        <div class="sponsors-grid">
+          {% for parrain in parrains %}
+            {% include "components/carte_parrain.html" with parrain=parrain %}
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
 {% endblock %}

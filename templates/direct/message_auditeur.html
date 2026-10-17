@@ -1,0 +1,118 @@
+{% extends "base_radio.html" %}
+{% load static %}
+{% block title %}Dédicace au studio | {{ parametres_station.nom }}{% endblock %}
+{% block extra_css %}
+    <link rel="stylesheet" href="{% static 'css/message_auditeur.css' %}" />
+{% endblock %}
+{% block content %}
+    <main class="listener-message-page">
+        <div class="container">
+            <nav class="listener-message-breadcrumb" aria-label="Fil d’Ariane">
+                <a href="{% url 'noyau:home' %}">Accueil</a>
+                <span aria-hidden="true">/</span>
+                <a href="{% url 'direct:live' %}">En direct</a>
+                <span aria-hidden="true">/</span>
+                <span>Dédicace</span>
+            </nav>
+            <div class="listener-message-layout">
+                <aside class="listener-message-intro">
+                    <p class="listener-message-eyebrow"><span></span> La parole aux auditeurs</p>
+                    <h1>Un mot pour l’antenne.</h1>
+                    <p class="listener-message-intro__copy">
+                        Envoie une dédicace écrite ou fais entendre ta voix à l’équipe de RadyoMabyalFM.
+                    </p>
+                    <div class="listener-message-note">
+                        <i class="bi bi-shield-check" aria-hidden="true"></i>
+                        <p>Chaque message est vérifié par l’équipe avant toute diffusion.</p>
+                    </div>
+                    <a class="listener-message-back" href="{% url 'direct:live' %}">
+                        <i class="bi bi-arrow-left" aria-hidden="true"></i> Retour au direct
+                    </a>
+                </aside>
+                <form class="listener-message-form"
+                      method="post"
+                      enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <header class="listener-message-form__header">
+                        <span>ÉCRIRE AU STUDIO</span>
+                        <h2>Ta dédicace</h2>
+                        <p>Le texte, la voix ou les deux : à toi de choisir.</p>
+                    </header>
+                    {% if form.non_field_errors %}
+                        <div class="listener-message-errors" role="alert">{{ form.non_field_errors }}</div>
+                    {% endif %}
+                    <div class="listener-message-fields-row">
+                        <div class="listener-message-field{% if form.nom.errors %} has-error{% endif %}">
+                            <label for="{{ form.nom.id_for_label }}">{{ form.nom.label }}</label>
+                            {{ form.nom }}
+                            {% for error in form.nom.errors %}<span class="listener-message-error">{{ error }}</span>{% endfor %}
+                        </div>
+                        <div class="listener-message-field{% if form.courriel.errors %} has-error{% endif %}">
+                            <label for="{{ form.courriel.id_for_label }}">{{ form.courriel.label }} <span>facultatif</span></label>
+                            {{ form.courriel }}
+                            {% for error in form.courriel.errors %}<span class="listener-message-error">{{ error }}</span>{% endfor %}
+                        </div>
+                    </div>
+                    <div class="listener-message-field{% if form.emission.errors %} has-error{% endif %}">
+                        <label for="{{ form.emission.id_for_label }}">Pour quelle émission ? <span>facultatif</span></label>
+                        {{ form.emission }}
+                        {% for error in form.emission.errors %}<span class="listener-message-error">{{ error }}</span>{% endfor %}
+                    </div>
+                    <div class="listener-message-field listener-message-field--dedication{% if form.message.errors %} has-error{% endif %}">
+                        <label for="{{ form.message.id_for_label }}">Message écrit <span>facultatif</span></label>
+                        {{ form.message }}
+                        <small>1 000 caractères maximum.</small>
+                        {% for error in form.message.errors %}<span class="listener-message-error">{{ error }}</span>{% endfor %}
+                    </div>
+                    <div class="listener-message-audio{% if form.fichier_audio.errors %} has-error{% endif %}">
+                        <div class="listener-message-audio__icon">
+                            <i class="bi bi-mic-fill" aria-hidden="true"></i>
+                        </div>
+                        <div class="listener-message-audio__copy">
+                            <label for="{{ form.fichier_audio.id_for_label }}">Message vocal <span>facultatif</span></label>
+                            <p>MP3, WAV, OGG, M4A ou WebM · 15 Mo maximum</p>
+                        </div>
+                        {{ form.fichier_audio }}
+                        {% for error in form.fichier_audio.errors %}<span class="listener-message-error">{{ error }}</span>{% endfor %}
+                        <div class="listener-message-recorder" data-audio-recorder>
+                            <div class="listener-message-recorder__buttons">
+                                <button class="listener-message-record-button"
+                                        type="button"
+                                        data-record-start>
+                                    <i class="bi bi-mic-fill" aria-hidden="true"></i> Enregistrer
+                                </button>
+                                <button class="listener-message-record-button listener-message-record-button--stop"
+                                        type="button"
+                                        data-record-stop
+                                        disabled>
+                                    <i class="bi bi-stop-fill" aria-hidden="true"></i> Arrêter
+                                </button>
+                                <button class="listener-message-record-button listener-message-record-button--clear"
+                                        type="button"
+                                        data-record-clear
+                                        hidden>
+                                    <i class="bi bi-trash3" aria-hidden="true"></i> Effacer
+                                </button>
+                            </div>
+                            <p class="listener-message-recorder__status"
+                               data-record-status
+                               role="status"
+                               aria-live="polite">Autorise l’accès au micro pour enregistrer directement.</p>
+                            <audio class="listener-message-recorder__preview"
+                                   data-record-preview
+                                   controls
+                                   hidden></audio>
+                        </div>
+                    </div>
+                    <button class="listener-message-submit" type="submit">
+                        <i class="bi bi-send-fill" aria-hidden="true"></i>
+                        Envoyer à l’équipe
+                    </button>
+                </form>
+            </div>
+        </div>
+    </main>
+{% endblock %}
+{% block extra_js %}
+    <script src="{% static 'js/message_auditeur.js' %}" defer></script>
+{% endblock %}

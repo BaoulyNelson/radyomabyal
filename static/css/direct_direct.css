@@ -1,0 +1,431 @@
+[data-style-id="direct-direct-64"] {
+  width: 50px;
+  height: 50px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+[data-style-id="direct-direct-65"] {
+  display: none;
+}
+
+[data-style-id="direct-direct-66"] {
+  display: none;
+}
+
+body:has(#icecast-stats-widget) {
+  background-color: #1b1110;
+  background-image:
+    linear-gradient(110deg, rgb(27 17 16 / 94%), rgb(27 17 16 / 82%)),
+    url("../images/imageradio.jpg");
+  background-position: center;
+  background-size: cover;
+  background-attachment: fixed;
+}
+
+body:has(#icecast-stats-widget) > section {
+  padding-top: 2.5rem !important;
+  padding-bottom: 4rem !important;
+}
+
+body:has(#icecast-stats-widget) .live-player-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  color: #fff8ec;
+  background-color: #281916;
+  background-image:
+    linear-gradient(
+      180deg,
+      rgb(28 16 14 / 78%) 0%,
+      rgb(28 16 14 / 91%) 62%,
+      #211411 100%
+    ),
+    url("../images/radio.jpg");
+  background-position:
+    center,
+    center 43%;
+  background-size: cover;
+  border: 1px solid rgb(255 220 166 / 19%) !important;
+  border-radius: 8px;
+  box-shadow: 0 24px 70px rgb(0 0 0 / 32%) !important;
+}
+
+body:has(#icecast-stats-widget) .live-player-card::before {
+  position: absolute;
+  z-index: -1;
+  top: -7rem;
+  right: -5rem;
+  width: 19rem;
+  height: 19rem;
+  border: 1px solid rgb(255 199 91 / 18%);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2rem rgb(255 199 91 / 3%),
+    0 0 0 4rem rgb(255 199 91 / 2%);
+  content: "";
+  pointer-events: none;
+}
+
+body:has(#icecast-stats-widget) .live-player-card .card-body {
+  position: relative;
+  padding: 3.5rem 2.5rem !important;
+}
+
+body:has(#icecast-stats-widget) .audio-player-visual {
+  margin-bottom: 1.5rem !important;
+}
+
+body:has(#icecast-stats-widget) .player-circle {
+  width: 142px;
+  height: 142px;
+  border: 5px solid rgb(255 248 236 / 85%);
+  background:
+    radial-gradient(circle at center, #211411 0 9%, transparent 9.5%),
+    repeating-radial-gradient(
+      circle at center,
+      #ef6046 0 2px,
+      #bf3428 3px 5px,
+      #e84e37 6px 7px
+    );
+  box-shadow:
+    0 14px 42px rgb(0 0 0 / 38%),
+    0 0 0 9px rgb(243 177 69 / 15%);
+}
+
+body:has(#icecast-stats-widget) .player-circle::before {
+  width: 34px;
+  height: 34px;
+  border: 3px solid #f5c65b;
+  background: #241512;
+}
+
+body:has(#icecast-stats-widget) .player-circle::after {
+  border-color: rgb(255 244 222 / 35%);
+}
+
+body:has(#icecast-stats-widget) .player-circle i {
+  color: #fff4df;
+  font-size: 1.75rem;
+}
+
+body:has(#icecast-stats-widget) #stream-status {
+  margin-bottom: 1rem !important;
+}
+
+body:has(#icecast-stats-widget) .badge-live,
+body:has(#icecast-stats-widget) .badge-offline {
+  padding: 0.55rem 0.9rem !important;
+  border: 1px solid rgb(255 255 255 / 24%);
+  border-radius: 999px;
+  font-size: 0.72rem !important;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+body:has(#icecast-stats-widget) .badge-live {
+  background: #d83e32;
+  color: #fff8ec;
+}
+
+body:has(#icecast-stats-widget) .badge-offline {
+  background: #55413a;
+  color: #fff8ec;
+}
+
+body:has(#icecast-stats-widget) .live-player-card h1 {
+  max-width: 100%;
+  margin: 0 auto 0.35rem !important;
+  color: #fff8ec !important;
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 3.5rem;
+  line-height: 1;
+  white-space: normal !important;
+  text-shadow: 0 3px 22px rgb(0 0 0 / 45%);
+}
+
+body:has(#icecast-stats-widget) .live-player-card .text-accent {
+  margin-bottom: 1.5rem !important;
+  color: #f5c65b !important;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+body:has(#icecast-stats-widget) .player-controls {
+  gap: 0.75rem !important;
+}
+
+body:has(#icecast-stats-widget) #play-btn,
+body:has(#icecast-stats-widget) #stop-btn {
+  min-height: 54px;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+body:has(#icecast-stats-widget) #play-btn {
+  min-width: 190px;
+  border-color: #f4bd4f;
+  background: #f4bd4f;
+  color: #271511;
+  box-shadow: 0 8px 24px rgb(244 189 79 / 24%);
+}
+
+body:has(#icecast-stats-widget) #play-btn:hover {
+  border-color: #ffd77c;
+  background: #ffd77c;
+  transform: translateY(-2px);
+}
+
+body:has(#icecast-stats-widget) #stop-btn {
+  border-color: rgb(255 248 236 / 36%);
+  color: #fff8ec;
+}
+
+body:has(#icecast-stats-widget) #stop-btn:not(:disabled):hover {
+  background: rgb(255 248 236 / 12%);
+  color: #fff8ec;
+}
+
+body:has(#icecast-stats-widget) .stream-info {
+  margin-top: 1.5rem !important;
+  color: rgb(255 248 236 / 68%) !important;
+}
+
+body:has(#icecast-stats-widget) .stream-info p {
+  margin-bottom: 0;
+}
+
+body:has(#icecast-stats-widget)
+  .live-player-card
+  > .card-body
+  > .btn-outline-primary {
+  border-color: rgb(255 248 236 / 48%);
+  color: #fff8ec;
+}
+
+body:has(#icecast-stats-widget)
+  .live-player-card
+  > .card-body
+  > .btn-outline-primary:hover {
+  border-color: #f4bd4f;
+  background: #f4bd4f;
+  color: #271511;
+}
+
+body:has(#icecast-stats-widget) .audio-wave-container,
+body:has(#icecast-stats-widget) .wave-container {
+  opacity: 0.82;
+}
+
+body:has(#icecast-stats-widget) .col-lg-8 > .card:not(.live-player-card) {
+  overflow: hidden;
+  border: 1px solid rgb(255 225 185 / 17%) !important;
+  border-radius: 8px;
+  background: #fff8ec;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 17%) !important;
+}
+
+body:has(#icecast-stats-widget) .col-lg-8 > .card:not(.live-player-card) h3 {
+  color: #3a211b;
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 1.8rem;
+}
+
+body:has(#icecast-stats-widget) .col-lg-8 > .card:not(.live-player-card) h3 i {
+  color: #d94b37;
+}
+
+body:has(#icecast-stats-widget) .col-lg-8 > .card:not(.live-player-card) .btn {
+  border-color: #d94b37;
+  border-radius: 4px;
+  color: #b73426;
+  font-weight: 700;
+}
+
+body:has(#icecast-stats-widget)
+  .col-lg-8
+  > .card:not(.live-player-card)
+  .btn:hover {
+  background: #d94b37;
+  color: #fff8ec;
+}
+
+body:has(#icecast-stats-widget) #icecast-stats-widget .stats-widget,
+body:has(#icecast-stats-widget) #icecast-stats-widget .now-playing-widget {
+  border: 1px solid rgb(255 225 185 / 17%);
+  border-radius: 8px;
+  background: #fff8ec;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 17%);
+}
+
+body:has(#icecast-stats-widget) #icecast-stats-widget .stats-widget h5 {
+  color: #3a211b;
+  font-family: "Bebas Neue", sans-serif;
+  font-size: 1.45rem;
+}
+
+body:has(#icecast-stats-widget) #icecast-stats-widget .stat-value,
+body:has(#icecast-stats-widget) #icecast-stats-widget .stat-box-value,
+body:has(#icecast-stats-widget) #icecast-stats-widget .now-playing-icon {
+  color: #c64130;
+}
+
+body:has(#icecast-stats-widget) #icecast-stats-widget .stat-box {
+  border-radius: 4px;
+  background: #f4e8d5;
+}
+
+body:has(#icecast-stats-widget) #icecast-stats-widget .now-playing-title,
+body:has(#icecast-stats-widget) #icecast-stats-widget .stat-box-value {
+  color: #3a211b;
+}
+
+@media (max-width: 768px) {
+  body:has(#icecast-stats-widget) {
+    background-attachment: scroll;
+  }
+
+  body:has(#icecast-stats-widget) > section {
+    padding-top: 1.25rem !important;
+    padding-bottom: 2rem !important;
+  }
+
+  body:has(#icecast-stats-widget) .live-player-card .card-body {
+    padding: 2rem 1.25rem !important;
+  }
+
+  body:has(#icecast-stats-widget) .player-circle {
+    width: 116px;
+    height: 116px;
+  }
+
+  body:has(#icecast-stats-widget) .live-player-card h1 {
+    font-size: 2.5rem;
+  }
+
+  body:has(#icecast-stats-widget) .player-controls {
+    flex-wrap: wrap;
+  }
+
+  body:has(#icecast-stats-widget) #play-btn {
+    min-width: 0;
+    flex: 1 1 150px;
+  }
+
+  body:has(#icecast-stats-widget) #stop-btn {
+    flex: 0 0 auto;
+  }
+
+  body:has(#icecast-stats-widget)
+    .live-player-card
+    > .card-body
+    > .btn-outline-primary {
+    width: 100%;
+    white-space: normal;
+  }
+}
+
+.studio-video-section {
+  margin-bottom: 1.75rem;
+}
+
+.studio-video-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-bottom: 0.85rem;
+}
+
+.studio-video-eyebrow {
+  margin: 0 0 0.2rem;
+  color: var(--primary-color, #e63946);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+}
+
+.studio-video-header h2 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(1.35rem, 2.5vw, 1.8rem);
+}
+
+.studio-video-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 0.78rem;
+}
+
+.studio-video-status span {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--accent-color, #ffd700);
+}
+
+.studio-video-frame,
+.studio-video-empty {
+  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  background: #100d0c;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.24);
+}
+
+.studio-video-frame {
+  position: relative;
+}
+
+.studio-video-frame iframe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
+.studio-video-empty {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-content: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.5rem;
+  color: #fff;
+}
+
+.studio-video-empty > i {
+  color: var(--accent-color, #ffd700);
+  font-size: 1.5rem;
+}
+
+.studio-video-empty strong {
+  display: block;
+  font-size: 1rem;
+}
+
+.studio-video-empty p {
+  margin: 0.3rem 0 0;
+  color: rgba(255, 255, 255, 0.68);
+  font-size: 0.85rem;
+}
+
+@media (max-width: 575px) {
+  .studio-video-header {
+    align-items: start;
+  }
+
+  .studio-video-empty {
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+    padding: 1rem;
+  }
+}

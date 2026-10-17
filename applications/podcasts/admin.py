@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import EtiquettePodcast, EpisodePodcast
+from .models import EpisodePodcast, EtiquettePodcast, ProgressionPodcast
 
 
 @admin.register(EtiquettePodcast)
@@ -140,3 +140,17 @@ class EpisodeAdmin(admin.ModelAdmin):
             except:
                 pass
         super().save_model(request, obj, form, change)
+
+
+@admin.register(ProgressionPodcast)
+class ProgressionPodcastAdmin(admin.ModelAdmin):
+    list_display = (
+        "utilisateur",
+        "episode",
+        "favori",
+        "position_secondes",
+        "modifie_le",
+    )
+    list_filter = ("favori", "modifie_le")
+    search_fields = ("utilisateur__username", "utilisateur__email", "episode__titre")
+    readonly_fields = ("modifie_le",)

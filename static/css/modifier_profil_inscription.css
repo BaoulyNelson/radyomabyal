@@ -1,0 +1,68 @@
+
+
+.fm-field textarea.fm-input {
+  resize: vertical;
+}
+input[type="file"] {
+  padding: 0.5rem;
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius);
+  width: 100%;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: border-color var(--transition);
+}
+input[type="file"]:hover {
+  border-color: var(--red);
+}
+
+
+[data-style-id="inscription-modifier_profil-90"] {
+  font-weight: 600;
+  padding: 0.75rem 1.5rem;
+}
+
+[data-style-id="inscription-modifier_profil-91"] {
+  flex: 1;
+}
+
+[data-style-id="inscription-modifier_profil-92"] {
+  margin: 1.5rem 0;
+  border-color: var(--border);
+}
+
+[data-style-id="inscription-modifier_profil-93"] {
+  margin: 1.5rem 0;
+  border-color: var(--border);
+}
+
+[data-style-id="inscription-modifier_profil-94"] {
+  margin: 1.5rem 0;
+  border-color: var(--border);
+}
+
+[data-style-id="inscription-modifier_profil-95"] {
+  font-size: 0.75rem;
+  margin-top: 0.3rem;
+}
+
+[data-style-id="inscription-modifier_profil-96"] {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--border);
+}
+
+[data-style-id="inscription-modifier_profil-97"] {
+  margin: 1.5rem 0;
+  border-color: var(--border);
+}
+
+[data-style-id="inscription-modifier_profil-98"] {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  margin-bottom: 0.5rem;
+}

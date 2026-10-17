@@ -5,64 +5,10 @@
 <link rel="icon" type="image/png" href="{% static 'images/logo.png' %}">
 {% endblock %}
 {% block extrastyle %}
+<link rel="stylesheet" href="{% static 'css/base_site_admin.css' %}" />
+
 {{ block.super }}
-<style>
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@400;500;700&display=swap');
 
-:root {
-  --primary: #e63946;
-  --secondary: #1a1d21;
-  --accent: #e63946;
-  --primary-fg: #fff;
-  --body-fg: #1a1d21;
-  --body-bg: #f8f9fa;
-  --body-loud-color: #0d0d0d;
-  --header-color: #fff;
-  --header-bg: #0d0d0d;
-  --header-link-color: rgba(255, 255, 255, 0.8);
-  --breadcrumbs-bg: #1a1d21;
-  --breadcrumbs-fg: rgba(255, 255, 255, 0.75);
-  --link-fg: #e63946;
-  --link-hover-color: #c1121f;
-  --link-selected-fg: #e63946;
-  --darkened-bg: #f0f2f5;
-  --selected-bg: #fff5f5;
-  --hairline-color: #e5e7eb;
-}
-
-body, td, th { font-family: 'DM Sans', system-ui, sans-serif; }
-
-#header {
-  font-family: "Playfair Display", Georgia, serif;
-  letter-spacing: -0.02em;
-}
-#branding {
-  display: flex;
-  align-items: center;
-  gap: .75rem;
-}
-#branding img.admin-logo {
-  height: 42px;
-  width: auto;
-  border-radius: 6px;
-  object-fit: contain;
-}
-#branding h1 {
-  font-weight: 900;
-  font-size: 1.4rem;
-  margin: 0;
-}
-#branding h1 a:link,
-#branding h1 a:visited {
-  color: #fff;
-  text-decoration: none;
-}
-.module h2, .module caption, .inline-group h2 { background: #1a1d21; }
-.submit-row { background: #f0f2f5; border-top: 1px solid #e5e7eb; }
-.submit-row input, .submit-row .btn { background: #e63946; }
-.submit-row a.deletelink { background: #6c757d; }
-.dashboard #content { max-width: 100%; }
-</style>
 {% endblock %}
 
 {% block branding %}
@@ -74,8 +20,8 @@ body, td, th { font-family: 'DM Sans', system-ui, sans-serif; }
 />
 <h1 id="site-name">
   <a href="{% url 'admin:index' %}">
-    <span style="color:var(--primary)">Radyo</span>MabyalFM
-    <small style="font-size:.55em;opacity:.7;font-weight:400;letter-spacing:.05em;font-family:'DM Sans',sans-serif">
+    <span data-style-id="admin-base_site-13">Radyo</span>MabyalFM
+    <small data-style-id="admin-base_site-12">
       Administration
     </small>
   </a>
@@ -83,8 +29,8 @@ body, td, th { font-family: 'DM Sans', system-ui, sans-serif; }
 {% endblock %}
 
 {% block nav-global %}
-<div style="background:#1a1d21;padding:.4rem 1rem;text-align:right;font-size:.78rem">
-  <a href="/" target="_blank" style="color:rgba(255,255,255,.6);text-decoration:none">
+<div data-style-id="admin-base_site-11">
+  <a href="/" target="_blank" data-style-id="admin-base_site-10">
     <i>↗</i> Voir le site
   </a>
 </div>

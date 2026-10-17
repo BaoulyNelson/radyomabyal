@@ -1,0 +1,53 @@
+{% extends "comptes/base_auth.html" %}
+{% load static %}
+{% block extra_css %}
+  <link rel="stylesheet" href="{% static 'css/connexion_inscription.css' %}" />
+{% endblock %}
+{% block auth_title %}Connexion{% endblock %}
+{% block panel_quote %}
+  <blockquote>
+    Restez
+    <br />
+    toujours <em>informé</em>,
+    <br />
+    toujours en avance.
+  </blockquote>
+  <p>Radyo Mabyal FM, média digital</p>
+{% endblock %}
+{% block form_content %}
+  <h1 class="auth-form-title">Bon retour</h1>
+  <p class="auth-form-subtitle">Connectez-vous à votre compte {{ parametres_station.nom }}.</p>
+  {% if form.non_field_errors %}
+    <div class="fm-alert">{{ form.non_field_errors.0 }}</div>
+  {% endif %}
+  <form method="post" action="{% url 'comptes:login' %}">
+    {% csrf_token %}
+    {% if next %}<input type="hidden" name="next" value="{{ next }}" />{% endif %}
+    <div class="fm-field">
+      <label class="fm-label" for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+      {{ form.username }}
+      {% if form.username.errors %}<div class="fm-error">{{ form.username.errors.0 }}</div>{% endif %}
+    </div>
+    <div class="fm-field">
+      <div data-style-id="inscription-connexion-27">
+        <label data-style-id="inscription-connexion-26"
+               for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+        <a href="{% url 'comptes:password_reset' %}"
+           data-style-id="inscription-connexion-25">Mot de passe oublié ?</a>
+      </div>
+      {{ form.password }}
+      {% if form.password.errors %}<div class="fm-error">{{ form.password.errors.0 }}</div>{% endif %}
+    </div>
+    <div class="mb-3">
+      <label class="fm-check">
+        {{ form.remember_me }}
+        <span class="fm-check-label">{{ form.remember_me.label }}</span>
+      </label>
+    </div>
+    <button type="submit" class="fm-btn-primary">Se connecter</button>
+  </form>
+  <div data-style-id="inscription-connexion-24">
+    Pas encore de compte ?
+    <a href="{% url 'comptes:register' %}">Créer un compte</a>
+  </div>
+{% endblock %}

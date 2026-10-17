@@ -8,7 +8,7 @@ from django.contrib.auth import get_user_model
 class ImageArticleInline(admin.TabularInline):
     model = ImageArticle
     extra = 2
-    fields = ("image", "legende", "ordre")
+    fields = ("image", "url_externe", "legende", "ordre")
     ordering = ("ordre",)
 
 

@@ -836,6 +836,14 @@ h6 {
   color: #fff;
   letter-spacing: -0.03em;
 }
+.footer-logo-image {
+  display: block;
+  width: auto;
+  max-width: 180px;
+  max-height: 64px;
+  object-fit: contain;
+  margin-bottom: 1rem;
+}
 .footer-logo span {
   color: var(--red);
 }

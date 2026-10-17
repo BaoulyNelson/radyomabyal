@@ -236,7 +236,10 @@ class ImageArticle(models.Model):
     article = models.ForeignKey(
         Article, on_delete=models.CASCADE, related_name="images_galerie"
     )
-    image = models.ImageField("Image", upload_to=chemin_image_article)
+    image = models.ImageField(
+        "Image", upload_to=chemin_image_article, blank=True, null=True
+    )
+    url_externe = models.URLField("URL externe", max_length=1000, blank=True)
     legende = models.CharField("Légende", max_length=250, blank=True)
     ordre = models.PositiveSmallIntegerField("Ordre", default=0)
     cree_le = models.DateTimeField(auto_now_add=True)
@@ -248,6 +251,14 @@ class ImageArticle(models.Model):
 
     def __str__(self):
         return f"Image #{self.pk} — {self.article.titre[:40]}"
+
+    @property
+    def source(self):
+        if self.url_externe:
+            return self.url_externe
+        if self.image:
+            return self.image.url
+        return ""
 
 
 class Commentaire(models.Model):

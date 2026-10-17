@@ -31,7 +31,7 @@ urlpatterns = [
     path("emissions/", include("applications.emissions.urls")),
     path("podcasts/", include("applications.podcasts.urls")),
     path("contact/", include("applications.contact.urls")),
-    path("inscription/", include("applications.inscription.urls")),
+    path("comptes/", include("applications.comptes.urls")),
     path("accounts/", include("allauth.urls")),  # ← Google OAuth
     path("ckeditor/", include("ckeditor_uploader.urls")),
     path("actualites/", include("applications.actualites.urls")),

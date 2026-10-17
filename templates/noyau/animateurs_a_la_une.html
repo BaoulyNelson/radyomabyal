@@ -1,5 +1,9 @@
+
 {% extends 'base_radio.html' %} {% load static %} {% block title %}Nos
-Animateurs | {{ parametres_station.nom }}{% endblock %} {% block content %}
+Animateurs | {{ parametres_station.nom }}{% endblock %} {% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/animateurs_a_la_une_noyau.css' %}" />
+{% endblock %}
+{% block content %}
 
 <!-- Page Hero -->
 <section class="animateurs-hero py-5">
@@ -11,7 +15,8 @@ Animateurs | {{ parametres_station.nom }}{% endblock %} {% block content %}
         </p>
         <h1 class="display-4 text-brand fw-bold mb-3">Nos Animateurs</h1>
         <p class="lead text-muted">
-          Découvrez les voix passionnées qui donnent vie à {% if parametres_station %}{{ parametres_station.nom }}{% else %}notre radio{% endif %} chaque jour.
+          Découvrez les voix passionnées qui donnent vie à {% if parametres_station %}{{ parametres_station.nom }}{% else %}notre
+          radio{% endif %} chaque jour.
         </p>
         <hr class="hero-divider mx-auto mt-4" />
       </div>
@@ -43,7 +48,7 @@ Animateurs | {{ parametres_station.nom }}{% endblock %} {% block content %}
 </section>
 
 <!-- CTA -->
-<section class="py-5" style="background: rgba(26, 26, 26, 0.5)">
+<section  data-style-id="noyau-animateurs_a_la_une-26">
   <div class="container text-center">
     <h4 class="text-white mb-3">Envie de rejoindre l'équipe ?</h4>
     <p class="text-muted mb-4">
@@ -61,44 +66,6 @@ Animateurs | {{ parametres_station.nom }}{% endblock %} {% block content %}
   </div>
 </section>
 
-<style>
-  .animateurs-hero {
-    border-bottom: 1px solid rgba(255,255,255,0.05);
-  }
 
-  .letter-spacing-wide {
-    letter-spacing: 0.15em;
-    font-size: 0.85rem;
-    font-weight: 600;
-  }
-
-  .hero-divider {
-    width: 60px;
-    border-color: var(--bs-primary, #e63946);
-    border-width: 3px;
-    opacity: 1;
-  }
-
-  .animateur-item {
-    animation: fadeInUp 0.5s ease both;
-  }
-
-  {% for i in "12345678" %}
-  .animateur-item:nth-child({{ forloop.counter }}) {
-    animation-delay: {{ forloop.counter0 }}00ms;
-  }
-  {% endfor %}
-
-  @keyframes fadeInUp {
-    from {
-      opacity: 0;
-      transform: translateY(24px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-</style>
 
 {% endblock %}

@@ -1,0 +1,95 @@
+
+
+[data-style-id="inscription-confirmer_deconnexion-27"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--dark);
+  text-decoration: none;
+  transition: all var(--transition);
+}
+
+[data-style-id="inscription-confirmer_deconnexion-28"] {
+  margin-left: .5rem;
+  background: var(--template-background);
+  color: #fff;
+  font-size: .6rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: .15rem .5rem;
+  border-radius: 100px;
+}
+
+[data-style-id="inscription-confirmer_deconnexion-29"] {
+  font-size: 0.75rem;
+  color: var(--grey-light);
+}
+
+[data-style-id="inscription-confirmer_deconnexion-30"] {
+  font-weight: 700;
+  font-size: 0.92rem;
+  color: var(--black);
+}
+
+[data-style-id="inscription-confirmer_deconnexion-31"] {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: var(--template-background);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 900;
+  color: #fff;
+}
+
+[data-style-id="inscription-confirmer_deconnexion-32"] {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+  border: 2px solid var(--border);
+}
+
+[data-style-id="inscription-confirmer_deconnexion-33"] {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  margin-bottom: 1.75rem;
+}
+
+[data-style-id="inscription-confirmer_deconnexion-34"] {
+  color: var(--black);
+}
+
+[data-style-id="inscription-confirmer_deconnexion-35"] {
+  color: var(--red);
+  font-size: 1.8rem;
+}
+
+[data-style-id="inscription-confirmer_deconnexion-36"] {
+  width: 72px;
+  height: 72px;
+  background: rgba(230, 57, 70, 0.08);
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1.25rem;
+}

@@ -1,0 +1,29 @@
+
+
+[data-style-id="actualites-categorie-54"] {
+  background: var(--template-background);
+}
+
+[data-style-id="actualites-categorie-55"] {
+  color: var(--template-color);
+}
+
+[data-style-id="actualites-categorie-56"] {
+  border-bottom: 1px solid var(--border);
+  font-size: .88rem;
+  color: var(--template-color);
+  font-weight: var(--template-font-weight);
+}
+
+[data-style-id="actualites-categorie-57"] {
+  color: var(--template-color);
+}
+
+[data-style-id="actualites-categorie-58"] {
+  opacity: 0.8;
+}
+
+[data-style-id="actualites-categorie-59"] {
+  background: var(--template-background);
+  padding: 3rem 0;
+}

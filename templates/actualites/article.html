@@ -1,44 +1,53 @@
 {% extends 'base_actualites.html' %}
-{% load static %}{% load humanize %}
-
+<!-- Bibliothèques de template -->
+{% load static humanize %}
+<!-- Titre -->
 {% block title %}{{ article.titre_meta|default:article.titre }}{% endblock %}
-{% block meta_description %}{{ article.description_meta|default:article.extrait }}{% endblock %}
-
+<!-- Description -->
+{% block meta_description %}
+{{article.description_meta|default:article.extrait}}{% endblock %}
+<!-- Contenu -->
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/article_actualites.css' %}" />
+{% endblock %}
 {% block content %}
 <div class="container py-4">
-
   <!-- Fil d’Ariane -->
   <nav class="fm-breadcrumb" aria-label="breadcrumb">
     <a href="{% url 'actualites:accueil' %}">Accueil</a>
-    {% if article.categorie %}
-    / <a href="{{ article.categorie.obtenir_url_absolue }}">{{ article.categorie.nom }}</a>
-    {% endif %}
-    / <span>{{ article.titre|truncatechars:50 }}</span>
+    {% if article.categorie %} /
+    <a href="{{ article.categorie.obtenir_url_absolue }}"
+      >{{ article.categorie.nom }}</a
+    >
+    {% endif %} / <span>{{ article.titre|truncatechars:50 }}</span>
   </nav>
 
   <div class="row g-4">
-
     <!-- ═══ COLONNE PRINCIPALE (70%) ══════════════════════════════════════ -->
     <div class="col-lg-8">
       <article class="article-main">
-
         <div class="article-main__header">
           <!-- Badges -->
           <div class="d-flex align-items-center gap-2 flex-wrap">
             {% if article.categorie %}
             <a href="{{ article.categorie.obtenir_url_absolue }}">
-              <span class="cat-badge" style="background:{{ article.categorie.couleur }}">
-                <i class="{{ article.categorie.icone }} me-1"></i>{{ article.categorie.nom }}
+              <span
+                class="cat-badge"
+                data-style-id="actualites-article-127" data-css-background="{{ article.categorie.couleur }}"
+              >
+                <i class="{{ article.categorie.icone }} me-1"></i>
+                <span>{{ article.categorie.nom }}</span>
               </span>
             </a>
-            {% endif %}
-            {% if article.actualite_urgente %}
-            <span class="cat-badge" style="background:var(--gold);color:#000">
+            {% endif %} {% if article.actualite_urgente %}
+            <span
+              class="cat-badge"
+              data-style-id="actualites-article-126"
+            >
               <i class="bi bi-lightning-fill me-1"></i>Actualité urgente
             </span>
-            {% endif %}
-            {% if article.statut == 'a_la_une' %}
-            <span class="cat-badge" style="background:var(--black)">
+            {% endif %} {% if article.statut == 'a_la_une' %}
+            <span class="cat-badge" data-style-id="actualites-article-125">
               <i class="bi bi-star-fill me-1"></i>À la une
             </span>
             {% endif %}
@@ -59,41 +68,66 @@
               {{ article.auteur.get_full_name|default:article.auteur.username }}
             </span>
             <span class="text-muted">•</span>
-            {% endif %}
-            {% if article.publie_le %}
-            <span><i class="bi bi-calendar3 me-1"></i>{{ article.publie_le|date:"j F Y, H:i" }}</span>
+            {% endif %} {% if article.publie_le %}
+            <span>
+              <i class="bi bi-calendar3 me-1"></i>
+              {{ article.publie_le|date:"j F Y, H:i" }}
+            </span>
             {% endif %}
             <span class="text-muted">•</span>
-            <span><i class="bi bi-clock me-1"></i>{{ article.temps_lecture }} min de lecture</span>
+            <span
+              ><i class="bi bi-clock me-1"></i>{{ article.temps_lecture }} min
+              de lecture</span
+            >
             <span class="text-muted">•</span>
-            <span><i class="bi bi-eye me-1"></i>{{ article.vues|intcomma }} vue{{ article.vues|pluralize }}</span>
+            <span>
+              <i class="bi bi-eye me-1"></i>
+              {{ article.vues|intcomma }} vue{{ article.vues|pluralize }}
+            </span>
 
             <!-- Boutons de partage -->
-          <div class="ms-auto d-flex gap-2">
-            <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}"
-              target="_blank" class="social-btn" style="width:30px;height:30px;font-size:.8rem;border-color:var(--border)" aria-label="Partager sur Facebook">
-              <i class="bi bi-facebook" style="color: var(--gold);"></i>
-            </a>
-            <a href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}&text={{ article.titre|urlencode }}"
-              target="_blank" class="social-btn" style="width:30px;height:30px;font-size:.8rem;border-color:var(--border)">
-              <i class="bi bi-twitter-x" style="color: var(--gold);"></i>
-            </a>
-            <a href="https://wa.me/?text={{ article.titre|urlencode }}%20{{ request.build_absolute_uri|urlencode }}"
-              target="_blank" class="social-btn" style="width:30px;height:30px;font-size:.8rem;border-color:var(--border)">
-              <i class="bi bi-whatsapp" style="color: var(--gold);"></i>
-            </a>
-          </div>
+            <div class="ms-auto d-flex gap-2">
+              <a
+                href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}"
+                target="_blank"
+                class="social-btn"
+                data-style-id="actualites-article-124"
+                aria-label="Partager sur Facebook"
+              >
+                <i class="bi bi-facebook" data-style-id="actualites-article-123"></i>
+              </a>
+              <a
+                href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}&text={{ article.titre|urlencode }}"
+                target="_blank"
+                class="social-btn"
+                data-style-id="actualites-article-122"
+              >
+                <i class="bi bi-twitter-x" data-style-id="actualites-article-121"></i>
+              </a>
+              <a
+                href="https://wa.me/?text={{ article.titre|urlencode }}%20{{ request.build_absolute_uri|urlencode }}"
+                target="_blank"
+                class="social-btn"
+                data-style-id="actualites-article-120"
+              >
+                <i class="bi bi-whatsapp" data-style-id="actualites-article-119"></i>
+              </a>
+            </div>
           </div>
         </div>
 
         <!-- Cover image -->
         {% if article.couverture %}
         <div class="article-main__cover">
-          <img src="{{ article.couverture }}" alt="{{ article.titre }}" loading="eager">
+          <img
+            src="{{ article.couverture }}"
+            alt="{{ article.titre }}"
+            loading="eager"
+          />
         </div>
         {% else %}
         <div class="article-main__cover">
-          <img src="{% static 'images/logo.png' %}" alt="logo" loading="lazy">
+          <img src="{% static 'images/logo.png' %}" alt="logo" loading="lazy" />
         </div>
         {% endif %}
 
@@ -104,22 +138,39 @@
           <!-- Section vidéo -->
           {% if article.type_video == 'url' and article.url_video_integree %}
           <div class="mt-4">
-            <h4 class="mb-3"><i class="bi bi-play-circle-fill text-danger me-2"></i>Vidéo</h4>
+            <h4 class="mb-3">
+              <i class="bi bi-play-circle-fill text-danger me-2"></i>Vidéo
+            </h4>
             <div class="video-embed-wrap">
-                    <iframe src="{{ article.url_video_integree }}"
-                      title="{{ article.titre }}"
-                      allowfullscreen
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-                      referrerpolicy="strict-origin-when-cross-origin"
-                      loading="lazy"></iframe>
+              <iframe
+                src="{{ article.url_video_integree }}"
+                title="{{ article.titre }}"
+                allowfullscreen
+                allow="
+                  accelerometer;
+                  autoplay;
+                  clipboard-write;
+                  encrypted-media;
+                  gyroscope;
+                  picture-in-picture;
+                  web-share;
+                "
+                referrerpolicy="strict-origin-when-cross-origin"
+                loading="lazy"
+              ></iframe>
             </div>
           </div>
-          {% elif article.type_video == 'televersement' and article.fichier_video %}
+          {%elif article.type_video == 'televersement' and article.fichier_video%}
           <div class="mt-4">
-            <h4 class="mb-3"><i class="bi bi-play-circle-fill text-danger me-2"></i>Vidéo</h4>
+            <h4 class="mb-3">
+              <i class="bi bi-play-circle-fill text-danger me-2"></i>Vidéo
+            </h4>
             <div class="video-embed-wrap">
               <video controls preload="metadata">
-                <source src="{{ article.fichier_video.url }}" type="video/mp4">
+                <source
+                  src="{{ article.fichier_video.url }}"
+                  type="video/mp4"
+                />
                 Votre navigateur ne supporte pas la lecture vidéo.
               </video>
             </div>
@@ -127,44 +178,54 @@
           {% endif %}
 
           <!-- Galerie d’images -->
-          {% with gallery=article.images_galerie.all %}
-          {% if gallery %}
+          {% with gallery=article.images_galerie.all %} {% if gallery %}
           <div class="mt-4">
-            <h4 class="mb-3"><i class="bi bi-images text-danger me-2"></i>Galerie photos</h4>
+            <h4 class="mb-3">
+              <i class="bi bi-images text-danger me-2"></i>Galerie photos
+            </h4>
             <div class="gallery-grid">
               {% for img in gallery %}
-              <div class="gallery-grid__item"
-                   data-lightbox="{{ img.image.url }}"
-                   title="{{ img.legende }}">
-                 <img src="{{ img.image.url }}" alt="{{ img.legende|default:article.titre }}" loading="lazy">
+              <div
+                class="gallery-grid__item"
+                data-lightbox="{{ img.source }}"
+                title="{{ img.legende }}"
+              >
+                <img
+                  src="{{ img.source }}"
+                  alt="{{ img.legende|default:article.titre }}"
+                  loading="lazy"
+                />
               </div>
               {% endfor %}
             </div>
           </div>
-          {% endif %}
-          {% endwith %}
+          {% endif %} {% endwith %}
 
           <!-- Étiquettes -->
-          {% with etiquettes=article.etiquettes.all %}
-          {% if etiquettes %}
+          {% with etiquettes=article.etiquettes.all %} {% if etiquettes %}
           <div class="mt-4 pt-3 border-top">
             <span class="label text-muted me-2">Étiquettes :</span>
             <div class="tag-cloud d-inline-flex flex-wrap gap-2">
               {% for etiquette in etiquettes %}
-              <a href="{% url 'actualites:etiquette' etiquette.identifiant %}" class="tag-pill">{{ etiquette.nom }}</a>
+              <a
+                href="{% url 'actualites:etiquette' etiquette.identifiant %}"
+                class="tag-pill"
+                >{{ etiquette.nom }}</a
+              >
               {% endfor %}
             </div>
           </div>
-          {% endif %}
-          {% endwith %}
-
+          {% endif %} {% endwith %}
         </div>
       </article>
 
       <!-- ═══ COMMENTAIRES ════════════════════════════════════════════════ -->
       <div id="comments" class="mt-4">
         <div class="section-heading mb-3">
-          <h2><span class="section-heading__dot"></span> Commentaires ({{ commentaires.count }})</h2>
+          <h2>
+            <span class="section-heading__dot"></span>
+            Commentaires ({{ commentaires.count }})
+          </h2>
           <div class="section-heading__line"></div>
         </div>
 
@@ -172,7 +233,9 @@
         <div class="comment-card">
           <div class="d-flex justify-content-between">
             <span class="comment-card__author">{{ comment.nom }}</span>
-            <span class="comment-card__date">{{ comment.cree_le|naturaltime }}</span>
+            <span class="comment-card__date"
+              >{{ comment.cree_le|naturaltime }}</span
+            >
           </div>
           <p class="comment-card__text">{{ comment.contenu }}</p>
         </div>
@@ -183,22 +246,44 @@
         <!-- Formulaire commentaire -->
         <div class="sidebar-card mt-4">
           <h3>Laisser un commentaire</h3>
-          <form action="{% url 'actualites:ajouter_commentaire' article.identifiant %}" method="post">
+          <form
+            action="{% url 'actualites:ajouter_commentaire' article.identifiant %}"
+            method="post"
+          >
             {% csrf_token %}
             <div class="row g-3 mb-3">
               <div class="col-sm-6">
-                <input type="text" name="nom" class="form-control" placeholder="Votre nom *" required>
+                <input
+                  type="text"
+                  name="nom"
+                  class="form-control"
+                  placeholder="Votre nom *"
+                  required
+                />
               </div>
               <div class="col-sm-6">
-                <input type="email" name="courriel" class="form-control" placeholder="Votre courriel *" required>
+                <input
+                  type="email"
+                  name="courriel"
+                  class="form-control"
+                  placeholder="Votre courriel *"
+                  required
+                />
               </div>
             </div>
-            <textarea name="contenu" class="form-control mb-3" rows="4"
-                      placeholder="Votre commentaire *" required></textarea>
+            <textarea
+              name="contenu"
+              class="form-control mb-3"
+              rows="4"
+              placeholder="Votre commentaire *"
+              required
+            ></textarea>
             <button type="submit" class="btn btn-danger">
               <i class="bi bi-send-fill me-1"></i>Publier
             </button>
-            <small class="text-muted ms-3">Les commentaires sont modérés.</small>
+            <small class="text-muted ms-3"
+              >Les commentaires sont modérés.</small
+            >
           </form>
         </div>
       </div>
@@ -207,7 +292,6 @@
     <!-- ═══ COLONNE SECONDAIRE (30%) ═══════════════════════════════════════ -->
     <div class="col-lg-4">
       <div class="article-sidebar">
-
         <!-- Articles liés -->
         <div class="sidebar-card">
           <h3>Articles liés</h3>
@@ -215,7 +299,11 @@
           <div class="article-horiz">
             {% if art.couverture %}
             <a href="{{ art.obtenir_url_absolue }}" class="flex-shrink-0">
-              <img src="{{ art.couverture }}" alt="{{ art.titre }}" class="article-horiz__img">
+              <img
+                src="{{ art.couverture }}"
+                alt="{{ art.titre }}"
+                class="article-horiz__img"
+              />
             </a>
             {% endif %}
             <div>
@@ -235,14 +323,19 @@
         <!-- Articles populaires -->
         <div class="sidebar-card">
           <h3>Les + lus</h3>
-          {% load actualites_tags %}
-          {% articles_populaires 5 as articles_populaires %}
+          {% load actualites_tags %} {%articles_populaires 5 as articles_populaires%}
+          <!-- Articles populaires -->
           {% for art in articles_populaires %}
+          <!-- Exclure l’article courant -->
           {% if art.pk != article.pk %}
           <div class="article-horiz">
             {% if art.couverture %}
             <a href="{{ art.obtenir_url_absolue }}" class="flex-shrink-0">
-              <img src="{{ art.couverture }}" alt="{{ art.titre }}" class="article-horiz__img">
+              <img
+                src="{{ art.couverture }}"
+                alt="{{ art.titre }}"
+                class="article-horiz__img"
+              />
             </a>
             {% endif %}
             <div>
@@ -254,32 +347,38 @@
               </div>
             </div>
           </div>
-          {% endif %}
-          {% endfor %}
+          {% endif %} {% endfor %}
         </div>
 
         <!-- Partage -->
         <div class="sidebar-card">
           <h3>Partager</h3>
           <div class="d-flex gap-2 flex-wrap">
-            <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}"
-               target="_blank" class="btn btn-sm btn-outline-secondary flex-fill">
+            <a
+              href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri }}"
+              target="_blank"
+              class="btn btn-sm btn-outline-secondary flex-fill"
+            >
               <i class="bi bi-facebook me-1"></i>Facebook
             </a>
-            <a href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}"
-               target="_blank" class="btn btn-sm btn-outline-secondary flex-fill">
+            <a
+              href="https://twitter.com/intent/tweet?url={{ request.build_absolute_uri }}"
+              target="_blank"
+              class="btn btn-sm btn-outline-secondary flex-fill"
+            >
               <i class="bi bi-twitter-x me-1"></i>Twitter
             </a>
-            <a href="https://wa.me/?text={{ article.titre|urlencode }}%20{{ request.build_absolute_uri|urlencode }}"
-               target="_blank" class="btn btn-sm btn-outline-success flex-fill">
+            <a
+              href="https://wa.me/?text={{ article.titre|urlencode }}%20{{ request.build_absolute_uri|urlencode }}"
+              target="_blank"
+              class="btn btn-sm btn-outline-success flex-fill"
+            >
               <i class="bi bi-whatsapp me-1"></i>WhatsApp
             </a>
           </div>
         </div>
-
       </div>
     </div>
-
   </div>
 </div>
 {% endblock %}

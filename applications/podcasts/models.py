@@ -1,4 +1,5 @@
 from django.db import models
+from django.conf import settings
 from django.urls import reverse
 from django.utils.text import slugify
 from django.core.validators import FileExtensionValidator
@@ -127,12 +128,12 @@ class EpisodePodcast(models.Model):
         return self.url_audio
 
     def obtenir_url_couverture(self):
-        """Return episode cover or show cover"""
-        if self.image_couverture:
+        """Return the episode cover, falling back to its show's image."""
+        if self.image_couverture and self.image_couverture.storage.exists(
+            self.image_couverture.name
+        ):
             return self.image_couverture.url
-        elif self.emission.image_couverture:
-            return self.emission.image_couverture.url
-        return None
+        return self.emission.image_src or None
 
     def afficher_taille_fichier(self):
         """Return human-readable file size"""
@@ -159,3 +160,41 @@ class EpisodePodcast(models.Model):
         if hours > 0:
             return f"{hours:02d}:{minutes:02d}:{seconds:02d}"
         return f"{minutes:02d}:{seconds:02d}"
+
+
+class ProgressionPodcast(models.Model):
+    utilisateur = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="progressions_podcast",
+    )
+    episode = models.ForeignKey(
+        EpisodePodcast,
+        on_delete=models.CASCADE,
+        related_name="progressions",
+    )
+    position_secondes = models.PositiveIntegerField(default=0)
+    favori = models.BooleanField(default=False)
+    modifie_le = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Progression de podcast"
+        verbose_name_plural = "Progressions de podcasts"
+        ordering = ["-modifie_le"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=("utilisateur", "episode"),
+                name="uniq_progression_user_episode",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.utilisateur} — {self.episode}"
+
+    @property
+    def position_affichee(self):
+        heures, reste = divmod(self.position_secondes, 3600)
+        minutes, secondes = divmod(reste, 60)
+        if heures:
+            return f"{heures:02d}:{minutes:02d}:{secondes:02d}"
+        return f"{minutes:02d}:{secondes:02d}"

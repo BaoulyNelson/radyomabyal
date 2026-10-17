@@ -2,6 +2,8 @@
 from .models import StationSettings
 from applications.actualites.models import Categorie
 from datetime import datetime
+from zoneinfo import ZoneInfo
+from django.conf import settings
 
 
 def parametres_station(request):
@@ -14,10 +16,11 @@ def parametres_station(request):
     try:
         from applications.emissions.models import CreneauHoraire
 
-        maintenant = datetime.now()
+        maintenant = datetime.now(ZoneInfo(settings.TIME_ZONE))
         bloc = (
             CreneauHoraire.objects.filter(
                 actif=True,
+                emission__actif=True,
                 jour_semaine=maintenant.weekday(),
                 heure_debut__lte=maintenant.time(),
                 heure_fin__gte=maintenant.time(),

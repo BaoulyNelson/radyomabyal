@@ -1,0 +1,37 @@
+
+
+[data-style-id="inscription-reinitialiser_mot_de_passe-27"] {
+  color: var(--red);
+  font-weight: 600;
+}
+
+[data-style-id="inscription-reinitialiser_mot_de_passe-28"] {
+  color: var(--red);
+}
+
+[data-style-id="inscription-reinitialiser_mot_de_passe-29"] {
+  margin-top: 0.75rem;
+  padding: 0.85rem 1rem;
+  background: rgba(230, 57, 70, 0.08);
+  border: 1px solid rgba(230, 57, 70, 0.3);
+  border-radius: var(--radius);
+  font-size: 0.85rem;
+  color: var(--grey);
+  text-align: center;
+}
+
+[data-style-id="inscription-reinitialiser_mot_de_passe-30"] {
+  color: var(--red);
+  font-size: 1.6rem;
+}
+
+[data-style-id="inscription-reinitialiser_mot_de_passe-31"] {
+  width: 64px;
+  height: 64px;
+  background: rgba(230, 57, 70, 0.1);
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 1rem;
+}

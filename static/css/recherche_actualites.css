@@ -1,0 +1,25 @@
+
+
+[data-style-id="actualites-recherche-39"] {
+  background: var(--template-background);
+}
+
+[data-style-id="actualites-recherche-40"] {
+  flex-direction: column;
+}
+
+[data-style-id="actualites-recherche-41"] {
+  width: 180px;
+  height: 120px;
+  object-fit: cover;
+}
+
+[data-style-id="actualites-recherche-42"] {
+  flex-shrink: 0;
+  width: 180px;
+}
+
+[data-style-id="actualites-recherche-43"] {
+  flex-direction: row !important;
+  min-height: 120px;
+}

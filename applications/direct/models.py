@@ -1,5 +1,7 @@
 from django.db import models
+from django.conf import settings
 from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator
 from django.utils import timezone
 
 
@@ -101,3 +103,61 @@ class StatutAntenne(models.Model):
         elif self.emission_actuelle:
             return self.emission_actuelle.titre
         return "Musique non-stop"
+
+
+class MessageAuditeur(models.Model):
+    EN_ATTENTE = "en_attente"
+    APPROUVE = "approuve"
+    REFUSE = "refuse"
+    STATUTS = [
+        (EN_ATTENTE, "En attente"),
+        (APPROUVE, "Approuvé"),
+        (REFUSE, "Refusé"),
+    ]
+
+    nom = models.CharField(max_length=120, blank=True, verbose_name="Nom")
+    courriel = models.EmailField(blank=True, verbose_name="Courriel")
+    utilisateur = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="messages_auditeur",
+    )
+    emission = models.ForeignKey(
+        "shows.Emission",
+        null=True,
+        blank=True,
+        on_delete=models.SET_NULL,
+        related_name="messages_auditeurs",
+        verbose_name="Émission",
+    )
+    message = models.TextField(max_length=1000, blank=True, verbose_name="Dédicace")
+    fichier_audio = models.FileField(
+        upload_to="messages_auditeurs/audio/%Y/%m/",
+        blank=True,
+        null=True,
+        validators=[
+            FileExtensionValidator(
+                allowed_extensions=["mp3", "wav", "ogg", "m4a", "webm"]
+            )
+        ],
+        verbose_name="Message vocal",
+    )
+    statut = models.CharField(
+        max_length=20,
+        choices=STATUTS,
+        default=EN_ATTENTE,
+        db_index=True,
+        verbose_name="Statut de modération",
+    )
+    cree_le = models.DateTimeField(auto_now_add=True)
+    modifie_le = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "Message d’auditeur"
+        verbose_name_plural = "Messages d’auditeurs"
+        ordering = ["-cree_le"]
+
+    def __str__(self):
+        return f"Message de {self.nom or 'un auditeur'} — {self.get_statut_display()}"

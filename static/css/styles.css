@@ -19,8 +19,7 @@ body {
   font-family: "Inter", sans-serif;
   color: var(--text-dark);
   line-height: 1.6;
-  background: linear-gradient(135deg, var(--secondary-color) 0%, #2c2c2c 100%)
-    fixed;
+  background: var(--bg-light);
   min-height: 100vh;
 }
 
@@ -218,6 +217,15 @@ audio::-webkit-media-controls-panel {
 .footer {
   background: var(--secondary-color);
   margin-top: auto;
+}
+
+.footer-logo-image {
+  display: block;
+  width: auto;
+  max-width: 180px;
+  max-height: 64px;
+  object-fit: contain;
+  margin-bottom: 1rem;
 }
 
 /* Correction: liens lisibles sur fond sombre */

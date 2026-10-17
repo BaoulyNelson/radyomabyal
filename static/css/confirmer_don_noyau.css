@@ -1,0 +1,165 @@
+
+
+:root {
+  --green: #2ecc71;
+  --green-dark: #27ae60;
+  --text: #2d3748;
+  --muted: #718096;
+  --border: #e0e4ef;
+  --red: #e53e3e;
+}
+
+.confirm-page {
+  max-width: 600px;
+  margin: 40px auto;
+  padding: 0 16px;
+}
+
+.confirm-card {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.confirm-card .card-header {
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border);
+}
+.confirm-card .card-header h2 {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: var(--text);
+  margin: 0;
+}
+
+.confirm-card .card-body {
+  padding: 24px;
+}
+
+/* Info box bleu clair */
+.info-box {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 10px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  font-size: 0.9rem;
+  color: #1e40af;
+  line-height: 1.6;
+}
+.info-box strong {
+  font-weight: 700;
+}
+
+/* Instruction */
+.instruction {
+  font-size: 0.9rem;
+  font-weight: 700;
+  font-style: italic;
+  color: #2563eb;
+  margin-bottom: 16px;
+}
+
+/* Coordonnées bancaires */
+.bank-details {
+  margin-bottom: 24px;
+}
+.bank-details .bank-line {
+  font-size: 0.88rem;
+  color: var(--text);
+  padding: 5px 0;
+  display: flex;
+  gap: 6px;
+}
+.bank-details .bank-line .label {
+  color: var(--muted);
+  min-width: 130px;
+}
+.bank-details .bank-line .value {
+  font-weight: 600;
+}
+.bank-details .bank-line .value.account {
+  color: #1d4ed8;
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: 0.5px;
+}
+
+/* Formulaire upload */
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+@media (max-width: 500px) {
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.form-group label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+.form-group label .required {
+  color: var(--red);
+}
+
+.form-group input[type="text"],
+.form-group input[type="file"] {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 0.88rem;
+  color: var(--text);
+  background: #fff;
+  outline: none;
+  transition: border-color 0.2s;
+  box-sizing: border-box;
+}
+.form-group input[type="text"]:focus {
+  border-color: var(--green);
+}
+.form-group .mime-hint {
+  font-size: 0.72rem;
+  color: var(--green-dark);
+  margin-top: 4px;
+}
+
+.btn-pay {
+  display: block;
+  width: 100%;
+  padding: 15px;
+  background: var(--green);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    transform 0.1s;
+}
+.btn-pay:hover {
+  background: var(--green-dark);
+  transform: translateY(-1px);
+}
+
+.back-link {
+  display: block;
+  text-align: center;
+  margin-top: 16px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  text-decoration: none;
+}
+.back-link:hover {
+  color: var(--text);
+}

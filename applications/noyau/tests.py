@@ -1,12 +1,17 @@
+from datetime import datetime, time
+from zoneinfo import ZoneInfo
+
 from django.test import TestCase
 
 from applications.noyau.context_processors import parametres_station
 from applications.noyau.models import StationSettings
+from applications.emissions.models import CreneauHoraire, Emission
 from applications.noyau.views import (
     AProposVue,
     AccueilVue,
     ConditionsVue,
     ConfidentialiteVue,
+    _prochain_creneau,
 )
 
 
@@ -54,3 +59,47 @@ class StationSettingsFrenchContextTest(TestCase):
         self.assertNotIn("site_config", context)
         self.assertNotIn("nav_categories", context)
         self.assertNotIn("current_show", context)
+
+
+class ProchainCreneauTests(TestCase):
+    def test_retourne_le_prochain_creneau_du_jour(self):
+        emission = Emission.objects.create(
+            titre="Émission suivante",
+            identifiant="emission-suivante-test",
+        )
+        now = datetime(2026, 10, 15, 12, 30, tzinfo=ZoneInfo("America/Port-au-Prince"))
+        CreneauHoraire.objects.create(
+            emission=emission,
+            jour_semaine=now.weekday(),
+            heure_debut=time(11, 0),
+            heure_fin=time(12, 0),
+        )
+        prochain = CreneauHoraire.objects.create(
+            emission=emission,
+            jour_semaine=now.weekday(),
+            heure_debut=time(13, 0),
+            heure_fin=time(14, 0),
+        )
+
+        creneau, jours_restants = _prochain_creneau(now)
+
+        self.assertEqual(creneau, prochain)
+        self.assertEqual(jours_restants, 0)
+
+    def test_passe_a_la_semaine_suivante_quand_il_n_y_a_plus_de_creneau(self):
+        emission = Emission.objects.create(
+            titre="Émission du lundi",
+            identifiant="emission-lundi-test",
+        )
+        now = datetime(2026, 10, 18, 22, 0, tzinfo=ZoneInfo("America/Port-au-Prince"))
+        prochain = CreneauHoraire.objects.create(
+            emission=emission,
+            jour_semaine=0,
+            heure_debut=time(8, 0),
+            heure_fin=time(9, 0),
+        )
+
+        creneau, jours_restants = _prochain_creneau(now)
+
+        self.assertEqual(creneau, prochain)
+        self.assertEqual(jours_restants, 1)

@@ -43,7 +43,7 @@ INSTALLED_APPS = [
     "applications.emissions.apps.EmissionsConfig",
     "applications.podcasts.apps.PodcastsConfig",
     "applications.contact.apps.ContactConfig",
-    "applications.inscription.apps.InscriptionConfig",
+    "applications.comptes.apps.ComptesConfig",
     "applications.actualites.apps.ActualitesConfig",
     "ckeditor",  # ← ajouter
     "ckeditor_uploader",  # ← ajouter
@@ -74,7 +74,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "applications.noyau.context_processors.parametres_station",
-                "applications.inscription.context_processors.google_client_id",
+                "applications.comptes.context_processors.google_client_id",
             ],
         },
     },
@@ -154,7 +154,7 @@ SOCIALACCOUNT_EMAIL_AUTHENTICATION = True
 SOCIALACCOUNT_EMAIL_AUTHENTICATION_AUTO_CONNECT = True
 
 # ── Adapter custom pour générer le username automatiquement ──────────────────
-SOCIALACCOUNT_ADAPTER = "registration.adapter.CustomSocialAccountAdapter"
+SOCIALACCOUNT_ADAPTER = "applications.comptes.adapter.CustomSocialAccountAdapter"
 # Allauth ne gère pas les superusers
 ACCOUNT_ALLOW_REGISTRATION = True
 HEADLESS_ONLY = False
@@ -170,7 +170,7 @@ STATIC_ROOT = BASE_DIR / "staticfiles"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 
 
-LOGIN_URL = "inscription:login"  # redirige vers la page auth si @login_required
+LOGIN_URL = "comptes:login"  # redirige vers la page auth si @login_required
 LOGIN_REDIRECT_URL = "noyau:home"  # après connexion réussie (si pas de ?next=)
 LOGOUT_REDIRECT_URL = "noyau:home"  # après déconnexion
 

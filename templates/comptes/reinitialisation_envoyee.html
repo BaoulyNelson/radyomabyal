@@ -1,0 +1,46 @@
+{% extends "comptes/base_auth.html" %}
+{% load static %}
+{% block extra_css %}
+  <link rel="stylesheet"
+        href="{% static 'css/reinitialisation_envoyee_inscription.css' %}" />
+{% endblock %}
+{% block auth_title %}E-mail envoyé{% endblock %}
+{% block panel_quote %}
+  <blockquote>
+    Vérifiez
+    <br>
+    votre boîte <em>mail</em>
+    <br>
+    dans un instant.
+  </blockquote>
+  <p>— Un lien vous a été envoyé</p>
+{% endblock %}
+{% block form_content %}
+  <div class="text-center">
+    <div data-style-id="inscription-reinitialisation_envoyee-22">
+      <i data-style-id="inscription-reinitialisation_envoyee-21"></i>
+    </div>
+    <h1 class="auth-form-title">E-mail envoyé !</h1>
+    <p data-style-id="inscription-reinitialisation_envoyee-20">
+      Si un compte existe avec cette adresse e-mail, vous recevrez dans quelques minutes
+      un message contenant les instructions pour réinitialiser votre mot de passe.
+    </p>
+    <div class="fm-alert fm-alert-info text-start mt-3">
+      <i class="bi bi-info-circle-fill me-2"></i>
+      <span>
+        <strong>Vous ne voyez pas l'e-mail ?</strong>
+        Vérifiez votre dossier <em>Spam / Courrier indésirable</em>.
+      </span>
+    </div>
+    <a href="{% url 'comptes:login' %}" class="fm-btn-primary mt-3">
+      <i class="bi bi-box-arrow-in-right"></i>
+      Retour à la connexion
+    </a>
+    <div class="auth-link mt-3">
+      <a href="{% url 'comptes:password_reset' %}">
+        <i class="bi bi-arrow-counterclockwise me-1"></i>
+        Renvoyer un nouveau lien
+      </a>
+    </div>
+  </div>
+{% endblock %}

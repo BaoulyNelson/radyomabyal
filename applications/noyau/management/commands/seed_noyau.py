@@ -36,7 +36,7 @@ class Command(BaseCommand):
                 "couleur_secondaire": "#1A1A1A",
                 "couleur_accent": "#FFD700",
                 "url_flux_icecast": "http://localhost:8000/stream",
-                "courriel": "contact@radyomabyalfm.com",
+                "courriel": "radyomabyalfm@gmail.com",
                 "telephone": "+509 4890 1234",
                 "adresse": "Port-au-Prince, Haïti",
                 "texte_pied_page": "© 2026 RadyoMabyalFM. Tous droits réservés.",

@@ -1,0 +1,161 @@
+{% extends 'base_actualites.html' %} {% load static %} {% block title %}Changer de mot
+de passe{% endblock %} {% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/changer_mot_de_passe_inscription.css' %}" />
+{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-5 col-md-7">
+      <div class="fm-breadcrumb mb-3">
+        <a href="{% url 'actualites:accueil' %}">Accueil</a> /
+        <a href="{% url 'comptes:profile' %}">Mon profil</a> /
+        <span>Mot de passe</span>
+      </div>
+
+      <div class="bg-white rounded-3 shadow-sm p-4 p-md-5">
+        <div class="text-center mb-4">
+          <div
+           
+            data-style-id="inscription-changer_mot_de_passe-54">
+            <i
+               data-style-id="inscription-changer_mot_de_passe-53"
+             
+            ></i>
+          </div>
+          <h1
+           
+            data-style-id="inscription-changer_mot_de_passe-52">
+            Changer le mot de passe
+          </h1>
+          <p class="text-muted small">
+            Pour votre sécurité, utilisez un mot de passe fort.
+          </p>
+        </div>
+
+        {% if form.non_field_errors %}
+        <div class="fm-alert">{{ form.non_field_errors.0 }}</div>
+        {% endif %}
+
+        <form method="post" novalidate>
+          {% csrf_token %}
+
+          <!-- Mot de passe actuel -->
+          <div class="fm-field">
+            <label class="fm-label">{{ form.old_password.label }}</label>
+            <div class="fm-input-icon">
+              <i class="bi bi-lock"></i>
+              {{ form.old_password }}
+              <button type="button" class="toggle-pw">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            {% if form.old_password.errors %}
+            <div class="fm-error">
+              <i class="bi bi-x-circle-fill"></i>{{form.old_password.errors.0}}
+            </div>
+            {% endif %}
+          </div>
+
+          <hr   data-style-id="inscription-changer_mot_de_passe-51"/>
+
+          <!-- Nouveau mot de passe -->
+          <div class="fm-field">
+            <label class="fm-label">{{ form.new_password1.label }}</label>
+            <div class="fm-input-icon">
+              <i class="bi bi-key"></i>
+              <input
+                type="password"
+                name="new_password1"
+                id="pw-main"
+                class="fm-input {% if form.new_password1.errors %}is-invalid{% endif %}"
+                placeholder="••••••••"
+                autocomplete="new-password"
+              />
+              <button type="button" class="toggle-pw">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            <div class="pw-strength mt-1">
+              <div class="pw-strength__bar"></div>
+            </div>
+            <div class="pw-hint"></div>
+            {% if form.new_password1.errors %}
+            <div class="fm-error">
+              <i class="bi bi-x-circle-fill"></i>{{form.new_password1.errors.0}}
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Confirmation -->
+          <div class="fm-field">
+            <label class="fm-label">{{ form.new_password2.label }}</label>
+            <div class="fm-input-icon">
+              <i class="bi bi-key-fill"></i>
+              {{ form.new_password2 }}
+              <button type="button" class="toggle-pw">
+                <i class="bi bi-eye"></i>
+              </button>
+            </div>
+            {% if form.new_password2.errors %}
+            <div class="fm-error">
+              <i class="bi bi-x-circle-fill"></i>{{form.new_password2.errors.0}}
+            </div>
+            {% endif %}
+          </div>
+
+          <button type="submit" class="fm-btn-primary">
+            <i class="bi bi-check-circle-fill"></i>
+            Enregistrer le nouveau mot de passe
+          </button>
+        </form>
+
+        <div class="text-center mt-3">
+          <a
+            href="{% url 'comptes:profile' %}"
+           
+            data-style-id="inscription-changer_mot_de_passe-50">
+            <i class="bi bi-arrow-left me-1"></i>Retour au profil
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %} {% block extra_js %}
+<script>
+  document.querySelectorAll(".toggle-pw").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const inp = btn.closest(".fm-input-icon").querySelector("input");
+      const isText = inp.type === "text";
+      inp.type = isText ? "password" : "text";
+      btn.querySelector("i").className = isText
+        ? "bi bi-eye"
+        : "bi bi-eye-slash";
+    });
+  });
+  const pwInput = document.getElementById("pw-main");
+  const pwBar = document.querySelector(".pw-strength__bar");
+  const pwHint = document.querySelector(".pw-hint");
+  if (pwInput && pwBar) {
+    pwInput.addEventListener("input", () => {
+      const v = pwInput.value;
+      let score = 0;
+      if (v.length >= 8) score++;
+      if (/[A-Z]/.test(v)) score++;
+      if (/[0-9]/.test(v)) score++;
+      if (/[^A-Za-z0-9]/.test(v)) score++;
+      const levels = [
+        { w: "15%", c: "#dc3545", t: "Très faible" },
+        { w: "35%", c: "#fd7e14", t: "Faible" },
+        { w: "60%", c: "#ffc107", t: "Moyen" },
+        { w: "80%", c: "#20c997", t: "Fort" },
+        { w: "100%", c: "#198754", t: "Très fort" },
+      ];
+      const lv = levels[score] || levels[0];
+      pwBar.style.width = v.length ? lv.w : "0%";
+      pwBar.style.background = lv.c;
+      if (pwHint) pwHint.textContent = v.length ? lv.t : "";
+    });
+  }
+</script>
+{% endblock %}

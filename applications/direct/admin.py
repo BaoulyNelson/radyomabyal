@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.utils.html import format_html
-from .models import StatutAntenne
+from .models import MessageAuditeur, StatutAntenne
 
 
 @admin.register(StatutAntenne)
@@ -38,3 +38,34 @@ class StatutAntenneAdmin(admin.ModelAdmin):
     def has_delete_permission(self, request, obj=None):
         """Empêcher la suppression du statut d’antenne."""
         return False
+
+
+@admin.action(description="Approuver les messages sélectionnés")
+def approuver_messages(modeladmin, request, queryset):
+    queryset.update(statut=MessageAuditeur.APPROUVE)
+    modeladmin.message_user(request, f"{queryset.count()} message(s) approuvé(s).")
+
+
+@admin.action(description="Refuser les messages sélectionnés")
+def refuser_messages(modeladmin, request, queryset):
+    queryset.update(statut=MessageAuditeur.REFUSE)
+    modeladmin.message_user(request, f"{queryset.count()} message(s) refusé(s).")
+
+
+@admin.register(MessageAuditeur)
+class MessageAuditeurAdmin(admin.ModelAdmin):
+    list_display = ("nom", "emission", "statut", "avec_audio", "cree_le")
+    list_filter = ("statut", "cree_le", "emission")
+    search_fields = ("nom", "courriel", "message")
+    readonly_fields = ("utilisateur", "cree_le", "modifie_le")
+    actions = (approuver_messages, refuser_messages)
+
+    fieldsets = (
+        ("Auditeur", {"fields": ("nom", "courriel", "utilisateur", "emission")}),
+        ("Contenu", {"fields": ("message", "fichier_audio")}),
+        ("Modération", {"fields": ("statut", "cree_le", "modifie_le")}),
+    )
+
+    @admin.display(boolean=True, description="Audio")
+    def avec_audio(self, obj):
+        return bool(obj.fichier_audio)

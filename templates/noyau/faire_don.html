@@ -1,529 +1,239 @@
-{% extends 'base_radio.html' %}
-{% load static %}
-
-{% block title %}Faire un Don{% endblock %}
-
-{% block extra_css %}
-<style>
-:root {
-  --green: #2ecc71;
-  --green-dark: #27ae60;
-  --red: #e53e3e;
-  --blue-dark: #1a2a4a;
-  --gray-bg: #f4f6fa;
-  --border: #e0e4ef;
-  --text: #2d3748;
-  --muted: #718096;
-}
-
-.page-header {
-  max-width: 900px;
-  margin: 32px auto 20px;
-  padding: 0 16px;
-}
-.page-header h2 {
-  font-size: 1.5rem;
-  font-weight: 800;
-  color: var(--text);
-}
-.page-header p {
-  color: var(--muted);
-  font-size: 0.9rem;
-  margin-top: 4px;
-}
-
-/* ── BANNIÈRE POURQUOI DONNER ── */
-.don-banner {
-  max-width: 900px;
-  margin: 0 auto 32px;
-  background: linear-gradient(135deg, #1a2a4a 0%, #2c5282 100%);
-  border-radius: 16px;
-  padding: 28px 32px;
-  display: flex;
-  align-items: center;
-  gap: 24px;
-  flex-wrap: wrap;
-  color: #fff;
-}
-.don-banner .don-icon {
-  font-size: 2.5rem;
-  flex-shrink: 0;
-}
-.don-banner .don-text {
-  flex: 1;
-  min-width: 220px;
-}
-.don-banner .don-text h4 {
-  font-size: 1.1rem;
-  font-weight: 700;
-  margin-bottom: 6px;
-}
-.don-banner .don-text p {
-  font-size: 0.85rem;
-  color: rgba(255, 255, 255, 0.75);
-  margin: 0;
-}
-.don-banner .don-text .usage-tags {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
-}
-.don-banner .don-text .usage-tags span {
-  background: rgba(255, 255, 255, 0.15);
-  border-radius: 20px;
-  padding: 3px 10px;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-/* ── LAYOUT PRINCIPAL ── */
-.don-wrapper {
-  display: flex;
-  gap: 32px;
-  max-width: 900px;
-  margin: 0 auto 40px;
-  padding: 0 16px;
-  flex-wrap: wrap;
-}
-
-/* ── COLONNE GAUCHE : méthodes ── */
-.payment-methods {
-  flex: 1;
-  min-width: 260px;
-}
-.payment-methods h5 {
-  font-weight: 700;
-  margin-bottom: 14px;
-  color: var(--text);
-}
-
-.method-card {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 14px 18px;
-  border: 2px solid var(--border);
-  border-radius: 12px;
-  margin-bottom: 10px;
-  cursor: pointer;
-  background: #fff;
-  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
-}
-.method-card:hover {
-  border-color: var(--red);
-  box-shadow: 0 2px 10px rgba(229, 62, 62, 0.12);
-}
-.method-card.selected {
-  border-color: var(--red);
-  background: #ebebeb;
-}
-.method-card .method-left {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-.method-card .method-name {
-  font-weight: 600;
-  color: var(--text);
-  font-size: 0.95rem;
-}
-
-/* Cercle check */
-.check-icon {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: 2px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  transition: all 0.2s;
-  color: transparent;
-  font-size: 0.75rem;
-  font-weight: 900;
-}
-.method-card.selected .check-icon {
-  background: var(--red);
-  border-color: var(--red);
-  color: #fff;
-}
-
-.method-logo {
-  width: 44px;
-  height: 44px;
-  border-radius: 8px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-}
-.method-logo img {
-  width: 36px;
-  height: 36px;
-  object-fit: contain;
-}
-.logo-moncash {
-  background: #fff;
-  border: 1px solid #eee;
-}
-.logo-paypal {
-  background: #003087;
-}
-.logo-sogebank {
-  background: var(--blue-dark);
-}
-.logo-unibank {
-  background: #003580;
-}
-.logo-zelle {
-  background: #6d1ed4;
-}
-
-/* ── COLONNE DROITE : résumé don ── */
-.don-summary {
-  flex: 1;
-  min-width: 280px;
-  background: #fff;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  padding: 28px;
-}
-
-/* Montants rapides */
-.preset-label {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--text);
-  margin-bottom: 10px;
-}
-.amount-presets {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 16px;
-}
-.preset-btn {
-  padding: 9px 16px;
-  border-radius: 8px;
-  border: 2px solid var(--border);
-  background: #fff;
-  font-weight: 700;
-  cursor: pointer;
-  font-size: 0.88rem;
-  color: var(--text);
-  transition: all 0.2s;
-}
-.preset-btn:hover,
-.preset-btn.active {
-  border-color: var(--red);
-  color: var(--red);
-  background: #fff5f5;
-}
-
-/* Champ montant personnalisé */
-.amount-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  border: 2px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 14px;
-  margin-bottom: 20px;
-  transition: border-color 0.2s;
-}
-.amount-row:focus-within {
-  border-color: var(--red);
-}
-.amount-row label {
-  color: var(--muted);
-  font-size: 0.9rem;
-  flex: 1;
-}
-.amount-row .currency {
-  font-weight: 700;
-  color: var(--text);
-  font-size: 1.1rem;
-}
-.amount-row input[type="number"] {
-  border: none;
-  outline: none;
-  text-align: right;
-  font-size: 1.2rem;
-  font-weight: 700;
-  color: var(--text);
-  width: 110px;
-  background: transparent;
-}
-
-.summary-line {
-  display: flex;
-  justify-content: space-between;
-  padding: 9px 0;
-  border-bottom: 1px solid #f0f0f0;
-  font-size: 0.88rem;
-  color: var(--muted);
-}
-.summary-line strong {
-  color: var(--text);
-}
-.summary-line.total {
-  font-size: 1rem;
-  font-weight: 700;
-  color: var(--text);
-  border-bottom: none;
-}
-
-.btn-don-submit {
-  display: block;
-  width: 100%;
-  padding: 14px;
-  background: var(--red);
-  color: #fff;
-  border: none;
-  border-radius: 10px;
-  font-size: 1rem;
-  font-weight: 700;
-  cursor: pointer;
-  margin-top: 20px;
-  transition: background 0.2s, transform 0.1s;
-}
-.btn-don-submit:hover {
-  background: #c53030;
-  transform: translateY(-1px);
-}
-
-/* PayPal séparé */
-.paypal-section {
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px dashed var(--border);
-  text-align: center;
-}
-.paypal-section p {
-  font-size: 0.78rem;
-  color: var(--muted);
-  margin-bottom: 10px;
-}
-.btn-paypal {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  background: #003087;
-  color: #fff;
-  text-decoration: none;
-  padding: 11px 22px;
-  border-radius: 10px;
-  font-weight: 700;
-  font-size: 0.88rem;
-  transition: background 0.2s;
-}
-.btn-paypal:hover {
-  background: #001f5e;
-  color: #fff;
-}
-.btn-paypal .pp-y {
-  color: #ffc439;
-}
-
-.secure-note {
-  font-size: 0.76rem;
-  color: var(--muted);
-  margin-top: 14px;
-  line-height: 1.5;
-  text-align: center;
-}
-
-</style>
-{% endblock %}
-
-{% block content %}
-
-<!-- EN-TÊTE -->
-<div class="page-header">
-  <h2>❤️ Faire un Don</h2>
-  <p>Soutenez notre mission journalistique indépendante en Haïti.</p>
-</div>
-
-<!-- BANNIÈRE POURQUOI DONNER -->
-<div class="don-banner px-3">
-  <div class="don-icon">📢</div>
-  <div class="don-text">
-    <h4>Pourquoi votre don est essentiel</h4>
-    <p>Sans publicité, sans actionnaire — nous comptons uniquement sur vos contributions pour rester libres.</p>
-    <div class="usage-tags">
-      <span>🖥️ Serveurs</span>
-      <span>✍️ Journalistes</span>
-      <span>📷 Matériel</span>
-      <span>🔒 Sécurité</span>
-      <span>📡 Connexion</span>
-      <span>📰 Enquêtes</span>
+{% load static l10n %}
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f5f3ef" />
+    <title>Faire un don | {% if parametres_station %}{{ parametres_station.nom }}{% else %}RadyoMabyalFM{% endif %}</title>
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap"
+          rel="stylesheet" />
+    <link rel="stylesheet" href="{% static 'css/faire_don_noyau.css' %}?v=4" />
+  </head>
+  <body class="donation-shell">
+    <div class="don-page">
+      <div class="deposit-card">
+        <h1 class="deposit-title">Nouveau dépôt</h1>
+        <p class="deposit-subtitle">Votre don soutient un journalisme indépendant en Haïti, sans publicité ni actionnaire.</p>
+        <form method="post"
+              action="{% url 'noyau:traiter_don' %}"
+              id="donForm"
+              novalidate>
+          {% csrf_token %}
+          <div class="row g-4 g-lg-5">
+            <!-- ===== Colonne gauche : moyens de paiement ===== -->
+            <div class="col-md-6" role="radiogroup" aria-label="Moyen de paiement">
+              <label class="pay-option">
+                <input type="radio" name="methode" value="moncash" checked>
+                <span class="pay-left"><span class="pay-radio"><i class="bi bi-check-lg"></i></span>Moncash</span>
+                <span class="pay-logo">
+                  <img src="{% static 'images/moncash.png' %}"
+                       alt="Moncash"
+                       onerror="this.outerHTML='<span class=logo-fallback>Moncash</span>'">
+                </span>
+              </label>
+              <label class="pay-option">
+                <input type="radio" name="methode" value="sogebank_gds">
+                <span class="pay-left"><span class="pay-radio"><i class="bi bi-check-lg"></i></span>Sogebank GDS</span>
+                <span class="pay-logo">
+                  <img src="{% static 'images/sogebank.png' %}"
+                       alt="Sogebank"
+                       onerror="this.outerHTML='<span class=logo-fallback>Sogebank</span>'">
+                </span>
+              </label>
+              <label class="pay-option">
+                <input type="radio" name="methode" value="sogebank_us">
+                <span class="pay-left"><span class="pay-radio"><i class="bi bi-check-lg"></i></span>Sogebank US</span>
+                <span class="pay-logo">
+                  <img src="{% static 'images/sogebank.png' %}"
+                       alt="Sogebank"
+                       onerror="this.outerHTML='<span class=logo-fallback>Sogebank</span>'">
+                </span>
+              </label>
+              <label class="pay-option">
+                <input type="radio" name="methode" value="unibank_us">
+                <span class="pay-left"><span class="pay-radio"><i class="bi bi-check-lg"></i></span>Unibank US</span>
+                <span class="pay-logo">
+                  <img src="{% static 'images/unibank.png' %}"
+                       alt="Unibank"
+                       onerror="this.outerHTML='<span class=logo-fallback>Unibank</span>'">
+                </span>
+              </label>
+              <label class="pay-option">
+                <input type="radio" name="methode" value="zelle">
+                <span class="pay-left"><span class="pay-radio"><i class="bi bi-check-lg"></i></span>ZELLE USD</span>
+                <span class="pay-logo">
+                  <img src="{% static 'images/zelle.png' %}"
+                       alt="Zelle"
+                       onerror="this.outerHTML='<span class=logo-fallback>Zelle</span>'">
+                </span>
+              </label>
+              <!-- Options supplémentaires : PayPal (lien externe) -->
+              <div class="extra-options" id="extraOptions" hidden>
+                <p>Ou donnez directement via PayPal :</p>
+                <a href="https://www.paypal.com/donate?business={{ paypal_email }}&currency_code=USD&item_name=Don+Media"
+                   target="_blank"
+                   rel="noopener"
+                   class="btn-paypal">
+                  <span class="pp-y">Pay</span>Pal &nbsp;— Donner avec PayPal
+                </a>
+              </div>
+              <div class="show-all-wrap"
+                   id="showAllToggle"
+                   role="button"
+                   tabindex="0"
+                   aria-expanded="false"
+                   aria-controls="extraOptions">
+                <span class="show-all-link">Afficher toutes les options de paiement</span>
+                <i class="bi bi-chevron-down show-all-chevron"></i>
+              </div>
+            </div>
+            <!-- ===== Colonne droite : résumé ===== -->
+            <div class="col-md-6 summary-col">
+              <div class="summary-row">
+                <label for="donMontantAffiche" class="mb-0">Montant</label>
+                <div class="amount-box">
+                  <span class="cur">$</span>
+                  <input type="text"
+                         id="donMontantAffiche"
+                         inputmode="decimal"
+                         placeholder="00,00"
+                         autocomplete="off"
+                         aria-describedby="amountError">
+                </div>
+              </div>
+              <div class="amount-error" id="amountError" role="alert" aria-live="polite"></div>
+              <!-- Valeur envoyée au serveur : toujours au format 10.50 -->
+              <input type="hidden" name="montant" id="donMontant" value="">
+              <hr class="summary-sep">
+              <div class="summary-row limit">
+                <span>Limite</span>
+                <span class="value" id="limitText">1,00 $ USD - 600,00 $ USD</span>
+              </div>
+              <div class="summary-row">
+                <span>Frais de traitement
+                  <i class="bi bi-info-circle info-icon"
+                     title="Frais appliqués par le moyen de paiement choisi"></i>
+                </span>
+                <span class="value" id="feeText">0,00 USD</span>
+              </div>
+              <div class="summary-row">
+                <span>Total</span>
+                <span class="value" id="totalText">0,00 USD</span>
+              </div>
+              <div class="summary-row">
+                <span>Conversion</span>
+                <span class="value" id="rateText">1 USD = 133,50 HTG</span>
+              </div>
+              <div class="summary-row">
+                <span>En HTG</span>
+                <span class="value" id="htgText">0,00</span>
+              </div>
+              <button type="submit" class="btn-confirm" id="confirmBtn" disabled>Confirmer le dépôt</button>
+              <p class="secure-text">
+                Faites fructifier vos fonds en toute sécurité grâce à notre processus de dépôt sécurisé et à des options de paiement de classe mondiale.
+              </p>
+            </div>
+          </div>
+        </form>
+      </div>
     </div>
-  </div>
-</div>
+    <script>
+(function () {
+  // ---------- Configuration ----------
+  // Taux : passez `taux_htg` depuis la vue (ex. 136) ; 133.50 par défaut.
+  const RATE = {{ taux_htg|default:"133.50"|unlocalize }};
+  const LIMITS = {
+    moncash:      { min: 1, max: 600, feeFixed: 0, feePct: 0 },
+    sogebank_gds: { min: 1, max: 600, feeFixed: 0, feePct: 0 },
+    sogebank_us:  { min: 1, max: 600, feeFixed: 0, feePct: 0 },
+    unibank_us:   { min: 1, max: 600, feeFixed: 0, feePct: 0 },
+    zelle:        { min: 1, max: 600, feeFixed: 0, feePct: 0 }
+  };
 
-<!-- FORMULAIRE DE DON -->
-<form method="POST" action="{% url 'noyau:traiter_don' %}" id="donForm">
-  {% csrf_token %}
+  const form      = document.getElementById('donForm');
+  const shownEl   = document.getElementById('donMontantAffiche');
+  const hiddenEl  = document.getElementById('donMontant');
+  const errorEl   = document.getElementById('amountError');
+  const limitEl   = document.getElementById('limitText');
+  const feeEl     = document.getElementById('feeText');
+  const totalEl   = document.getElementById('totalText');
+  const rateEl    = document.getElementById('rateText');
+  const htgEl     = document.getElementById('htgText');
+  const confirmEl = document.getElementById('confirmBtn');
 
-  <div class="don-wrapper">
+  const fmt = (n, d = 2) => n.toLocaleString('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const parseAmount = () => parseFloat(shownEl.value.replace(',', '.'));
+  const current = () => LIMITS[form.elements['methode'].value];
 
-    <!-- COLONNE GAUCHE : méthodes -->
-    <div class="payment-methods">
-      <h5>Méthode de paiement</h5>
-
-      <input type="hidden" name="methode" id="methodSelected" value="moncash">
-
-      <!-- Moncash -->
-      <div class="method-card selected" id="card-moncash" onclick="selectCard(this)">
-        <div class="method-left">
-          <div class="check-icon">✔</div>
-          <span class="method-name">Moncash</span>
-        </div>
-        <div class="method-logo logo-moncash">
-          <img src="{% static 'images/moncash.png' %}" alt="Moncash"
-               onerror="this.outerHTML='<span style=font-size:1.4rem>🇭🇹</span>'">
-        </div>
-      </div>
-
-      <!-- Sogebank GDS -->
-      <div class="method-card" id="card-sogebank_gds" onclick="selectCard(this)">
-        <div class="method-left">
-          <div class="check-icon">✔</div>
-          <span class="method-name">Sogebank GDS</span>
-        </div>
-        <div class="method-logo logo-sogebank">
-          <img src="{% static 'images/sogebank.png' %}" alt="Sogebank"
-               onerror="this.outerHTML='<span style=color:#fff;font-size:.7rem;font-weight:700>SGS</span>'">
-        </div>
-      </div>
-
-      <!-- Sogebank US -->
-      <div class="method-card" id="card-sogebank_us" onclick="selectCard(this)">
-        <div class="method-left">
-          <div class="check-icon">✔</div>
-          <span class="method-name">Sogebank US</span>
-        </div>
-        <div class="method-logo logo-sogebank">
-          <img src="{% static 'images/sogebank.png' %}" alt="Sogebank"
-               onerror="this.outerHTML='<span style=color:#fff;font-size:.7rem;font-weight:700>SGU</span>'">
-        </div>
-      </div>
-
-      <!-- Unibank US -->
-      <div class="method-card" id="card-unibank_us" onclick="selectCard(this)">
-        <div class="method-left">
-          <div class="check-icon">✔</div>
-          <span class="method-name">Unibank US</span>
-        </div>
-        <div class="method-logo logo-unibank">
-          <img src="{% static 'images/unibank.png' %}" alt="Unibank"
-               onerror="this.outerHTML='<span style=color:#fff;font-size:.7rem;font-weight:700>UNI</span>'">
-        </div>
-      </div>
-
-      <!-- Zelle USD -->
-      <div class="method-card" id="card-zelle" onclick="selectCard(this)">
-        <div class="method-left">
-          <div class="check-icon">✔</div>
-          <span class="method-name">ZELLE USD</span>
-        </div>
-        <div class="method-logo logo-zelle">
-          <img src="{% static 'images/zelle.png' %}" alt="Zelle"
-               onerror="this.outerHTML='<span style=color:#fff;font-weight:700;font-size:.85rem>Z</span>'">
-        </div>
-      </div>
-
-    </div><!-- fin .payment-methods -->
-
-    <!-- COLONNE DROITE : résumé don -->
-    <div class="don-summary">
-
-      <!-- Montants rapides -->
-      <p class="preset-label">Choisissez un montant</p>
-      <div class="amount-presets">
-        <button type="button" class="preset-btn" onclick="setPreset(5, this)">$5</button>
-        <button type="button" class="preset-btn active" onclick="setPreset(10, this)">$10</button>
-        <button type="button" class="preset-btn" onclick="setPreset(25, this)">$25</button>
-        <button type="button" class="preset-btn" onclick="setPreset(50, this)">$50</button>
-        <button type="button" class="preset-btn" onclick="setPreset(100, this)">$100</button>
-      </div>
-
-      <!-- Montant personnalisé -->
-      <div class="amount-row">
-        <label>Montant</label>
-        <span class="currency">$</span>
-        <input type="number" name="montant" id="donMontant"
-               value="10" min="1" step="1"
-               placeholder="00.00" oninput="updateSummary()">
-      </div>
-
-      <!-- Résumé -->
-      <div class="summary-line">
-        <span>Frais de traitement</span>
-        <strong>0.00 USD</strong>
-      </div>
-      <div class="summary-line total">
-        <span>Total don</span>
-        <strong id="totalDon">10.00 USD</strong>
-      </div>
-      <div class="summary-line">
-        <span>Conversion</span>
-        <strong>1 USD = 136.00 HTG</strong>
-      </div>
-      <div class="summary-line">
-        <span>En HTG</span>
-        <strong id="inHTG">1 360.00</strong>
-      </div>
-
-      <button type="submit" class="btn-don-submit">
-        <i class="bi bi-heart-fill"></i> Confirmer mon Don
-      </button>
-
-      <!-- PayPal séparé -->
-      <div class="paypal-section">
-        <p>Ou donnez directement via PayPal :</p>
-        <a href="https://www.paypal.com/donate?business={{ paypal_email }}&currency_code=USD&item_name=Don+Media"
-           target="_blank" class="btn-paypal">
-          <span class="pp-y">Pay</span>Pal &nbsp;— Donner avec PayPal
-        </a>
-      </div>
-
-      <p class="secure-note">
-        🔒 Vos dons sont traités de façon sécurisée. Merci de soutenir le journalisme libre. 🙏
-      </p>
-
-    </div><!-- fin .don-summary -->
-
-  </div><!-- fin .don-wrapper -->
-</form>
-
-{% endblock %}
-
-{% block extra_js %}
-<script>
-function selectCard(card) {
-  document.querySelectorAll('.method-card').forEach(c => c.classList.remove('selected'));
-  card.classList.add('selected');
-  document.getElementById('methodSelected').value = card.id.replace('card-', '');
-}
-
-function setPreset(val, btn) {
-  document.getElementById('donMontant').value = val;
-  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
-  btn.classList.add('active');
-  updateSummary();
-}
-
-function updateSummary() {
-  const amount = parseFloat(document.getElementById('donMontant').value) || 0;
-  document.getElementById('totalDon').textContent = amount.toFixed(2) + ' USD';
-  document.getElementById('inHTG').textContent    = (amount * 136).toFixed(2);
-  // Désactive le bouton actif si montant personnalisé
-  document.querySelectorAll('.preset-btn').forEach(b => {
-    if (parseFloat(b.textContent.replace('$','')) !== amount) b.classList.remove('active');
+  // Saisie : chiffres + une seule virgule, 2 décimales max (le point est converti en virgule)
+  shownEl.addEventListener('input', () => {
+    let v = shownEl.value.replace(/\./g, ',').replace(/[^0-9,]/g, '');
+    const parts = v.split(',');
+    if (parts.length > 2) v = parts[0] + ',' + parts.slice(1).join('');
+    const [i, d] = v.split(',');
+    if (d !== undefined) v = i + ',' + d.slice(0, 2);
+    shownEl.value = v;
+    update();
   });
-}
-</script>
-{% endblock %}
+
+  shownEl.addEventListener('blur', () => {
+    const n = parseAmount();
+    shownEl.value = isNaN(n) ? '' : n.toFixed(2).replace('.', ',');
+    update();
+  });
+
+  form.addEventListener('change', e => { if (e.target.name === 'methode') update(); });
+
+  function update() {
+    const m = current();
+    const amount = parseAmount() || 0;
+    const fee = amount > 0 ? m.feeFixed + amount * m.feePct / 100 : 0;
+    const total = amount + fee;
+
+    limitEl.textContent = fmt(m.min) + ' $ USD - ' + fmt(m.max) + ' $ USD';
+    feeEl.textContent   = fmt(fee) + ' USD';
+    totalEl.textContent = fmt(total) + ' USD';
+    rateEl.textContent  = '1 USD = ' + fmt(RATE) + ' HTG';
+    htgEl.textContent   = fmt(total * RATE);
+
+    let msg = '';
+    if (shownEl.value !== '' && amount < m.min) msg = 'Le montant minimum est de ' + fmt(m.min) + ' $ USD';
+    else if (amount > m.max) msg = 'Le montant maximum est de ' + fmt(m.max) + ' $ USD';
+    errorEl.textContent = msg;
+    shownEl.setAttribute('aria-invalid', msg ? 'true' : 'false');
+
+    const valid = amount >= m.min && amount <= m.max;
+    hiddenEl.value = valid ? amount.toFixed(2) : '';   // format Django-friendly (point décimal)
+    confirmEl.disabled = !valid;
+  }
+
+  form.addEventListener('submit', e => {
+    update();
+    if (confirmEl.disabled) e.preventDefault();
+  });
+
+  // « Afficher toutes les options de paiement »
+  const toggle = document.getElementById('showAllToggle');
+  const extra  = document.getElementById('extraOptions');
+  function toggleExtra() {
+    const open = extra.hidden;
+    extra.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+  }
+  toggle.addEventListener('click', toggleExtra);
+  toggle.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleExtra(); }
+  });
+
+  update();
+})();
+    </script>
+  </body>
+</html>
