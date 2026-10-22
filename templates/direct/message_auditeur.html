@@ -98,6 +98,16 @@
                                data-record-status
                                role="status"
                                aria-live="polite">Autorise l’accès au micro pour enregistrer directement.</p>
+                            <div class="listener-message-recorder__meter-wrap">
+                                <label for="recordLevel">Niveau du micro</label>
+                                <meter class="listener-message-recorder__meter"
+                                       id="recordLevel"
+                                       data-record-level
+                                       min="0"
+                                       max="1"
+                                       value="0">Niveau du micro</meter>
+                                <span data-record-level-status>Parle pour vérifier le micro.</span>
+                            </div>
                             <audio class="listener-message-recorder__preview"
                                    data-record-preview
                                    controls
