@@ -1,8 +1,10 @@
 from django.test import TestCase
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.files.base import ContentFile
 from django.test import override_settings
 from django.urls import reverse
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from applications.noyau.models import StationSettings
 from .models import MessageAuditeur
@@ -54,7 +56,11 @@ class MessageAuditeurTests(TestCase):
             self.assertTrue(soumission.fichier_audio.name.endswith("dedicace.mp3"))
             self.assertEqual(soumission.statut, MessageAuditeur.EN_ATTENTE)
 
-    def test_un_enregistrement_webm_est_accepte(self):
+    @patch(
+        "applications.direct.views.convertir_audio_en_mp3",
+        return_value=ContentFile(b"audio mp3 converti", name="message-vocal-test.mp3"),
+    )
+    def test_un_enregistrement_webm_est_converti_en_mp3(self, convertir):
         fichier = SimpleUploadedFile(
             "dedicace.webm",
             b"audio de test",
@@ -71,7 +77,10 @@ class MessageAuditeurTests(TestCase):
 
             self.assertRedirects(response, reverse("direct:message_auditeur"))
             soumission = MessageAuditeur.objects.get()
-            self.assertTrue(soumission.fichier_audio.name.endswith("dedicace.webm"))
+            self.assertTrue(
+                soumission.fichier_audio.name.endswith("message-vocal-test.mp3")
+            )
+            convertir.assert_called_once()
 
 
 class DirectVideoTests(TestCase):

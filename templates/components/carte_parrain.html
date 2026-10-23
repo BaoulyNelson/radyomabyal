@@ -4,9 +4,9 @@
     <!-- Badge niveau -->
     <span class="parrain-badge parrain-badge--{{ niveau }}">{{ parrain.get_type_parrainage_display }}</span>
     <!-- Logo ou initiales -->
-    {% if parrain.logo %}
+    {% if parrain.logo_src %}
       <div class="parrain-logo-wrap">
-        <img src="{{ parrain.logo.url }}"
+        <img src="{{ parrain.logo_src }}"
              alt="{{ parrain.nom }}"
              class="parrain-logo"
              loading="lazy">

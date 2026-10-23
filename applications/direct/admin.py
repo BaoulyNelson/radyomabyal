@@ -57,14 +57,25 @@ class MessageAuditeurAdmin(admin.ModelAdmin):
     list_display = ("nom", "emission", "statut", "avec_audio", "cree_le")
     list_filter = ("statut", "cree_le", "emission")
     search_fields = ("nom", "courriel", "message")
-    readonly_fields = ("utilisateur", "cree_le", "modifie_le")
+    readonly_fields = ("utilisateur", "cree_le", "modifie_le", "apercu_audio")
     actions = (approuver_messages, refuser_messages)
 
     fieldsets = (
         ("Auditeur", {"fields": ("nom", "courriel", "utilisateur", "emission")}),
-        ("Contenu", {"fields": ("message", "fichier_audio")}),
+        ("Contenu", {"fields": ("message", "fichier_audio", "apercu_audio")}),
         ("Modération", {"fields": ("statut", "cree_le", "modifie_le")}),
     )
+
+    @admin.display(description="Écouter l’audio")
+    def apercu_audio(self, obj):
+        if not obj or not obj.fichier_audio:
+            return "Aucun audio joint."
+        return format_html(
+            '<audio controls preload="none" src="{}">'
+            "Votre navigateur ne prend pas en charge la lecture audio."
+            "</audio>",
+            obj.fichier_audio.url,
+        )
 
     @admin.display(boolean=True, description="Audio")
     def avec_audio(self, obj):

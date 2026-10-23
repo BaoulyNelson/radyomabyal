@@ -156,6 +156,7 @@ class Parrain(models.Model):
     logo = models.ImageField(
         upload_to="parrains/logos/", blank=True, null=True
     )  # Ajout du champ image
+    url_logo = models.URLField("Logo URL externe", blank=True, max_length=1000)
     type_parrainage = models.CharField(
         max_length=200,
         choices=[("or", "Or"), ("argent", "Argent"), ("bronze", "Bronze")],
@@ -166,6 +167,14 @@ class Parrain(models.Model):
 
     def __str__(self):
         return self.nom
+
+    @property
+    def logo_src(self):
+        if self.url_logo:
+            return self.url_logo
+        if self.logo:
+            return self.logo.url
+        return ""
 
 
 from django.db import models

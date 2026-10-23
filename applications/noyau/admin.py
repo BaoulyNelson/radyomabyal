@@ -311,7 +311,7 @@ class ParrainAdmin(admin.ModelAdmin):
 
     fieldsets = (
         ("Informations principales", {"fields": ("nom", "contact", "type_parrainage")}),
-        ("Logo", {"fields": ("logo", "logo_large_preview")}),
+        ("Logo", {"fields": ("logo", "url_logo", "logo_large_preview")}),
         ("Détails", {"fields": ("details",)}),
         ("Métadonnées", {"fields": ("date_creation",), "classes": ("collapse",)}),
     )
@@ -320,10 +320,10 @@ class ParrainAdmin(admin.ModelAdmin):
 
     def logo_preview(self, obj):
         """Affiche un petit aperçu du logo dans la liste."""
-        if obj.logo:
+        if obj.logo_src:
             return format_html(
                 '<img src="{}" width="60" height="40" style="object-fit: contain;" />',
-                obj.logo.url,
+                obj.logo_src,
             )
         return format_html(
             '<div style="width: 60px; height: 40px; background: #f0f0f0; display: flex; align-items: center; justify-content: center; border-radius: 5px;">'
@@ -334,10 +334,10 @@ class ParrainAdmin(admin.ModelAdmin):
 
     def logo_large_preview(self, obj):
         """Affiche un grand aperçu du logo dans le détail."""
-        if obj.logo:
+        if obj.logo_src:
             return format_html(
                 '<img src="{}" style="max-width: 300px; max-height: 200px; object-fit: contain; border: 1px solid #ddd; padding: 10px; border-radius: 5px;" />',
-                obj.logo.url,
+                obj.logo_src,
             )
         return "Aucun logo"
 
