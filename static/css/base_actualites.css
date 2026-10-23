@@ -1,54 +1,61 @@
-
+.masthead__station-logo {
+  display: block;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #fff;
+  object-fit: contain;
+}
 
 @keyframes progress {
-        from {
-          transform: scaleX(1);
-        }
-        to {
-          transform: scaleX(0);
-        }
-      }
-      .alert {
-        position: relative;
-        overflow: hidden;
-      }
-      .messages-container {
-        position: fixed;
-        top: 1rem;
-        right: 1rem;
-        z-index: 9999;
-        width: 380px;
-        max-width: calc(100vw - 2rem);
-      }
-      .fade-out {
-        opacity: 0;
-        transition: opacity 0.5s ease;
-      }
-      .messages-container .alert {
-        border-radius: 8px;
-        font-size: 0.85rem;
-        padding: 0.75rem 1rem;
-        border: none;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
-      }
-      .image-upload-preview {
-        display: none;
-        border: 1px solid rgba(0, 0, 0, 0.08);
-        background: #fafafa;
-        border-radius: 12px;
-        padding: 0.5rem;
-        margin-top: 0.75rem;
-        max-width: 220px;
-        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
-      }
-      .image-upload-preview img {
-        width: 100%;
-        height: 160px;
-        object-fit: cover;
-        border-radius: 10px;
-        display: block;
-      }
-    
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+.alert {
+  position: relative;
+  overflow: hidden;
+}
+.messages-container {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 9999;
+  width: 380px;
+  max-width: calc(100vw - 2rem);
+}
+.fade-out {
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+.messages-container .alert {
+  border-radius: 8px;
+  font-size: 0.85rem;
+  padding: 0.75rem 1rem;
+  border: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+.image-upload-preview {
+  display: none;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  background: #fafafa;
+  border-radius: 12px;
+  padding: 0.5rem;
+  margin-top: 0.75rem;
+  max-width: 220px;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+}
+.image-upload-preview img {
+  width: 100%;
+  height: 160px;
+  object-fit: cover;
+  border-radius: 10px;
+  display: block;
+}
 
 [data-style-id="base_actualites-204"] {
   font-size: 0.78rem;

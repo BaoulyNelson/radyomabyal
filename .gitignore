@@ -53,6 +53,7 @@ db.sqlite3-journal
 secret.txt
 *.pem
 *.key
+client_secret_*.json
 
 # Thumbnails
 ._*
@@ -109,4 +110,4 @@ venv.bak/
 dmypy.json
 
 # Pyre type checker
-.pyre/"client_secret_*.json" 
+.pyre/

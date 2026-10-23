@@ -1,3 +1,21 @@
+.station-brand-mark {
+  display: block;
+  flex: 0 0 auto;
+  border-radius: 50%;
+  background: #fff;
+  object-fit: contain;
+}
+
+.station-brand-mark--desktop {
+  width: 40px;
+  height: 40px;
+}
+
+.station-brand-mark--mobile {
+  width: 32px;
+  height: 32px;
+}
+
 .mobile-topbar .brand-text .brand-name {
   color: var(--primary-color, #ff4500);
 }

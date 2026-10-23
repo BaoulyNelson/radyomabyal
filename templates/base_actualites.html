@@ -62,7 +62,7 @@
           href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="{% static 'css/news.css' %}" />
     <link rel="stylesheet" href="{% static 'css/equaliser.css' %}" />
-    <link rel="stylesheet" href="{% static 'css/base_actualites.css' %}" />
+    <link rel="stylesheet" href="{% static 'css/base_actualites.css' %}?v=2" />
     <script src="{% static 'js/template-css-vars.js' %}" defer></script>
     {% block extra_css %}{% endblock %}
   </head>
@@ -92,11 +92,13 @@
             {% if parametres_station.logo %}
               <img src="{{ parametres_station.logo.url }}"
                    alt="{{ parametres_station.nom }}"
-                   height="48" />
+                   height="48"
+                   class="masthead__station-logo" />
             {% elif parametres_station.url_logo %}
               <img src="{{ parametres_station.url_logo }}"
                    alt="{{ parametres_station.nom }}"
-                   height="48" />
+                   height="48"
+                   class="masthead__station-logo" />
             {% else %}
               <div class="masthead__logo">Radyo<span>MabyalFM</span></div>
               <div class="masthead__tagline">{{ parametres_station.slogan }}</div>
