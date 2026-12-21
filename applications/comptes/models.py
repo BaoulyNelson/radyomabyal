@@ -23,6 +23,9 @@ class ProfilUtilisateur(models.Model):
     photo_profil = models.ImageField(
         "Photo de profil", upload_to=chemin_photo_profil, blank=True, null=True
     )
+    photo_google_url = models.URLField(
+        "URL de la photo Google", max_length=1000, blank=True
+    )
     biographie = models.TextField("Biographie", max_length=500, blank=True)
     telephone = models.CharField("Téléphone", max_length=50, blank=True)
     role_utilisateur = models.CharField(
@@ -63,7 +66,14 @@ class ProfilUtilisateur(models.Model):
         }.get(self.role_utilisateur, "#6B7280")
 
     def get_avatar_url(self):
-        return self.photo_profil.url if self.photo_profil else None
+        if self.photo_profil:
+            return self.photo_profil.url
+        return self.photo_google_url or None
+
+    def set_google_photo_url(self, photo_url):
+        if photo_url:
+            self.photo_google_url = photo_url
+            self.save(update_fields=["photo_google_url", "modifie_le"])
 
     # ── Helpers Radio (dashboard) ─────────────────────────────────────────────
     @property

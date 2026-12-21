@@ -13,8 +13,8 @@
           <div data-style-id="inscription-profil-97">
             <!-- Avatar -->
             <div class="mb-3">
-              {% if profile.photo_profil %}
-                <img src="{{ profile.photo_profil.url }}"
+              {% if profile.get_avatar_url %}
+                <img src="{{ profile.get_avatar_url }}"
                      alt="Avatar"
                      data-style-id="inscription-profil-96" />
               {% else %}

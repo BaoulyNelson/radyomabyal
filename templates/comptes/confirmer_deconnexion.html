@@ -30,8 +30,8 @@
   </div>
   <!-- Avatar + identité -->
   <div data-style-id="inscription-confirmer_deconnexion-33">
-    {% if request.user.profile.photo_profil %}
-      <img src="{{ request.user.profile.photo_profil.url }}"
+    {% if request.user.profile.get_avatar_url %}
+      <img src="{{ request.user.profile.get_avatar_url }}"
            alt="Avatar"
            data-style-id="inscription-confirmer_deconnexion-32" />
     {% else %}

@@ -138,10 +138,11 @@ class UserProfileAdmin(admin.ModelAdmin):
     full_name.short_description = "Utilisateur"
 
     def avatar_preview(self, obj):
-        if obj.photo_profil:
+        avatar_url = obj.get_avatar_url()
+        if avatar_url:
             return format_html(
                 '<img src="{}" style="width:32px;height:32px;border-radius:50%;object-fit:cover">',
-                obj.photo_profil.url,
+                avatar_url,
             )
         initials = obj.get_initials()
         color = obj.get_role_display_color()

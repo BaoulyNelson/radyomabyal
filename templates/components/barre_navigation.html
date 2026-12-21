@@ -64,8 +64,8 @@
                            href="#"
                            id="userDropdownToggle"
                            data-style-id="components-barre_navigation-164">
-                            {% if user.profile.photo_profil %}
-                                <img src="{{ user.profile.photo_profil.url }}"
+                            {% if user.profile.get_avatar_url %}
+                                <img src="{{ user.profile.get_avatar_url }}"
                                      alt="Avatar"
                                      data-style-id="components-barre_navigation-163">
                             {% else %}
@@ -168,8 +168,8 @@
         <div data-style-id="components-barre_navigation-141">
             <button data-style-id="components-barre_navigation-140"
                     id="mobileAvatarToggle">
-                {% if user.profile.photo_profil %}
-                    <img src="{{ user.profile.photo_profil.url }}"
+                {% if user.profile.get_avatar_url %}
+                    <img src="{{ user.profile.get_avatar_url }}"
                          alt="Avatar"
                          data-style-id="components-barre_navigation-139">
                 {% else %}

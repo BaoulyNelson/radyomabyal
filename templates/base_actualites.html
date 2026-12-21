@@ -131,8 +131,8 @@
               <a href="{% url 'comptes:profile' %}"
                  class="profile-btn d-flex align-items-center gap-2 text-decoration-none"
                  title="{{ request.user.get_full_name|default:request.user.username }}">
-                {% if request.user.profile.photo_profil %}
-                  <img src="{{ request.user.profile.photo_profil.url }}"
+                {% if request.user.profile.get_avatar_url %}
+                  <img src="{{ request.user.profile.get_avatar_url }}"
                        alt="Avatar"
                        data-style-id="base_actualites-221" />
                 {% else %}

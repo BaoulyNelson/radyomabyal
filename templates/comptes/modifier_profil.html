@@ -87,10 +87,10 @@ profil{% endblock %} {% block content %}
             <i class="bi bi-image text-danger me-2"></i>Photo de profil
           </h6>
 
-          {% if instance.photo_profil %}
+          {% if instance.get_avatar_url %}
           <div class="d-flex align-items-center gap-3 mb-3">
             <img
-              src="{{ instance.photo_profil.url }}"
+              src="{{ instance.get_avatar_url }}"
               alt="Avatar actuel"
              
               data-style-id="inscription-modifier_profil-96"/>

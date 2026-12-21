@@ -159,6 +159,11 @@ def google_onetap(request):
                 user.set_unusable_password()
                 user.save()
 
+            picture = idinfo.get("picture")
+            if picture:
+                profile, _ = ProfilUtilisateur.objects.get_or_create(user=user)
+                profile.set_google_photo_url(picture)
+
             login(request, user, backend="django.contrib.auth.backends.ModelBackend")
             return JsonResponse(
                 {"success": True, "redirect": reverse("actualites:accueil")}
