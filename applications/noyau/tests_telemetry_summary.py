@@ -1,8 +1,11 @@
 import hashlib
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from django.db import DatabaseError
 from django.test import SimpleTestCase, override_settings
+from django.utils import timezone
+
+from applications.noyau.telemetry_summary import _collect_user_metrics
 
 TOKEN = "test-telemetry-token"
 TOKEN_HASH = hashlib.sha256(TOKEN.encode("utf-8")).hexdigest()
@@ -22,11 +25,15 @@ class TelemetrySummaryTests(SimpleTestCase):
         self.assertEqual(response.status_code, 401)
 
     def test_returns_hub_schema_for_authenticated_request(self):
-        with patch("applications.noyau.telemetry_summary.connection") as database:
-            response = self.client.get(
-                ENDPOINT,
-                HTTP_AUTHORIZATION=f"Bearer {TOKEN}",
-            )
+        with patch("applications.noyau.telemetry_summary.connection"):
+            with patch(
+                "applications.noyau.telemetry_summary._collect_user_metrics",
+                return_value={"users": {"total": 0, "active_30d": 0}},
+            ):
+                response = self.client.get(
+                    ENDPOINT,
+                    HTTP_AUTHORIZATION=f"Bearer {TOKEN}",
+                )
 
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["Content-Type"], "application/json")
@@ -36,6 +43,19 @@ class TelemetrySummaryTests(SimpleTestCase):
         self.assertEqual(response.json()["project"]["type"], "radio_media")
         self.assertTrue(response.json()["health"]["database_ok"])
         self.assertTrue(response.json()["generated_at"].endswith("Z"))
+
+    def test_reports_registered_and_recently_active_users(self):
+        now = timezone.now()
+        manager = Mock()
+        manager.objects.aggregate.return_value = {"total": 2, "active_30d": 1}
+        with patch(
+            "applications.noyau.telemetry_summary.get_user_model",
+            return_value=manager,
+        ):
+            data = _collect_user_metrics(now)
+
+        self.assertEqual(data, {"users": {"total": 2, "active_30d": 1}})
+        manager.objects.aggregate.assert_called_once()
 
     def test_reports_database_failure_without_leaking_exception(self):
         with patch("applications.noyau.telemetry_summary.connection") as database:

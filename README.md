@@ -372,3 +372,5 @@ Pour generer un jeton et son hash localement :
 ```bash
 python -c "import secrets,hashlib; t=secrets.token_urlsafe(48); print('JETON:', t); print('HASH SHA-256:', hashlib.sha256(t.encode()).hexdigest())"
 ```
+
+Lorsque la base est disponible, la réponse inclut `users.total` et `users.active_30d` (comptes ayant une connexion dans les 30 derniers jours). Les métriques SaaS `tenants` et `subscriptions` ne s'appliquent pas à cette station radio et ne sont donc pas envoyées. Les auditeurs Icecast ne sont pas inclus : le service de statistiques actuel substitue des valeurs par défaut lorsque le serveur est inaccessible.

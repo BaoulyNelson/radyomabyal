@@ -3,11 +3,14 @@ import hmac
 import logging
 import os
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
+from django.contrib.auth import get_user_model
 from django.conf import settings
 from django.db import DatabaseError, connection
+from django.db.models import Count, Q
 from django.http import JsonResponse
+from django.utils import timezone as django_timezone
 from django.views.decorators.http import require_GET
 
 logger = logging.getLogger(__name__)
@@ -18,6 +21,19 @@ PROJECT = {
     "type": "radio_media",
     "environment": "production",
 }
+
+
+def _collect_user_metrics(now):
+    month_ago = now - timedelta(days=30)
+    user_model = get_user_model()
+    user_counts = user_model.objects.aggregate(
+        total=Count("id"),
+        active_30d=Count(
+            "id",
+            filter=Q(is_active=True, last_login__gte=month_ago),
+        ),
+    )
+    return {"users": user_counts}
 
 
 @require_GET
@@ -56,23 +72,33 @@ def telemetry_summary(request):
         logger.exception("Telemetry database health check failed.")
     db_latency_ms = round((time.perf_counter() - started_at) * 1000, 2)
 
-    response = JsonResponse(
-        {
-            "schema_version": "1.0",
-            "generated_at": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace(
-                "+00:00", "Z"
-            ),
-            "project": {
-                **PROJECT,
-                "app_version": os.environ.get("APP_VERSION") or None,
-            },
-            "capabilities": ["health"],
-            "health": {
-                "status": "ok" if database_ok else "down",
-                "database_ok": database_ok,
-                "db_latency_ms": db_latency_ms,
-            },
-        }
-    )
+    now = django_timezone.now()
+    payload = {
+        "schema_version": "1.0",
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace(
+            "+00:00", "Z"
+        ),
+        "project": {
+            **PROJECT,
+            "app_version": os.environ.get("APP_VERSION") or None,
+        },
+        "capabilities": ["health"],
+        "health": {
+            "status": "ok" if database_ok else "down",
+            "database_ok": database_ok,
+            "db_latency_ms": db_latency_ms,
+        },
+    }
+    if database_ok:
+        try:
+            payload.update(_collect_user_metrics(now))
+        except DatabaseError:
+            logger.exception("Telemetry user metrics query failed.")
+            payload["health"]["status"] = "down"
+            payload["health"]["database_ok"] = False
+        else:
+            payload["capabilities"].append("users")
+
+    response = JsonResponse(payload)
     response["Cache-Control"] = "no-store"
     return response
