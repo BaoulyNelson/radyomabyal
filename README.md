@@ -362,3 +362,13 @@ Ce projet est développé pour RadyoMabyalFM 99.5 FM.
 **Version** : 1.0.0  
 **Date** : Février 2025  
 **Django Version** : 4.2.16
+
+## Telemetrie du Hub Super-Admin
+
+Le backend expose `GET /api/superadmin/telemetry/summary/` pour les appels serveur-a-serveur du Hub. Dans le `.env` prive, configurez `TELEMETRY_TOKEN_SHA256` avec le hash SHA-256 d'un jeton dedie a Radyo Mab Yal FM (plusieurs hash peuvent etre separes par des virgules pendant une rotation). Le jeton en clair doit etre enregistre uniquement dans le Hub, jamais dans le depot. Apres modification du `.env`, rechargez l'application WSGI PythonAnywhere.
+
+Pour generer un jeton et son hash localement :
+
+```bash
+python -c "import secrets,hashlib; t=secrets.token_urlsafe(48); print('JETON:', t); print('HASH SHA-256:', hashlib.sha256(t.encode()).hexdigest())"
+```

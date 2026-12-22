@@ -22,9 +22,15 @@ from django.conf.urls.static import static  # ← nécessaire pour les fichiers 
 from django.contrib.sitemaps.views import sitemap
 from django.contrib.sitemaps import Sitemap
 from django.views.generic import TemplateView  # ← nécessaire pour robots.txt
+from applications.noyau.telemetry_summary import telemetry_summary
 from applications.noyau.sitemaps import sitemaps as plan_du_site
 
 urlpatterns = [
+    path(
+        "api/superadmin/telemetry/summary/",
+        telemetry_summary,
+        name="superadmin-telemetry-summary",
+    ),
     path("mfm/", admin.site.urls),
     path("", include("applications.noyau.urls")),
     path("direct/", include("applications.direct.urls")),
